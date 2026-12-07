@@ -1,0 +1,136 @@
+/* Recent Channels Widget — lives inside WidgetBar, no absolute positioning */
+.recent-channels-widget {
+  width: 340px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.recent-channels-widget .recent-channels-header {
+  background: rgba(0, 0, 0, var(--widget-bg-opacity, 0.55));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 10px 10px 0 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+.recent-channels-widget .recent-channels-list {
+  background: rgba(0, 0, 0, var(--widget-bg-opacity, 0.55));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 0 0 10px 10px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  /* Fixed height = 5 items × 32px + 4 gaps × 1px + 4px top + 4px bottom padding */
+  height: 172px;
+  overflow-y: scroll;
+  pointer-events: auto;
+  /* Rows' offsetTop is measured relative to this container (scroll math) */
+  position: relative;
+}
+
+.recent-channel-item {
+  padding: 5px 8px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.85);
+  transition: all 0.15s ease;
+  user-select: none;
+  pointer-events: auto;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.recent-channel-item:hover {
+  background: rgba(164, 143, 216, 0.1);
+  color: var(--accent-primary, #A48FD8);
+}
+
+.recent-channel-item:active {
+  background: rgba(164, 143, 216, 0.2);
+}
+
+/* Currently playing channel — accent tint + left glow bar (matches the guide) */
+.recent-channel-item.currently-playing {
+  background: rgba(164, 143, 216, 0.14);
+  box-shadow: inset 3px 0 0 var(--accent-primary, #A48FD8);
+}
+
+.recent-channel-item.currently-playing:hover {
+  background: rgba(164, 143, 216, 0.22);
+}
+
+.recent-channel-item.currently-playing .recent-channel-name {
+  color: var(--accent-primary, #A48FD8);
+}
+
+.recent-channel-item.currently-playing .recent-channel-program {
+  color: rgba(164, 143, 216, 0.75);
+}
+
+.recent-channel-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.recent-channel-program {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+/* Scrollbar styling for the list */
+.recent-channels-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.recent-channels-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.recent-channels-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .recent-channels-widget {
+    width: 260px;
+  }
+
+  .recent-channel-item {
+    font-size: 0.78rem;
+    padding: 5px 8px;
+  }
+
+  .recent-channels-list {
+    height: 172px;
+  }
+}

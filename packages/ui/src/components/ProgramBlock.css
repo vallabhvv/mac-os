@@ -1,0 +1,238 @@
+/* Individual program block in the EPG grid
+   (per-version --prog-* tokens from ModernV2/ModernV3) */
+.program-block {
+  position: absolute;
+  top: var(--prog-top, 4px);
+  bottom: var(--prog-bottom, 4px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--prog-padding, 4px 10px);
+  background: var(--prog-bg, rgba(255, 255, 255, 0.04));
+  border-radius: var(--prog-radius, 4px);
+  border: var(--prog-border, none);
+  border-left: var(--prog-border-left, 2px solid transparent);
+  cursor: pointer;
+  overflow: hidden;
+  transition: var(--prog-transition, background 0.15s ease, border-color 0.15s ease);
+  box-shadow: var(--prog-shadow, none);
+  box-sizing: border-box;
+  min-width: 0;
+  z-index: 10;
+}
+
+.program-block:hover {
+  background: var(--prog-hover-bg, rgba(255, 255, 255, 0.08));
+  border-color: var(--prog-hover-border-color, transparent);
+  box-shadow: var(--prog-hover-shadow, none);
+  transform: var(--prog-hover-transform, none);
+  transition: var(--prog-hover-transition, var(--prog-transition, background 0.15s ease, border-color 0.15s ease));
+  z-index: var(--prog-hover-z, 10);
+}
+
+/* Past programs — slightly dimmed (v2/v3 via tokens; no-op in v1) */
+.program-block.past {
+  background: var(--prog-past-bg, none);
+  border-color: var(--prog-past-border-color, transparent);
+  opacity: var(--prog-past-opacity, 1);
+}
+
+.program-block.past .program-block-title {
+  color: var(--prog-past-title-color, inherit);
+}
+
+.program-block.past .program-block-desc {
+  color: var(--prog-past-desc-color, inherit);
+}
+
+/* Current program (contains "now") */
+.program-block.current {
+  background: var(--prog-current-bg, color-mix(in srgb, var(--accent-primary, #A48FD8) 8%, transparent));
+  border-color: var(--prog-current-border-color, var(--accent-primary, #A48FD8));
+  border-top: var(--prog-current-border-top, none);
+  border-bottom: var(--prog-current-border-bottom, none);
+  border-left: var(--prog-current-border-left, var(--prog-border-left, 2px solid transparent));
+  border-right: var(--prog-current-border-right, none);
+  box-shadow: var(--prog-current-shadow, none);
+}
+
+.program-block.current:hover {
+  background: var(--prog-current-hover-bg, color-mix(in srgb, var(--accent-primary, #A48FD8) 12%, transparent));
+  border-color: var(--prog-current-hover-border-color, var(--accent-primary, #A48FD8));
+  border-left-color: var(--prog-current-hover-border-left-color, var(--prog-current-hover-border-color, var(--accent-primary, #A48FD8)));
+  box-shadow: var(--prog-current-hover-shadow, var(--prog-current-shadow, none));
+  transform: var(--prog-current-hover-transform, var(--prog-hover-transform, none));
+  z-index: var(--prog-current-hover-z, var(--prog-hover-z, 10));
+}
+
+/* Stronger highlight on the row of the channel you are currently watching
+   (v3 via tokens; falls back to the plain current look in v1/v2). */
+.guide-channel-row.currently-playing .program-block.current {
+  background: var(--prog-current-playing-bg, var(--prog-current-bg, color-mix(in srgb, var(--accent-primary, #A48FD8) 8%, transparent)));
+  border-color: var(--prog-current-playing-border-color, var(--prog-current-border-color, var(--accent-primary, #A48FD8)));
+  border-top: var(--prog-current-playing-border-top, var(--prog-current-border-top, none));
+  border-bottom: var(--prog-current-playing-border-bottom, var(--prog-current-border-bottom, none));
+  border-left: var(--prog-current-playing-border-left, var(--prog-current-border-left, var(--prog-border-left, 2px solid transparent)));
+  border-right: var(--prog-current-playing-border-right, var(--prog-current-border-right, none));
+  box-shadow: var(--prog-current-playing-shadow, var(--prog-current-shadow, none));
+}
+
+.guide-channel-row.currently-playing .program-block.current:hover {
+  background: var(--prog-current-playing-hover-bg, var(--prog-current-hover-bg, color-mix(in srgb, var(--accent-primary, #A48FD8) 12%, transparent)));
+  border-color: var(--prog-current-playing-hover-border-color, var(--prog-current-hover-border-color, var(--accent-primary, #A48FD8)));
+  border-left-color: var(--prog-current-playing-hover-border-left-color, var(--prog-current-hover-border-left-color, var(--prog-current-hover-border-color, var(--accent-primary, #A48FD8))));
+  box-shadow: var(--prog-current-playing-hover-shadow, var(--prog-current-hover-shadow, var(--prog-current-shadow, none)));
+  transform: var(--prog-current-playing-hover-transform, var(--prog-current-hover-transform, var(--prog-hover-transform, none)));
+  z-index: var(--prog-current-playing-hover-z, var(--prog-current-hover-z, var(--prog-hover-z, 10)));
+}
+
+/* Darker highlight when epg-darken-current is enabled on document */
+.epg-darken-current .program-block.current {
+  background: var(--prog-darken-bg, color-mix(in srgb, var(--accent-primary, #A48FD8) 20%, rgba(0, 0, 0, 0.4)));
+  border-left-color: var(--prog-darken-border-left-color, var(--accent-primary, #A48FD8));
+  border-left-width: var(--prog-darken-border-left-width, 3px);
+  box-shadow: var(--prog-darken-shadow, inset 0 0 20px rgba(0, 0, 0, 0.3));
+}
+
+.epg-darken-current .program-block.current:hover {
+  background: var(--prog-darken-hover-bg, color-mix(in srgb, var(--accent-primary, #A48FD8) 25%, rgba(0, 0, 0, 0.5)));
+}
+
+/* Empty state (no EPG data) */
+.program-block.empty {
+  background: var(--prog-empty-bg, rgba(255, 255, 255, 0.02));
+  border-color: var(--prog-empty-border-color, transparent);
+  border-style: var(--prog-empty-border-style, none);
+  cursor: default;
+}
+
+.program-block.empty .program-block-title {
+  color: var(--prog-empty-title-color, rgba(255, 255, 255, 0.3));
+  font-style: italic;
+}
+
+/* Program title */
+.program-block-title {
+  font-size: var(--prog-title-font-size, 0.85rem);
+  font-weight: var(--prog-title-font-weight, 400);
+  color: var(--prog-title-color, rgba(255, 255, 255, 0.8));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: var(--prog-title-line-height, 1.3);
+  text-shadow: var(--guide-text-shadow, none);
+}
+
+.program-block.current .program-block-title {
+  color: var(--prog-current-title-color, rgba(255, 255, 255, 0.95));
+  font-weight: var(--prog-current-title-font-weight, inherit);
+}
+
+.program-block:hover .program-block-title {
+  color: var(--prog-title-hover-color, inherit);
+}
+
+/* Program description (shown when block is wide enough) */
+.program-block-desc {
+  font-size: var(--prog-desc-font-size, 0.75rem);
+  font-weight: var(--prog-desc-font-weight, 400);
+  color: var(--prog-desc-color, rgba(255, 255, 255, 0.4));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: var(--prog-desc-margin-top, 2px);
+  line-height: var(--prog-desc-line-height, 1.2);
+  opacity: var(--prog-desc-opacity, 1);
+  text-shadow: var(--guide-text-shadow, none);
+}
+
+.program-block.current .program-block-desc {
+  color: var(--prog-current-desc-color, rgba(255, 255, 255, 0.5));
+}
+
+/* Recording indicator in program block */
+.program-recording-indicator,
+.program-scheduled-indicator {
+  position: absolute;
+  top: var(--prog-indicator-top, 4px);
+  right: var(--prog-indicator-right, 4px);
+  z-index: 5;
+}
+
+/* Recording state styling */
+.program-block.is-recording {
+  background: var(--prog-rec-bg, rgba(204, 34, 34, 0.08));
+  border-color: var(--prog-rec-border-color, #c22);
+}
+
+.program-block.is-recording:hover {
+  background: var(--prog-rec-hover-bg, rgba(204, 34, 34, 0.12));
+  border-color: var(--prog-rec-hover-border-color, #c22);
+  box-shadow: var(--prog-rec-hover-shadow, none);
+}
+
+.program-block.is-recording .program-block-title {
+  padding-right: 40px;
+  /* Make room for the recording indicator */
+}
+
+/* Scheduled state styling */
+.program-block.is-scheduled {
+  background: var(--prog-sched-bg, rgba(60, 60, 60, 0.15));
+  border-color: var(--prog-sched-border-color, #666);
+  border-style: var(--prog-sched-border-style, solid);
+}
+
+.program-block.is-scheduled:hover {
+  background: var(--prog-sched-hover-bg, rgba(80, 80, 80, 0.2));
+  border-color: var(--prog-sched-hover-border-color, #666);
+}
+
+.program-block.is-scheduled .program-block-title {
+  padding-right: 40px;
+  /* Make room for the scheduled indicator */
+}
+
+/* Catchup available styling */
+.program-block.catchup-available {
+  border-color: var(--prog-catch-border-color, #e5a00d);
+}
+
+.program-block.catchup-available:hover {
+  background: var(--prog-catch-hover-bg, rgba(229, 160, 13, 0.15));
+  border-color: var(--prog-catch-hover-border-color, #e5a00d);
+}
+
+/* Catch-up wins the left edge over the current-program accent bar: when a
+   catch-up program is the currently-airing block and epg-darken-current is
+   enabled, the darker-highlight rule paints an accent left border — keep it
+   catch-up yellow instead (higher specificity than that rule). */
+.epg-darken-current .program-block.current.catchup-available {
+  border-left-color: var(--prog-catch-border-color, #e5a00d);
+}
+
+/* Recording keeps its red state over the current-program accent markers —
+   the base currently-playing row rule and epg-darken-current both paint
+   accent borders on .current blocks, but the recording state is functional.
+   (The v3 !important playing bridge is overridden in ModernV3.css.) */
+.guide-channel-row.currently-playing .program-block.current.is-recording,
+.epg-darken-current .program-block.current.is-recording {
+  background: var(--prog-rec-bg, rgba(204, 34, 34, 0.08));
+  border-color: var(--prog-rec-border-color, #c22);
+}
+
+/* Catch-up wins the left edge on the currently-playing row in every design —
+   the v3 !important bridge lives in ModernV3.css; this covers v1/v2 where the
+   base playing-row rule would otherwise paint the accent left bar. */
+.guide-channel-row.currently-playing .program-block.current.catchup-available {
+  border-left-color: var(--prog-catch-border-color, #e5a00d);
+}
+
+/* Catchup icon — only on the first title line (title, not subtitle), so the
+   icon appears once per block instead of once per line. */
+.program-block.catchup-available .program-block-title:first-of-type::before {
+  content: var(--prog-catch-icon-content, '↺ ');
+  color: var(--prog-catch-icon-color, #e5a00d);
+  font-size: var(--prog-catch-icon-font-size, 1.1em);
+  vertical-align: var(--prog-catch-icon-valign, middle);
+}

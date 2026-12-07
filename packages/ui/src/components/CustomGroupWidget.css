@@ -1,0 +1,160 @@
+/* Custom Group Widget — same visual style as Recent & Favorites */
+.custom-group-widget {
+  width: 340px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.custom-group-widget .custom-group-header {
+  background: rgba(0, 0, 0, var(--widget-bg-opacity, 0.55));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 10px 10px 0 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  /* Truncate very long group names */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-group-widget .custom-group-list {
+  background: rgba(0, 0, 0, var(--widget-bg-opacity, 0.55));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 0 0 10px 10px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  /* Fixed height = 5 items to match Recent/Favorites */
+  height: 172px;
+  overflow-y: scroll;
+  pointer-events: auto;
+  /* Rows' offsetTop is measured relative to this container (scroll math) */
+  position: relative;
+}
+
+.custom-group-widget .group-channel-item {
+  padding: 5px 8px;
+  cursor: pointer !important;
+  color: rgba(255, 255, 255, 0.85);
+  transition: all 0.15s ease;
+  user-select: none;
+  pointer-events: auto;
+  border-radius: 6px;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1px;
+  margin-bottom: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+  background: transparent;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* Light theme's global `.group-channel-item` rule forces a horizontal row at
+   higher specificity / later sheet order, which would revert this widget to
+   the one-line layout. Re-assert the stacked name + program layout (matching
+   Favorites) with selectors that out-specify the light-theme overrides. */
+[data-theme="light"] .custom-group-widget .group-channel-item,
+html[data-theme="light"] .custom-group-widget .group-channel-item,
+html.modern-ui-v3[data-theme="light"] .custom-group-widget .group-channel-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1px !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: var(--lt-bd-black-05, 1px solid rgba(0, 0, 0, 0.05)) !important;
+}
+
+/* The light-theme surface rule paints the now-playing row too, washing out the
+   accent tint the other widgets keep there. Re-assert the widget's own tint
+   (and a stronger one on hover) so the active channel stays highlighted in
+   light mode, exactly as Favorites/Recent do. */
+[data-theme="light"] .custom-group-widget .group-channel-item.currently-playing,
+html[data-theme="light"] .custom-group-widget .group-channel-item.currently-playing,
+html.modern-ui-v3[data-theme="light"] .custom-group-widget .group-channel-item.currently-playing {
+  background: rgba(139, 92, 246, 0.2) !important;
+}
+
+[data-theme="light"] .custom-group-widget .group-channel-item.currently-playing:hover,
+html[data-theme="light"] .custom-group-widget .group-channel-item.currently-playing:hover,
+html.modern-ui-v3[data-theme="light"] .custom-group-widget .group-channel-item.currently-playing:hover {
+  background: rgba(139, 92, 246, 0.28) !important;
+}
+
+.custom-group-widget .group-channel-item:hover {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+}
+
+.custom-group-widget .group-channel-item:active {
+  background: rgba(139, 92, 246, 0.25);
+}
+
+/* Currently playing channel — accent tint + left glow bar (matches the guide) */
+.custom-group-widget .group-channel-item.currently-playing {
+  background: rgba(139, 92, 246, 0.2);
+  box-shadow: inset 3px 0 0 #a78bfa;
+}
+
+.custom-group-widget .group-channel-item.currently-playing:hover {
+  background: rgba(139, 92, 246, 0.28);
+}
+
+.custom-group-widget .group-channel-item.currently-playing .group-channel-name {
+  color: #a78bfa;
+}
+
+.custom-group-widget .group-channel-item.currently-playing .group-channel-program {
+  color: rgba(167, 139, 250, 0.75);
+}
+
+.group-channel-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.group-channel-program {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+/* Scrollbar */
+.custom-group-list::-webkit-scrollbar { width: 4px; }
+.custom-group-list::-webkit-scrollbar-track { background: transparent; }
+.custom-group-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .custom-group-widget { width: 260px; }
+  .group-channel-item { font-size: 0.78rem; padding: 5px 8px; }
+  .custom-group-list { height: 172px; }
+}

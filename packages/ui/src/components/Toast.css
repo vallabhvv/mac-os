@@ -1,0 +1,274 @@
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 30000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  min-width: 300px;
+  max-width: 420px;
+  pointer-events: auto;
+  animation: toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.9);
+  position: relative;
+  overflow: hidden;
+}
+
+.toast::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.toast.error {
+  background: rgba(220, 50, 50, 0.15);
+  border: 1px solid rgba(255, 80, 80, 0.25);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(255, 50, 50, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.toast.error .toast-icon {
+  color: #ff6b6b;
+}
+
+.toast.success {
+  background: rgba(40, 167, 69, 0.12);
+  border: 1px solid rgba(80, 255, 120, 0.2);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(50, 255, 80, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.toast.success .toast-icon {
+  color: #51cf66;
+}
+
+.toast.hiding {
+  animation: toastSlideOut 0.3s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+
+@keyframes toastSlideIn {
+  from {
+    transform: translateX(120%) scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toastSlideOut {
+  from {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(120%) scale(0.92);
+    opacity: 0;
+  }
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+.toast-message {
+  flex: 1;
+  word-break: break-word;
+  /* Merged error toasts list each failure on its own line; cap the height so
+     the toast can't grow forever — overflow scrolls instead. */
+  white-space: pre-line;
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+/* Stacked-error count badge — sits between message and close button, pinned
+   at the top-right so the message list never overlaps it while scrolling. */
+.toast-count {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 1px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 80, 80, 0.18);
+  border: 1px solid rgba(255, 80, 80, 0.35);
+  color: #ffb3b3;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+  margin-top: -2px;
+  margin-right: -4px;
+}
+
+.toast-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Bottom-right toast shown while a channel / VOD / auto-sync is running.
+   Blue accent so it reads as "working" rather than success/error. Persists
+   for the duration of the sync; disappears when syncing stops. */
+.sync-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 29900;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  min-width: 300px;
+  max-width: 420px;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(0, 122, 255, 0.14), rgba(164, 143, 216, 0.08));
+  border: 1px solid rgba(0, 180, 255, 0.28);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(0, 160, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  color: rgba(255, 255, 255, 0.9);
+  animation: toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.sync-toast__spinner {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: var(--accent-primary, #A48FD8);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(164, 143, 216, 0.4));
+}
+
+.sync-toast__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sync-toast__message {
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.sync-toast__note {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.sync-toast__progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sync-toast__progress-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.sync-toast__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent-secondary, #9480CC), var(--accent-primary, #A48FD8));
+  box-shadow: 0 0 8px rgba(0, 190, 255, 0.5);
+  transition: width 0.3s ease;
+}
+
+.sync-toast__progress-label {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #4dd0ff;
+  min-width: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-toast__close {
+  flex-shrink: 0;
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+  margin-top: -2px;
+  margin-right: -4px;
+}
+
+.sync-toast__close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.8);
+}

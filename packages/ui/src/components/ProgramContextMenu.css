@@ -1,0 +1,298 @@
+.program-context-menu {
+    position: fixed;
+    background: var(--ctx-menu-bg, var(--bg-secondary, rgba(42, 42, 42, 0.85)));
+    border: var(--ctx-menu-border, 1px solid var(--border-color, #444));
+    border-radius: var(--ctx-menu-radius, 8px);
+    box-shadow: var(--ctx-menu-shadow, 0 4px 16px rgba(0, 0, 0, 0.4));
+    min-width: 180px;
+    padding: var(--ctx-menu-padding, 6px 0);
+    z-index: 10000;
+    animation: contextMenuFadeIn 0.15s ease-out;
+    font-size: 0.9rem;
+    -webkit-backdrop-filter: var(--ctx-menu-backdrop, blur(12px));
+    backdrop-filter: var(--ctx-menu-backdrop, blur(12px));
+}
+
+@keyframes contextMenuFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.context-menu-item {
+    padding: var(--ctx-menu-item-padding, 10px 16px);
+    cursor: pointer;
+    color: var(--text-primary, #e0e0e0);
+    transition: var(--ctx-menu-item-transition, all 0.15s ease);
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--ctx-menu-item-radius, 0);
+    font-size: var(--ctx-menu-item-font, 0.9rem);
+    font-weight: var(--ctx-menu-item-weight, normal);
+}
+
+.context-menu-item:hover {
+    background: var(--ctx-menu-item-hover-bg, var(--accent-primary-transparent, rgba(164, 143, 216, 0.1)));
+    color: var(--accent-primary, #A48FD8);
+}
+
+.context-menu-item:active {
+    background: var(--accent-primary-transparent, rgba(164, 143, 216, 0.2));
+}
+
+.context-menu-item-secondary {
+    color: var(--text-secondary, #888);
+    font-size: 0.85rem;
+}
+
+.context-menu-separator {
+    height: 1px;
+    background: var(--ctx-menu-separator-bg, var(--border-color, #444));
+    margin: var(--ctx-menu-separator-margin, 6px 8px);
+}
+
+/* Channel Context Menu - Duration Picker */
+.context-menu-header {
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary, #fff);
+    border-bottom: 1px solid var(--border-color, #444);
+    margin-bottom: 6px;
+}
+
+.duration-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 10px;
+}
+
+.duration-option {
+    padding: 8px 12px;
+    background: var(--bg-tertiary, #333);
+    border: 1px solid var(--border-color, #444);
+    border-radius: 6px;
+    color: var(--text-secondary, #ccc);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+}
+
+.duration-option:hover {
+    background: var(--accent-primary-transparent, rgba(164, 143, 216, 0.1));
+    border-color: var(--accent-primary, #A48FD8);
+    color: var(--accent-primary, #A48FD8);
+}
+
+.duration-option.selected {
+    background: var(--accent-primary, #A48FD8);
+    border-color: var(--accent-primary, #A48FD8);
+    color: var(--text-primary, #fff);
+}
+
+.context-menu-actions {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+}
+
+.context-menu-btn {
+    flex: 1;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.context-menu-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.context-menu-btn-primary {
+    background: var(--accent-primary, #A48FD8);
+    color: var(--text-primary, #fff);
+}
+
+.context-menu-btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover, #00b8d4);
+}
+
+.context-menu-btn-secondary {
+    background: var(--bg-tertiary, #444);
+    color: var(--text-secondary, #ccc);
+}
+
+.context-menu-btn-secondary:hover:not(:disabled) {
+    background: var(--bg-hover, #555);
+}
+
+/* Date/Time inputs for custom recording */
+.datetime-section {
+    padding: 10px 14px;
+    box-sizing: border-box;
+}
+
+.datetime-label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-secondary, #888);
+    margin-bottom: 6px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.datetime-inputs {
+    display: flex;
+    gap: 8px;
+    box-sizing: border-box;
+}
+
+.datetime-input {
+    box-sizing: border-box;
+    flex: 1;
+    max-width: 100%;
+    padding: 8px 10px;
+    background: var(--bg-tertiary, #333);
+    border: 1px solid var(--border-color, #444);
+    border-radius: 6px;
+    color: var(--text-primary, #fff);
+    font-size: 0.85rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.datetime-input:hover {
+    border-color: var(--border-hover, #555);
+}
+
+.datetime-input:focus {
+    outline: none;
+    border-color: var(--accent-primary, #A48FD8);
+}
+
+select.datetime-input option {
+    background-color: var(--bg-tertiary, #333);
+    color: var(--text-primary, #fff);
+}
+
+/* Webkit date/time picker styling */
+.datetime-input::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+    cursor: pointer;
+}
+
+/* Recording status indicator in menu */
+.context-menu-item .recording-status {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--accent-primary, #A48FD8);
+}
+
+/* Scrollable container for context menu lists */
+.context-menu-scrollable-container {
+    max-height: 280px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color, rgba(255, 255, 255, 0.15)) transparent;
+}
+
+.context-menu-scrollable-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.context-menu-scrollable-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.context-menu-scrollable-container::-webkit-scrollbar-thumb {
+    background: var(--border-color, rgba(255, 255, 255, 0.15));
+    border-radius: 3px;
+}.context-menu-scrollable-container::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover-color, var(--accent-primary, #A48FD8));
+}
+
+/* Custom duration inputs for Quick Record */
+.custom-duration-section {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.custom-duration-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary, #888);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.custom-duration-inputs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.custom-input-group {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: var(--bg-tertiary, #333);
+    border: 1px solid var(--border-color, #444);
+    border-radius: 6px;
+    padding: 2px 8px;
+    transition: all 0.15s ease;
+}
+
+.custom-input-group:hover {
+    border-color: var(--border-hover, #555);
+}
+
+.custom-input-group:focus-within {
+    border-color: var(--accent-primary, #A48FD8);
+    box-shadow: 0 0 0 2px var(--accent-primary-transparent, rgba(164, 143, 216, 0.1));
+}
+
+.custom-duration-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-primary, #fff);
+    font-size: 0.85rem;
+    font-family: inherit;
+    padding: 6px 0;
+    outline: none;
+    text-align: right;
+}
+
+/* Remove spinner buttons for numeric inputs */
+.custom-duration-input::-webkit-outer-spin-button,
+.custom-duration-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.custom-duration-input {
+    -moz-appearance: textfield;
+}
+
+.custom-input-group span {
+    font-size: 0.75rem;
+    color: var(--text-secondary, #888);
+    margin-left: 4px;
+    user-select: none;
+}

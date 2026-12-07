@@ -1,0 +1,226 @@
+name: Release macOS App
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '!v-assets'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release version tag (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-macos:
+    name: Build macOS (${{ matrix.arch_label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            rust_target: aarch64-apple-darwin
+            arch_label: aarch64
+            updater_platform: darwin-aarch64
+          - runner: macos-15-intel
+            rust_target: x86_64-apple-darwin
+            arch_label: x64
+            updater_platform: darwin-x86_64
+
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install Rust target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run UI verification checks
+        run: |
+          pnpm css:audit
+          pnpm -r exec npx tsc --noEmit
+          pnpm --filter @ynotv/ui test
+          node scripts/check-locales.mjs
+
+      - name: Install Homebrew media dependencies (mpv + ffmpeg + pkg-config)
+        run: |
+          brew update
+          brew install mpv ffmpeg pkg-config
+          echo "PKG_CONFIG_PATH=$(brew --prefix mpv)/lib/pkgconfig:${PKG_CONFIG_PATH:-}" >> $GITHUB_ENV
+
+      - name: Stage macOS sidecars (mpv, yt-dlp, ffmpeg)
+        env:
+          TAURI_ENV_TARGET_TRIPLE: ${{ matrix.rust_target }}
+        run: |
+          chmod +x scripts/download-mpv-tauri.sh scripts/bundle-macos-dylibs.sh
+          bash scripts/download-mpv-tauri.sh
+          cd packages/app
+          node scripts/download-ffmpeg.js
+          cd ../..
+          ls -la packages/app/src-tauri/bin/
+
+      - name: Configure GitHub Releases updater endpoint for repository
+        run: |
+          node -e '
+            const fs = require("fs");
+            const confPath = "packages/app/src-tauri/tauri.conf.json";
+            const conf = JSON.parse(fs.readFileSync(confPath, "utf8"));
+            const repo = process.env.GITHUB_REPOSITORY;
+            conf.plugins.updater.endpoints = [
+              `https://github.com/${repo}/releases/latest/download/macos-update.json`,
+              "https://solapuristreams.iptv18.top/app/macos-update.json"
+            ];
+            if (process.env.TAURI_SIGNING_PUBLIC_KEY) {
+              conf.plugins.updater.pubkey = process.env.TAURI_SIGNING_PUBLIC_KEY.trim();
+            }
+            fs.writeFileSync(confPath, JSON.stringify(conf, null, 2) + "\n");
+          '
+        env:
+          TAURI_SIGNING_PUBLIC_KEY: ${{ secrets.TAURI_SIGNING_PUBLIC_KEY }}
+
+      - name: Build Tauri .app bundle (unsigned)
+        env:
+          VITE_OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
+        run: |
+          pnpm --filter @ynotv/app tauri build --ci --target ${{ matrix.rust_target }} --bundles app --no-sign
+
+      - name: Bundle non-system dylibs and ad-hoc sign .app
+        run: |
+          APP_BUNDLE="packages/app/src-tauri/target/${{ matrix.rust_target }}/release/bundle/macos/Solapuri Streams.app"
+          bash scripts/bundle-macos-dylibs.sh "$APP_BUNDLE" "packages/app/src-tauri/Entitlements.plist"
+
+      - name: Package DMG, updater tar.gz, and Ed25519 signature
+        id: package
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          RAW_TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${RAW_TAG#v}"
+          BUNDLE_MACOS="packages/app/src-tauri/target/${{ matrix.rust_target }}/release/bundle/macos"
+          OUT_DIR="release-artifacts/${{ matrix.arch_label }}"
+          mkdir -p "$OUT_DIR"
+
+          DMG_NAME="Solapuri.Streams_${VERSION}_${{ matrix.arch_label }}.dmg"
+          TAR_NAME="Solapuri.Streams_${VERSION}_${{ matrix.arch_label }}.app.tar.gz"
+
+          # Create drag-to-Applications DMG staging directory
+          DMG_STAGE=$(mktemp -d)
+          cp -R "$BUNDLE_MACOS/Solapuri Streams.app" "$DMG_STAGE/"
+          ln -s /Applications "$DMG_STAGE/Applications"
+          hdiutil create -volname "Solapuri Streams" -srcfolder "$DMG_STAGE" -ov -format UDZO "$OUT_DIR/$DMG_NAME"
+          rm -rf "$DMG_STAGE"
+
+          # Create .app.tar.gz updater archive from the finalized, dylib-bundled, signed .app
+          tar -czf "$OUT_DIR/$TAR_NAME" -C "$BUNDLE_MACOS" "Solapuri Streams.app"
+
+          # Sign updater tarball if TAURI_SIGNING_PRIVATE_KEY is configured
+          if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            pnpm --filter @ynotv/app tauri signer sign "$OUT_DIR/$TAR_NAME"
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY secret not set; skipping .sig generation for auto-updater."
+          fi
+
+          ls -la "$OUT_DIR"
+
+      - name: Upload architecture artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch_label }}
+          path: release-artifacts/${{ matrix.arch_label }}/*
+
+  publish-release:
+    needs: build-macos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-artifacts
+
+      - name: Read release notes
+        id: release-notes
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if [ -f CHANGELOG.md ]; then
+            NOTES=$(sed -n "/^ *## *$TAG/,/^ *## /p" CHANGELOG.md | sed '$d' | tail -n +2)
+            if [ -z "$NOTES" ]; then
+              NOTES="macOS release $TAG (Apple Silicon & Intel DMGs). First-launch note: if macOS warns about an unidentified developer, right-click the app in Applications and choose Open, or run 'xattr -cr \"/Applications/Solapuri Streams.app\"'."
+            fi
+          else
+            NOTES="macOS release $TAG (Apple Silicon & Intel DMGs)."
+          fi
+          echo "body<<EOF" >> $GITHUB_OUTPUT
+          echo "$NOTES" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Generate unified macos-update.json and collect upload files
+        id: prepare-release
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          UPLOAD_DIR="release-upload"
+          mkdir -p "$UPLOAD_DIR"
+          find downloaded-artifacts -type f -exec cp {} "$UPLOAD_DIR"/ \;
+
+          ARM_TAR="$UPLOAD_DIR/Solapuri.Streams_${VERSION}_aarch64.app.tar.gz"
+          ARM_SIG="${ARM_TAR}.sig"
+          X64_TAR="$UPLOAD_DIR/Solapuri.Streams_${VERSION}_x64.app.tar.gz"
+          X64_SIG="${X64_TAR}.sig"
+
+          if [ -f "$ARM_SIG" ] && [ -f "$X64_SIG" ]; then
+            node scripts/make-macos-update-manifest.mjs \
+              --version "$VERSION" \
+              --base-url "https://github.com/${{ github.repository }}/releases/download/${TAG}" \
+              --arm64-tar "$ARM_TAR" \
+              --arm64-sig "$ARM_SIG" \
+              --x64-tar "$X64_TAR" \
+              --x64-sig "$X64_SIG" \
+              --notes "${{ steps.release-notes.outputs.body }}" \
+              --out "$UPLOAD_DIR/macos-update.json"
+          else
+            echo "::warning::Updater .sig files missing (set TAURI_SIGNING_PRIVATE_KEY secret to enable auto-updates)."
+          fi
+
+          ls -la "$UPLOAD_DIR"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Solapuri Streams ${{ github.event.inputs.tag || github.ref_name }} (macOS)
+          body: ${{ steps.release-notes.outputs.body }}
+          files: release-upload/*
+          draft: false
+          prerelease: false

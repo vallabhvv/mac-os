@@ -1,0 +1,27 @@
+{
+  "name": "ynotv",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Solapuri Streams desktop IPTV player with mpv",
+  "homepage": "https://solapuristreams.iptv18.top",
+  "author": {
+    "name": "Solapuri Streams"
+  },
+  "scripts": {
+    "dev": "concurrently \"pnpm --filter @ynotv/ui dev\" \"wait-on http://localhost:5173 && pnpm --filter @ynotv/app tauri dev\"",
+    "dev:clean": "node scripts/kill-dev.js && pnpm dev",
+    "kill-port": "node scripts/kill-dev.js",
+    "build": "pnpm -r build",
+    "css:audit": "node scripts/check-globals.mjs && node scripts/audit-tokens.mjs && node scripts/check-modern-scoped.mjs && node scripts/check-de-stack.mjs && node scripts/check-css.mjs packages/ui/src",
+    "typecheck": "pnpm css:audit && pnpm -r typecheck",
+    "setup:libmpv": "powershell -ExecutionPolicy Bypass -File packages/app/src-tauri/setup-libmpv.ps1",
+    "tauri": "pnpm --filter @ynotv/app tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.0",
+    "concurrently": "^9.2.1",
+    "typescript": "^5.3.0",
+    "wait-on": "^9.0.3"
+  },
+  "packageManager": "pnpm@9.1.0"
+}

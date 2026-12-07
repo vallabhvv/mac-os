@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark-solapuri">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solapuri Streams</title>
+    <style>
+      /* Critical CSS - prevent flash of unstyled content */
+      html, body, #root {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      /* Startup splash - the window is transparent until React mounts, so show
+         a solid loading screen immediately. Otherwise a slow startup (e.g. a
+         large database opening) looks like "no window appeared". React
+         replaces #root's contents on mount, removing this automatically. */
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: #121115;
+        color: #ABA7B4;
+        font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        user-select: none;
+      }
+
+      #boot-splash .boot-logo {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        color: #F1EFF4;
+      }
+
+      #boot-splash .boot-spinner {
+        width: 28px;
+        height: 28px;
+        border: 3px solid rgba(164, 143, 216, 0.22);
+        border-top-color: #A48FD8;
+        border-radius: 50%;
+        animation: boot-spin 0.9s linear infinite;
+      }
+
+      @keyframes boot-spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot-splash">
+        <div class="boot-logo">Solapuri Streams</div>
+        <div class="boot-spinner"></div>
+        <div>Loading…</div>
+      </div>
+    </div>
+    <!-- Browser-debug only: temporarily add <script src="/tauri-mock.js"></script> here
+         to run the UI in a plain browser. NEVER ship it — it replaces
+         window.__TAURI_INTERNALS__ and would break the real Tauri app. -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
