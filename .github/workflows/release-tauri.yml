@@ -137,7 +137,7 @@ jobs:
 
           # Sign updater tarball if TAURI_SIGNING_PRIVATE_KEY is configured
           if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
-            pnpm --filter @ynotv/app tauri signer sign "$OUT_DIR/$TAR_NAME"
+            pnpm --filter @ynotv/app tauri signer sign "$PWD/$OUT_DIR/$TAR_NAME"
           else
             echo "::warning::TAURI_SIGNING_PRIVATE_KEY secret not set; skipping .sig generation for auto-updater."
           fi
@@ -185,6 +185,8 @@ jobs:
 
       - name: Generate unified macos-update.json and collect upload files
         id: prepare-release
+        env:
+          RELEASE_NOTES: ${{ steps.release-notes.outputs.body }}
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VERSION="${TAG#v}"
@@ -205,7 +207,7 @@ jobs:
               --arm64-sig "$ARM_SIG" \
               --x64-tar "$X64_TAR" \
               --x64-sig "$X64_SIG" \
-              --notes "${{ steps.release-notes.outputs.body }}" \
+              --notes "$RELEASE_NOTES" \
               --out "$UPLOAD_DIR/macos-update.json"
           else
             echo "::warning::Updater .sig files missing (set TAURI_SIGNING_PRIVATE_KEY secret to enable auto-updates)."
