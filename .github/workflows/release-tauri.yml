@@ -11,6 +11,11 @@ on:
         description: 'Release version tag (e.g. v1.0.0)'
         required: false
         default: 'v1.0.0'
+      include_intel:
+        description: 'Also build Intel (x86_64) DMG (requires macos-15-intel runner)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -18,20 +23,26 @@ permissions:
   attestations: write
 
 jobs:
+  prepare-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - id: set
+        run: |
+          if [ "${{ inputs.include_intel }}" = "true" ]; then
+            echo 'matrix={"include":[{"runner":"macos-latest","rust_target":"aarch64-apple-darwin","arch_label":"aarch64","updater_platform":"darwin-aarch64"},{"runner":"macos-15-intel","rust_target":"x86_64-apple-darwin","arch_label":"x64","updater_platform":"darwin-x86_64"}]}' >> $GITHUB_OUTPUT
+          else
+            echo 'matrix={"include":[{"runner":"macos-latest","rust_target":"aarch64-apple-darwin","arch_label":"aarch64","updater_platform":"darwin-aarch64"}]}' >> $GITHUB_OUTPUT
+          fi
+
   build-macos:
+    needs: prepare-matrix
     name: Build macOS (${{ matrix.arch_label }})
+    timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - runner: macos-latest
-            rust_target: aarch64-apple-darwin
-            arch_label: aarch64
-            updater_platform: darwin-aarch64
-          - runner: macos-15-intel
-            rust_target: x86_64-apple-darwin
-            arch_label: x64
-            updater_platform: darwin-x86_64
+      matrix: ${{ fromJson(needs.prepare-matrix.outputs.matrix) }}
 
     runs-on: ${{ matrix.runner }}
 
@@ -64,9 +75,15 @@ jobs:
           node scripts/check-locales.mjs
 
       - name: Install Homebrew media dependencies (mpv + ffmpeg + pkg-config)
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
         run: |
-          brew update
-          brew install mpv ffmpeg pkg-config
+          if [ "${{ matrix.arch_label }}" = "x64" ]; then
+            brew install --force-bottle mpv ffmpeg pkg-config
+          else
+            brew install mpv ffmpeg pkg-config
+          fi
           echo "PKG_CONFIG_PATH=$(brew --prefix mpv)/lib/pkgconfig:${PKG_CONFIG_PATH:-}" >> $GITHUB_ENV
 
       - name: Stage macOS sidecars (mpv, yt-dlp, ffmpeg)
@@ -199,16 +216,24 @@ jobs:
           X64_TAR="$UPLOAD_DIR/Solapuri.Streams_${VERSION}_x64.app.tar.gz"
           X64_SIG="${X64_TAR}.sig"
 
-          if [ -f "$ARM_SIG" ] && [ -f "$X64_SIG" ]; then
-            node scripts/make-macos-update-manifest.mjs \
-              --version "$VERSION" \
-              --base-url "https://github.com/${{ github.repository }}/releases/download/${TAG}" \
-              --arm64-tar "$ARM_TAR" \
-              --arm64-sig "$ARM_SIG" \
-              --x64-tar "$X64_TAR" \
-              --x64-sig "$X64_SIG" \
-              --notes "$RELEASE_NOTES" \
-              --out "$UPLOAD_DIR/macos-update.json"
+          MANIFEST_ARGS=(
+            --version "$VERSION"
+            --base-url "https://github.com/${{ github.repository }}/releases/download/${TAG}"
+            --notes "$RELEASE_NOTES"
+            --out "$UPLOAD_DIR/macos-update.json"
+          )
+          HAS_SIGNED=0
+          if [ -f "$ARM_SIG" ]; then
+            MANIFEST_ARGS+=(--arm64-tar "$ARM_TAR" --arm64-sig "$ARM_SIG")
+            HAS_SIGNED=1
+          fi
+          if [ -f "$X64_SIG" ]; then
+            MANIFEST_ARGS+=(--x64-tar "$X64_TAR" --x64-sig "$X64_SIG")
+            HAS_SIGNED=1
+          fi
+
+          if [ "$HAS_SIGNED" -eq 1 ]; then
+            node scripts/make-macos-update-manifest.mjs "${MANIFEST_ARGS[@]}"
           else
             echo "::warning::Updater .sig files missing (set TAURI_SIGNING_PRIVATE_KEY secret to enable auto-updates)."
           fi
