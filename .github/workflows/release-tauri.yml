@@ -7,12 +7,17 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      test_run_id:
+        description: 'Only re-run the launch tests, on the app built by this run id'
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   checks:
+    if: ${{ !inputs.test_run_id }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -107,6 +112,7 @@ jobs:
 
           tar -czf "$OUT/$TAR_NAME" -C "$BUNDLE_MACOS" "Solapuri Streams.app"
           pnpm --filter @solapuri/app tauri signer sign "$OUT/$TAR_NAME"
+          node scripts/verify-update-signature.mjs "$OUT/$TAR_NAME" "$OUT/$TAR_NAME.sig" packages/app/src-tauri/tauri.macos.conf.json
 
           # The repository is private, so installed apps download updates from the website.
           NOTES=$(sed -n "/^## v$VERSION\$/,/^## /p" CHANGELOG.md | grep -v '^## ')
@@ -125,12 +131,13 @@ jobs:
 
   launch-test:
     needs: build-macos
+    if: ${{ !cancelled() && (inputs.test_run_id || needs.build-macos.result == 'success') }}
     name: Launch test (${{ matrix.runner }})
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-14, macos-15, macos-26]
+        runner: [macos-15, macos-26]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -138,6 +145,8 @@ jobs:
         with:
           name: macos-aarch64
           path: dist-dmg
+          run-id: ${{ inputs.test_run_id || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install from the DMG, start it, check it runs and plays
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

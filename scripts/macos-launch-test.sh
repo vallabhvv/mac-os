@@ -49,6 +49,7 @@ install_dmg() {
 quit_app() {
   osascript -e "tell application id \"$ID\" to quit" >/dev/null 2>&1
   for _ in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(app_pid)" ] && return 0; sleep 1; done
+  sample "$(app_pid)" 2 -file "$OUT/stuck-on-quit.txt" >/dev/null 2>&1 || true
   pkill -9 -f "$APP/Contents/MacOS/" || true
   return 1
 }
@@ -69,7 +70,7 @@ mkdir -p "$WORK/www"
   -t 180 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -f mpegts "$WORK/www/test.ts" \
   || fail "ffmpeg makes the test stream"
 printf '#EXTM3U\n#EXTINF:-1 group-title="Test",Test Channel\nhttp://127.0.0.1:%s/test.ts\n' "$PORT" > "$WORK/www/list.m3u"
-python3 -u -m http.server "$PORT" --bind 127.0.0.1 --directory "$WORK/www" > "$OUT/http.log" 2>&1 &
+python3 -u -m http.server "$PORT" --bind 127.0.0.1 --directory "$WORK/www" >> "$OUT/http.log" 2>&1 &
 sleep 2
 check "bundled mpv plays the stream" "$MACOS/mpv" --no-config --vo=null --ao=null --frames=50 "http://127.0.0.1:$PORT/test.ts"
 : > "$OUT/http.log"
@@ -109,6 +110,8 @@ if [ -n "$OLD_DMG" ]; then
     quit_app || true
     cp -R "$LOGS" "$OUT/logs-previous" 2>/dev/null || true
     rm -rf "$LOGS"
+    # Close the "cannot be opened" alert, it would cover the next screenshots.
+    pkill -f UserNotificationCenter || true
   fi
   install_dmg "$NEW_DMG" || fail "install over the previous release"
   : > "$OUT/http.log"
@@ -129,6 +132,20 @@ check "video engine started" has_log "libmpv initialized successfully"
 check "video surface attached to the window" has_log "macOS render installed OK"
 check "playlist was loaded" grep -q "GET /list.m3u" "$OUT/http.log"
 check "saved channel started playing" grep -q "GET /test.ts" "$OUT/http.log"
+
+# What the app stored, to see how far the playlist sync got.
+DB="$(find "$DATA" -name '*.db' | head -1)"
+{
+  echo "database: $DB"
+  for t in channels categories sourcesMeta; do
+    echo "== $t"; sqlite3 -readonly -header "$DB" "select count(*) from $t; select * from $t limit 3;" 2>&1
+  done
+  echo "== settings"; cat "$DATA/.settings.dat"
+} > "$OUT/stored-data.txt"
+
+note "close What's New: $(ui 'key code 53')"
+sleep 2
+shot "1-whats-new-closed"
 
 # Window behaviour (needs Accessibility, which CI images grant; otherwise just noted).
 note "resize: $(ui 'set size of window 1 to {900, 600}')"
