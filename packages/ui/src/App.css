@@ -43,6 +43,11 @@
   padding-right: 12px;
 }
 
+/* WebKit draws a white scrollbar track unless the page says it is dark */
+html:not([data-theme^="light"]) .app.is-macos {
+  color-scheme: dark;
+}
+
 /* v1/v2 cover the titlebar with the page background on non-hero views so the
    desktop never bleeds through (v3 keeps it transparent). */
 .title-bar:not(.active-view-none) {

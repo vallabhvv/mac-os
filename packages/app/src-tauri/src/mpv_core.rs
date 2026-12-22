@@ -1324,6 +1324,19 @@ fn is_valid_mpv_hwnd(hwnd_raw: isize) -> bool {
     }
 }
 
+/// Stop the player while the app is quitting. Runs on the main thread, where
+/// `kill_mpv` would wait for itself.
+#[cfg(target_os = "macos")]
+pub fn shutdown_on_exit<R: Runtime>(app: &AppHandle<R>) {
+    let state = app.state::<MpvCoreState>();
+    state.is_shutting_down.store(true, std::sync::atomic::Ordering::Relaxed);
+    let _ = crate::mpv_render_mac::uninstall();
+    let mpv = state.mpv.lock().ok().and_then(|mut guard| guard.take());
+    if let Some(mpv) = mpv {
+        let _ = mpv.command("quit", &[]);
+    }
+}
+
 pub async fn kill_mpv<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<MpvCoreState>();
     state.is_shutting_down.store(true, std::sync::atomic::Ordering::Relaxed);

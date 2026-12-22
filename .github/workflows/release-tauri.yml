@@ -1,18 +1,15 @@
 name: Release macOS App
 
-# Tag vX.Y.Z: build, launch-test, publish a GitHub release (its files are what goes on the website).
-# Manual run: build and launch-test only, nothing is published.
+# Builds the app and launch-tests it. Nothing is published: the tested files go on the website
+# first and into a GitHub release after that, because installed apps look at both for updates.
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       test_run_id:
         description: 'Only re-run the launch tests, on the app built by this run id'
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
@@ -31,10 +28,6 @@ jobs:
       - id: version
         run: |
           VERSION=$(node -p "require('./packages/app/src-tauri/tauri.conf.json').version")
-          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match app version $VERSION" >&2
-            exit 1
-          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
@@ -114,7 +107,7 @@ jobs:
           pnpm --filter @solapuri/app tauri signer sign "$OUT/$TAR_NAME"
           node scripts/verify-update-signature.mjs "$OUT/$TAR_NAME" "$OUT/$TAR_NAME.sig" packages/app/src-tauri/tauri.macos.conf.json
 
-          # The repository is private, so installed apps download updates from the website.
+          # Installed apps download updates from the website.
           NOTES=$(sed -n "/^## v$VERSION\$/,/^## /p" CHANGELOG.md | grep -v '^## ')
           node scripts/make-macos-update-manifest.mjs \
             --version "$VERSION" \
@@ -158,22 +151,3 @@ jobs:
         with:
           name: launch-${{ matrix.runner }}
           path: evidence
-
-  publish-release:
-    if: github.ref_type == 'tag'
-    needs: [checks, launch-test]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: macos-aarch64
-          path: release-upload
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.checks.outputs.version }}
-        run: |
-          sed -n "/^## v$VERSION\$/,/^## /p" CHANGELOG.md | grep -v '^## ' > notes.md
-          gh release create "v$VERSION" release-upload/* \
-            --title "Solapuri Streams v$VERSION (macOS)" --notes-file notes.md

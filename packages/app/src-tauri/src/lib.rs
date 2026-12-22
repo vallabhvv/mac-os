@@ -5191,7 +5191,10 @@ pub fn run() {
         }
     }
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.plugin(macos_quit_plugin());
+    builder
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -5630,6 +5633,30 @@ pub fn run() {
                 _ => {}
             }
         });
+}
+
+/// Cmd+Q and Dock > Quit send neither CloseRequested nor ExitRequested, so the
+/// shutdown work happens on Exit. Registered before the other plugins because
+/// tauri-plugin-http waits on Exit for an async worker, and those workers can
+/// all be waiting for this (main) thread: without the timer the app hangs.
+#[cfg(target_os = "macos")]
+fn macos_quit_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    extern "C" {
+        fn _exit(code: i32) -> !;
+    }
+    tauri::plugin::Builder::new("macos-quit")
+        .on_event(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                save_window_state(app);
+                checkpoint_databases(app);
+                std::thread::spawn(|| {
+                    std::thread::sleep(std::time::Duration::from_secs(3));
+                    unsafe { _exit(0) }
+                });
+                mpv_core::shutdown_on_exit(app);
+            }
+        })
+        .build()
 }
 
 /// Flush the SQLite WAL back into the app database on a clean close/exit.

@@ -66,7 +66,8 @@ check "bundled yt-dlp runs" "$MACOS/yt-dlp" --version
 check "bundled mpv runs" "$MACOS/mpv" --version
 
 mkdir -p "$WORK/www"
-"$MACOS/ffmpeg" -v error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440 \
+# 5 fps: CI Macs have no GPU, so normal video would use up the processor and starve the app.
+"$MACOS/ffmpeg" -v error -f lavfi -i testsrc2=size=1280x720:rate=5 -f lavfi -i sine=frequency=440 \
   -t 180 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -f mpegts "$WORK/www/test.ts" \
   || fail "ffmpeg makes the test stream"
 printf '#EXTM3U\n#EXTINF:-1 group-title="Test",Test Channel\nhttp://127.0.0.1:%s/test.ts\n' "$PORT" > "$WORK/www/list.m3u"
@@ -120,10 +121,8 @@ find "$CRASHES" -type f -delete
 
 # --- the new version --------------------------------------------------------------
 open "$APP" || fail "open the app"
-sleep 20
+sleep 30
 top -l 2 -n 6 -stats pid,command,cpu | tail -7 > "$OUT/cpu.txt"
-sample "$(app_pid)" 3 -file "$OUT/while-playing.txt" >/dev/null 2>&1 || true
-sleep 5
 shot "1-started"
 if [ -n "$(app_pid)" ]; then pass "app is running after 30 s"; else fail "app is running after 30 s"; fi
 note "windows on screen: $(window_count)"
@@ -161,29 +160,23 @@ note "leave full screen: $(ui 'set value of attribute "AXFullScreen" of window 1
 sleep 6
 note "close button: $(ui 'click (first button of window 1 whose subrole is "AXCloseButton")')"
 sleep 3
-note "windows after closing to the menu bar: $(window_count)"
+if [ "$(window_count)" = "0" ]; then pass "close button hides the window"; else fail "close button hides the window"; fi
 if [ -n "$(app_pid)" ]; then pass "app stays running when closed to the menu bar"; else fail "app stays running when closed to the menu bar"; fi
 open "$APP"
 sleep 4
-note "windows after a Dock click: $(window_count)"
+if [ "$(window_count)" = "1" ]; then pass "Dock click brings the window back"; else fail "Dock click brings the window back"; fi
 shot "4-reopened"
 
 if [ -n "$(app_pid)" ]; then pass "app is still running at the end"; else fail "app is still running at the end"; fi
 if quit_app; then pass "app quits cleanly"; else fail "app quits cleanly"; fi
 
-# Second start without video: does the playlist load when nothing is playing?
-sed -i "" 's/"reopenLastOnStartup": *true/"reopenLastOnStartup": false/' "$DATA/.settings.dat"
-BEFORE=$(grep -c "GET /list.m3u" "$OUT/http.log")
+# Second start: settings and channels from the first one are still there.
 open "$APP"
-for i in $(seq 1 45); do
-  [ "$(grep -c "GET /list.m3u" "$OUT/http.log")" -gt "$BEFORE" ] && break
-  sleep 1
-done
-note "second start, no video: playlist requests $BEFORE -> $(grep -c "GET /list.m3u" "$OUT/http.log") after ${i}s"
+sleep 20
 shot "5-second-start"
-sqlite3 -readonly "$DB" "select count(*) from channels" > "$OUT/channels-second-start.txt" 2>&1
-quit_app || note "second start: did not quit"
-
+if [ -n "$(app_pid)" ]; then pass "app starts a second time"; else fail "app starts a second time"; fi
+if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "channels are stored"; else fail "channels are stored"; fi
+if quit_app; then pass "app quits cleanly again"; else fail "app quits cleanly again"; fi
 sleep 5
 cp -R "$LOGS" "$OUT/logs" 2>/dev/null || true
 if ls "$CRASHES" | grep -qi solapuri; then
