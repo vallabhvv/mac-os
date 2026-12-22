@@ -123,6 +123,8 @@ find "$CRASHES" -type f -delete
 open "$APP" || fail "open the app"
 sleep 30
 top -l 2 -n 6 -stats pid,command,cpu | tail -7 > "$OUT/cpu.txt"
+CPU=$(awk '/solapuri/{print int($3)}' "$OUT/cpu.txt")
+if [ "${CPU:-100}" -lt 60 ]; then pass "processor use while playing: $CPU%"; else fail "processor use while playing: ${CPU:-unknown}%"; fi
 shot "1-started"
 if [ -n "$(app_pid)" ]; then pass "app is running after 30 s"; else fail "app is running after 30 s"; fi
 note "windows on screen: $(window_count)"
@@ -174,6 +176,8 @@ if quit_app; then pass "app quits cleanly"; else fail "app quits cleanly"; fi
 open "$APP"
 sleep 20
 shot "5-second-start"
+HEIGHT=$(ui "get item 2 of (get size of window 1)")
+if [ "$HEIGHT" -gt 500 ] 2>/dev/null; then pass "window reopens at a normal size ($HEIGHT high)"; else fail "window reopens at a normal size ($HEIGHT high)"; fi
 if [ -n "$(app_pid)" ]; then pass "app starts a second time"; else fail "app starts a second time"; fi
 if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "channels are stored"; else fail "channels are stored"; fi
 if quit_app; then pass "app quits cleanly again"; else fail "app quits cleanly again"; fi

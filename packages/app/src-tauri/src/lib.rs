@@ -5075,8 +5075,13 @@ fn restore_window_position(app: &tauri::AppHandle) {
                     // maximize/fullscreen, so the OS records the correct restored
                     // (unmaximized) geometry before the mode switch.
                     if valid_size && (state.maximized || state.fullscreen) && state.width != 0 && state.height != 0 {
+                        // Saved on a bigger screen: macOS would shrink the window in
+                        // proportion when maximizing it, leaving a short strip.
+                        let screen = window.current_monitor().ok().flatten()
+                            .map(|m| m.size().to_logical::<f64>(scale_factor));
+                        let (max_w, max_h) = screen.map_or((f64::MAX, f64::MAX), |s| (s.width, s.height));
                         let _ = window.set_size(tauri::Size::Logical(
-                            tauri::LogicalSize { width: state.width as f64, height: state.height as f64 }
+                            tauri::LogicalSize { width: (state.width as f64).min(max_w), height: (state.height as f64).min(max_h) }
                         ));
                     }
                     if is_startup_tray {
@@ -5647,13 +5652,14 @@ fn macos_quit_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("macos-quit")
         .on_event(|app, event| {
             if let tauri::RunEvent::Exit = event {
-                save_window_state(app);
-                checkpoint_databases(app);
+                // First: the checkpoint below can wait 30 s for a busy database.
                 std::thread::spawn(|| {
                     std::thread::sleep(std::time::Duration::from_secs(3));
                     unsafe { _exit(0) }
                 });
+                save_window_state(app);
                 mpv_core::shutdown_on_exit(app);
+                checkpoint_databases(app);
             }
         })
         .build()
