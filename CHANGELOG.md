@@ -12,5 +12,6 @@
 - The Mac window buttons (close, minimize, full screen) are shown.
 - Video follows the window when you resize it or go full screen.
 - Clicking the Dock icon brings the app back after it was closed to the menu bar.
+- Saved playlists also load the first time the app starts.
 - The app no longer hangs when you quit it.
 - "Open log folder" opens the right folder.

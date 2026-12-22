@@ -142,6 +142,7 @@ check "saved channel started playing" grep -q "GET /test.ts" "$OUT/http.log"
 DB="$(find "$DATA" -name '*.db' | head -1)"
 {
   echo "database: $DB"
+  sqlite3 -readonly "$DB" "pragma user_version"
   for t in channels categories sourcesMeta; do
     echo "== $t"; sqlite3 -readonly -header "$DB" "select count(*) from $t; select * from $t limit 3;" 2>&1
   done
@@ -161,7 +162,12 @@ sleep 6
 shot "3-full-screen"
 note "leave full screen: $(ui 'set value of attribute "AXFullScreen" of window 1 to false')"
 sleep 6
-note "close button: $(ui 'click (first button of window 1 whose subrole is "AXCloseButton")')"
+# The button only exists once the full-screen animation has finished.
+for _ in $(seq 1 20); do
+  CLOSED="$(ui 'click (first button of window 1 whose subrole is "AXCloseButton")')"
+  case "$CLOSED" in *error*) sleep 1 ;; *) break ;; esac
+done
+note "close button: $CLOSED"
 sleep 3
 if [ "$(window_count)" = "0" ]; then pass "close button hides the window"; else fail "close button hides the window"; fi
 if [ -n "$(app_pid)" ]; then pass "app stays running when closed to the menu bar"; else fail "app stays running when closed to the menu bar"; fi

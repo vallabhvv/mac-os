@@ -311,14 +311,12 @@ export class SqliteTable<T, TKey> {
         this.tableName = tableName;
         this.primaryKey = primaryKey;
         this.dbPromise = dbPromise;
-        dbPromise.then(db => { this.db = db; });
     }
 
     // Update the dbPromise after construction (used for schema initialization chaining)
     updateDbPromise(dbPromise: Promise<Database>) {
         this.dbPromise = dbPromise;
         this.db = null; // Reset cached db
-        dbPromise.then(db => { this.db = db; });
     }
 
     private async getDb(): Promise<Database> {
