@@ -1,6 +1,6 @@
-# Solapuri Streams for Windows
+# Solapuri Streams for macOS
 
-Desktop IPTV player for Windows built on [Tauri v2](https://tauri.app) and [mpv](https://mpv.io).
+Desktop IPTV player for Apple Silicon Macs built on [Tauri v2](https://tauri.app) and [mpv](https://mpv.io).
 
 Website: https://solapuristreams.iptv18.top
 
@@ -26,29 +26,23 @@ Website: https://solapuristreams.iptv18.top
 
 ### Prerequisites
 
+- An Apple Silicon Mac with the Xcode command line tools
 - Node.js 20+ and pnpm 9 (the project pins `9.1.0` via `packageManager`)
 - Rust (latest stable) via [rustup](https://rustup.rs/)
-- Visual Studio 2022 C++ build tools and the Windows 10/11 SDK
-- [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)
+- `brew install mpv ffmpeg pkg-config`
 
 ### Steps
 
-```powershell
-pnpm install
-pnpm setup:libmpv        # places libmpv-2.dll in packages/app/src-tauri/libmpv
-pnpm dev                 # development build with hot reload
-pnpm tauri build --bundles nsis   # release installer
-```
-
-Releases are produced with `scripts/release-windows.ps1` (see `scripts/RELEASE-WINDOWS.md`).
+Releases are built by the `Release macOS App` workflow (`.github/workflows/release-tauri.yml`): it builds the app,
+bundles the media libraries, makes the DMG and update files, and starts the app on several macOS versions
+(`scripts/macos-launch-test.sh`). Run it by hand to test; push a `vX.Y.Z` tag to publish.
 
 ## Data & File Locations
 
 | What | Location |
 | --- | --- |
-| Settings | `%APPDATA%\solapuristreams.iptv18.top\` |
-| Database (SQLite) | `%APPDATA%\solapuristreams.iptv18.top\solapuristreams.db` |
-| Logs | `%LOCALAPPDATA%\solapuristreams.iptv18.top\logs\` |
+| Settings and database | `~/Library/Application Support/solapuristreams.iptv18.top/` |
+| Logs | `~/Library/Logs/solapuristreams.iptv18.top/` |
 
 ## Disclaimer
 

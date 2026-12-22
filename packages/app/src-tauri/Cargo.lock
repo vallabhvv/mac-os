@@ -4900,7 +4900,6 @@ dependencies = [
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",
- "objc2-web-kit",
  "once_cell",
  "parking_lot",
  "quick-xml 0.36.2",
