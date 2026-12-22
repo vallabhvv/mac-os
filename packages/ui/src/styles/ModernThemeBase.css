@@ -139,11 +139,8 @@ html, body, button, input, select, textarea {
 
 /* Override child page positioning inside transition container to fix the double top spacing gap */
 .view-transition-container > .vod-page,
-.view-transition-container > .dvr-dashboard,
-.view-transition-container > .sports-hub,
-.view-transition-container > .stremio-page,
-.view-transition-container > .tvcp-page,
-.view-transition-container > .nuvio-page {
+.view-transition-container > .dl-dashboard,
+.view-transition-container > .tvcp-page {
   top: 0 !important;
   height: 100% !important;
 }
@@ -777,18 +774,9 @@ html.disable-theme-backdrop-blur .category-strip {
   border-color: var(--surface-border, rgba(255, 255, 255, 0.1)) !important;
 }
 
-/* With the blur gone, glass surfaces can no longer mask the layers sitting
-   behind them, so anything meant for the hero screen would show sharp
-   through the transparent page panels (Movies/Series/DVR/Sports/Stremio/
-   Nuvio/Calendar): the hero SVG placeholder, the channel info overlay, and
-   the floating overlay widgets (Recent/Favorites/What's Next bar, live
-   sports ticker, live game sidebar). Actively hide them on non-hero views.
-   The guide is excluded so its own overlay behavior (channel-info during
-   transparent-guide zapping, live game sidebar) keeps working. */
 html.disable-theme-backdrop-blur .app:not(.active-view-none):not(.active-view-guide) .placeholder,
 html.disable-theme-backdrop-blur .app:not(.active-view-none):not(.active-view-guide) .channel-info-overlay,
 html.disable-theme-backdrop-blur .app:not(.active-view-none):not(.active-view-guide) .widget-bar,
-html.disable-theme-backdrop-blur .app:not(.active-view-none):not(.active-view-guide) .live-sports-overlay,
 html.disable-theme-backdrop-blur .app:not(.active-view-none):not(.active-view-guide) .slg-tab-trigger,
 html.disable-theme-backdrop-blur .app:not(.active-view-none):not(.active-view-guide) .slg-drawer {
   opacity: 0 !important;
@@ -869,15 +857,6 @@ html.epg-disable-channel-fade .guide-channel-name-container {
 html.epg-disable-channel-fade .guide-channels {
   scroll-behavior: auto !important;
 }
-
-
-/* ==========================================================================
-   UI DESIGN V1/V2 — LAYOUT TOKENS
-   Per-version layout values consumed by the page components (VodPage, DVR,
-   TVCP, Sports, Stremio, Nuvio, guide, titlebar) and the titlebar nav. v1/v2
-   pages span the full window and cover the frameless titlebar with top
-   padding; v3 pages float inset via their own rules/tokens.
-   ========================================================================== */
 
 html[data-ui-version="v1"],
 html[data-ui-version="v2"] {

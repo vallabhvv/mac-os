@@ -37,7 +37,7 @@ export interface PendingStalkerDownload {
   poster?: string;
   sourceId?: string;
   directUrl?: string;
-  category?: 'Movies' | 'Series' | 'Catchup';
+  category?: 'Movies' | 'Series';
 }
 
 interface DownloadState {
@@ -53,7 +53,7 @@ interface DownloadState {
     sourceId?: string,
     directUrl?: string,
     extractSubtitles?: boolean,
-    category?: 'Movies' | 'Series' | 'Catchup'
+    category?: 'Movies' | 'Series'
   ) => Promise<void>;
   confirmStalkerDownload: (extractSubtitles: boolean) => Promise<void>;
   cancelStalkerDownload: () => void;
@@ -153,7 +153,7 @@ export const useDownloadStore = create<DownloadState>()(
               if (separateDownloadFolders !== false) {
                 let subfolder = 'Movies';
                 if (category) {
-                  subfolder = category === 'Series' ? 'Series' : category === 'Catchup' ? 'Catchup' : 'Movies';
+                  subfolder = category === 'Series' ? 'Series' : 'Movies';
                 } else if (title.match(/ - S\d+E\d+/i)) {
                   subfolder = 'Series';
                 }
@@ -468,7 +468,7 @@ export const useDownloadStore = create<DownloadState>()(
       },
     }),
     {
-      name: 'ynotv-media-downloads',
+      name: 'solapuri-media-downloads',
       partialize: (state) => ({ downloads: state.downloads }),
       onRehydrateStorage: () => (state) => {
         if (state && state.downloads) {

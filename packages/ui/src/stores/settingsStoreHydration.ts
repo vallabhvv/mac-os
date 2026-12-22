@@ -56,9 +56,8 @@ const BOOLEAN_KEYS = new Set([
   'epgMetadataBadgeBitrateFailover', 'epgMetadataBadgeAudioBitrateFailover',
   'logoCacheEnabled', 'epgDarkenCurrent', 'epgHighlightBorderCurrent',
   'epgBoldChannelNames', 'epgBoldTopCategories', 'epgBoldSourceCategories',
-  'autoBackupEnabled', 'streamingCatalogsEnabled',
-  'rpdbBackdropsEnabled', 'simklEnabled',
-  'simklScrobbleEnabled',
+  'autoBackupEnabled',
+  'rpdbBackdropsEnabled',
   'tvCalendarAutoSync', 'showAllChannels', 'showFavorites',
   'showWatchlist', 'showRecentlyViewed', 'alwaysSortFavoritesAlphabetically', 'collapseSourceCategoriesOnStartup',
   'showVodAll', 'showVodFavorites', 'showVodPlaylists', 'showVodLocal', 'showVodRecent',
@@ -143,7 +142,8 @@ let hydrationStarted = false;
 
 /** Kick off the single boot load once (idempotent, race-free). */
 export function sanitizeHydratedSettings(data: Record<string, any>): Record<string, any> {
-  return { ...data };
+  const result: Record<string, any> = { ...data };
+  return result;
 }
 
 export function ensureSettingsHydration(): void {
@@ -264,8 +264,8 @@ async function hydrateSettingsStore(): Promise<void> {
 
       if (data.savedVolume !== undefined) {
         try {
-          if (localStorage.getItem('ynotv_volume') === null) {
-            localStorage.setItem('ynotv_volume', String(data.savedVolume));
+          if (localStorage.getItem('solapuri_volume') === null) {
+            localStorage.setItem('solapuri_volume', String(data.savedVolume));
           }
         } catch {}
       }
@@ -365,8 +365,6 @@ async function hydrateSettingsStore(): Promise<void> {
         autoBackupIntervalHours: data.autoBackupIntervalHours ?? 24,
         autoBackupMaxBackups: data.autoBackupMaxBackups ?? 5,
         autoBackupDirectory: typeof data.autoBackupDirectory === 'string' ? data.autoBackupDirectory : '',
-        streamingCatalogsEnabled: data.streamingCatalogsEnabled ?? true,
-        enabledStreamingServices: data.enabledStreamingServices ?? ['netflix', 'disney', 'hulu', 'prime', 'apple', 'max', 'paramount', 'peacock'],
         trailerSource: data.trailerSource ?? 'source',
         tmdbLanguage: data.tmdbLanguage ?? useSettingsStore.getState().tmdbLanguage,
         trailerPlayerMode: data.trailerPlayerMode ?? 'embedded',
@@ -377,9 +375,6 @@ async function hydrateSettingsStore(): Promise<void> {
         separateDownloadFolders: data.separateDownloadFolders ?? true,
         movieGenresEnabled: Array.isArray(data.movieGenresEnabled) ? data.movieGenresEnabled : [],
         seriesGenresEnabled: Array.isArray(data.seriesGenresEnabled) ? data.seriesGenresEnabled : [],
-        simklEnabled: data.simklEnabled ?? false,
-        simklAccessToken: typeof data.simklAccessToken === 'string' ? data.simklAccessToken : null,
-        simklScrobbleEnabled: data.simklScrobbleEnabled ?? false,
         tvCalendarAutoSync: data.tvCalendarAutoSync ?? true,
         showAllChannels: data.showAllChannels ?? true,
         showFavorites: data.showFavorites ?? true,

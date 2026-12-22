@@ -1,11 +1,11 @@
-# Contributing to ynoTV
+# Contributing to Solapuri Streams
 
 ## UI strings (i18n)
 
 New user-facing UI strings must be added to `packages/ui/src/i18n/locales/en.json` **first**, following the existing namespace structure (`common`, `settings`, `nav`). `en.json` is the hand-authored source of truth — there is no auto-extraction tooling.
 
 - Localized labels are referenced from components via `useTranslation('<ns>')` and literal key strings (e.g. `t('tabs.sources')`). Dynamic keys are materialized through literal key lookup tables like `SETTINGS_TAB_LABEL_KEYS` in `SettingsSidebar.tsx` so every key stays greppable.
-- The TypeScript typed-key layer (`packages/ui/src/i18n/i18next.d.ts`) is the safety net: a typo in a key name fails `typecheck`. The locale allowlist is enforced by `pnpm --filter @ynotv/ui i18n:check`.
+- The TypeScript typed-key layer (`packages/ui/src/i18n/i18next.d.ts`) is the safety net: a typo in a key name fails `typecheck`. The locale allowlist is enforced by `pnpm --filter @solapuri/ui i18n:check`.
 
 ### Correcting translations
 
@@ -19,11 +19,11 @@ To fix a string:
 2. **Edit only the value** in the target locale file — never add, remove, or rename keys there. `en.json` is the sole source of truth for the key structure; other locales must mirror it exactly.
 3. **Keep `{{placeholders}}` intact.** Interpolation tokens like `{{name}}` or `{{count}}` must appear in the translation exactly as they do in English — reordering them within the sentence is fine, changing or dropping them breaks rendering.
 4. **Keep plural forms consistent.** English carries `_one`/`_other` suffixes (e.g. `willAutoAdd_one`/`willAutoAdd_other`); the app's pluralization follows the English schema, so every locale must keep the same key pairs even if the target language has additional plural categories.
-5. **Verify.** Run `pnpm --filter @ynotv/ui typecheck` (runs the locale check) or `node scripts/check-locales.mjs` directly. It fails on any missing/extra key, so a correct edit should keep it green.
+5. **Verify.** Run `pnpm --filter @solapuri/ui typecheck` (runs the locale check) or `node scripts/check-locales.mjs` directly. It fails on any missing/extra key, so a correct edit should keep it green.
 
 **Guidelines for good translations**
 
-- Don't translate brand names or protocol terms: Stremio, Nuvio, Xtream, EPG, M3U, VOD, DVR, Trakt, IMDb, Google Cast, Chromecast, MPV, and code-style tokens (`--hwdec=auto`) stay as-is.
+- Don't translate brand names or protocol terms: Xtream, EPG, M3U, VOD, IMDb, Google Cast, Chromecast, MPV, and code-style tokens (`--hwdec=auto`) stay as-is.
 - Match the established terminology for the locale. Each language has settled word choices used consistently across all namespaces (e.g. "watchlist", "library", "cache", "sources", "seek") — search the locale file for an existing occurrence before inventing a new term.
 - Translations should be faithful to the English meaning, not just its length. Historical machine-translation passes occasionally produced shortened hints or false-friend errors (e.g. "fonts" where English says "sources") — corrections to restore full meaning are especially welcome.
 - Keep the tone consistent with the rest of the locale (informative UI hints, not marketing copy).

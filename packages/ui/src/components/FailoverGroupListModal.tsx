@@ -64,7 +64,7 @@ const GROUP_SORT_DEFAULT_DIR: Record<GroupSortMode, GroupSortDir> = {
 
 // Remember the chosen sort across modal sessions so closing and reopening
 // the dialog keeps the user's preferred ordering.
-const FGL_SORT_STORAGE_KEY = 'ynotv_failover_group_sort';
+const FGL_SORT_STORAGE_KEY = 'solapuri_failover_group_sort';
 
 interface StoredGroupSort {
     mode: GroupSortMode;

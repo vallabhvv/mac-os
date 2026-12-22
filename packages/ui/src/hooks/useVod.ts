@@ -4,7 +4,7 @@ import { dbEvents } from '../db/sqlite-adapter';
 import { useLiveQuery } from './useSqliteLiveQuery';
 import { db, type StoredMovie, type StoredSeries, type StoredEpisode, type VodCategory, type VodWatchHistory, type EpisodeWatchHistory, getRecentlyWatchedByType } from '../db';
 import { syncSeriesEpisodes, syncAllVod, type VodSyncResult } from '../db/sync';
-import type { Source } from '@ynotv/core';
+import type { Source } from '@solapuri/core';
 import { useEnabledSources } from './useChannels';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useToastStore } from '../stores/toastStore';

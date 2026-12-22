@@ -85,15 +85,12 @@ for (const [cls, refs] of byClass) {
   const uniqueFiles = [...new Set(refs.map(r => r.file))];
   if (uniqueFiles.length < 2) continue;
   if (ALLOW.has(cls)) continue;
-  // Same-directory siblings share component vocabulary on purpose (e.g. sports
-  // cards); feature families split across a component dir and its styles/ or
-  // sibling dirs (sports/* + sports/styles/*, nuvio/* + stremio/*) do too.
+  // Same-directory siblings share component vocabulary on purpose; feature
+  // families split across a component dir and its styles/ dir do too.
   const dirs = new Set(uniqueFiles.map(f => path.dirname(f)));
   if (dirs.size === 1) continue;
   const roots = new Set(uniqueFiles.map(f => path.relative(root, f).split(path.sep)[1]));
   if (roots.size === 1) continue;
-  // The nuvio/stremio person-detail pair shares its whole class vocabulary.
-  if (uniqueFiles.every(f => f.includes('NuvioPersonDetail.css') || f.includes('StremioPersonDetail.css'))) continue;
   violations.push({ cls, refs });
 }
 

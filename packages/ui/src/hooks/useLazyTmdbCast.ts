@@ -1,31 +1,42 @@
 import { useState, useEffect, useRef } from 'react';
-import type { StremioMeta } from '../types/stremio';
-import { getTmdb, searchMovies, searchTvShows, getMovieVideos, getTvShowVideos, findTrailerUrl } from '../services/tmdb';
+import type { MediaMeta } from '../types/mediaMeta';
+import { getTmdb, getTmdbImageUrl } from '../services/tmdb';
+import { searchMovies, searchTvShows, getMovieCredits, getTvShowCredits } from '../services/tmdb';
 
-interface StremioTrailerResult {
-  trailerUrl: string | null;
+export interface CastMember {
+  id: number;
+  name: string;
+  character: string;
+  photo: string | null;
+}
+
+interface CastResult {
+  cast: CastMember[];
   loading: boolean;
 }
 
-export function useLazyStremioTrailer(
-  meta: StremioMeta | null,
+export function useLazyTmdbCast(
+  meta: MediaMeta | null,
   accessToken: string | null
-): StremioTrailerResult {
-  const [trailerUrl, setTrailerUrl] = useState<string | null>(null);
+): CastResult {
+  const [cast, setCast] = useState<CastMember[]>([]);
   const [loading, setLoading] = useState(false);
+  const lastMetaIdRef = useRef<string | null>(null);
   const fetchingRef = useRef(false);
+  const metaId = meta?.id ?? null;
+
+  if (metaId !== lastMetaIdRef.current) {
+    lastMetaIdRef.current = metaId;
+    setCast([]);
+  }
 
   useEffect(() => {
-    setTrailerUrl(null);
-    if (!meta || !accessToken) {
-      setLoading(false);
-      return;
-    }
+    if (!meta || !accessToken) return;
     if (fetchingRef.current) return;
 
     let cancelled = false;
 
-    const fetchTrailer = async () => {
+    const fetchCast = async () => {
       fetchingRef.current = true;
       setLoading(true);
 
@@ -57,7 +68,7 @@ export function useLazyStremioTrailer(
               tmdbId = findResult.movie_results?.[0]?.id || null;
             }
           } catch (err) {
-            console.error('[TMDB] Find by IMDb ID failed in trailer hook:', err);
+            console.error('[TMDB] Find by IMDb ID failed in cast hook:', err);
           }
         }
 
@@ -82,13 +93,30 @@ export function useLazyStremioTrailer(
           return;
         }
 
-        const videos = isSeries
-          ? await getTvShowVideos(accessToken, tmdbId)
-          : await getMovieVideos(accessToken, tmdbId);
-
-        if (!cancelled) {
-          const url = findTrailerUrl(videos);
-          setTrailerUrl(url);
+        if (isSeries) {
+          const credits = await getTvShowCredits(accessToken, tmdbId);
+          if (!cancelled && credits.cast) {
+            setCast(
+              credits.cast.slice(0, 12).map((c: any) => ({
+                id: c.id,
+                name: c.name,
+                character: c.character,
+                photo: c.profile_path ? getTmdbImageUrl(c.profile_path, 'w185') : null,
+              }))
+            );
+          }
+        } else {
+          const credits = await getMovieCredits(accessToken, tmdbId);
+          if (!cancelled && credits.cast) {
+            setCast(
+              credits.cast.slice(0, 12).map((c: any) => ({
+                id: c.id,
+                name: c.name,
+                character: c.character,
+                photo: c.profile_path ? getTmdbImageUrl(c.profile_path, 'w185') : null,
+              }))
+            );
+          }
         }
       } catch {
         // Silently fail
@@ -98,7 +126,7 @@ export function useLazyStremioTrailer(
       }
     };
 
-    fetchTrailer();
+    fetchCast();
 
     return () => {
       cancelled = true;
@@ -106,5 +134,5 @@ export function useLazyStremioTrailer(
     };
   }, [meta?.id, meta?.name, meta?.year, meta?.type, accessToken]);
 
-  return { trailerUrl, loading };
+  return { cast, loading };
 }

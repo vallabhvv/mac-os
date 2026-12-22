@@ -312,7 +312,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions): void
                         // Wrap to last channel
                         handlePlayChannel(currentChannels[currentChannels.length - 1]);
                     }
-                    // Flash channel info overlay when changing channels outside guide (or during transparent guide overlay zap)
+                    // Flash channel info overlay when changing channels outside the guide (or during transparent guide overlay zap)
                     if (activeView !== 'guide') {
                         onChannelChangeFlash?.();
                         onTransparentGuideZapFlash?.();
@@ -331,7 +331,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions): void
                         // Wrap to first channel
                         handlePlayChannel(currentChannels[0]);
                     }
-                    // Flash channel info overlay when changing channels outside guide (or during transparent guide overlay zap)
+                    // Flash channel info overlay when changing channels outside the guide (or during transparent guide overlay zap)
                     if (activeView !== 'guide') {
                         onChannelChangeFlash?.();
                         onTransparentGuideZapFlash?.();

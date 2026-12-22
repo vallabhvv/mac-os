@@ -1,6 +1,6 @@
 import { db, clearSourceData, clearVodData, restoreUserCustomizations, type SourceMeta, type StoredProgram, type StoredMovie, type StoredSeries, type StoredEpisode, type VodCategory } from './index';
 import i18n, { translateNativeError } from '../i18n';
-import { fetchAndParseM3U, parseM3U, XtreamClient, StalkerClient } from '@ynotv/local-adapter';
+import { fetchAndParseM3U, parseM3U, XtreamClient, StalkerClient } from '@solapuri/local-adapter';
 import {
   isLocalPlaylistSource,
   isLegacyLocalImport,
@@ -10,7 +10,7 @@ import {
   resolveLocalPlaylist,
   writeLocalPlaylistSnapshot,
 } from '../services/local-playlist';
-import type { Source, Channel, Category, Movie, Series } from '@ynotv/core';
+import type { Source, Channel, Category, Movie, Series } from '@solapuri/core';
 import { useUIStore } from '../stores/uiStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { bulkOps, type BulkChannel, type BulkCategory } from '../services/bulk-ops';
@@ -2311,7 +2311,7 @@ export async function enrichM3uWithXtreamCatchup(
   onProgress?.(i18n.t('common:fetchingCatchupData'));
 
   try {
-    const { extractXtreamStreamId } = await import('@ynotv/local-adapter');
+    const { extractXtreamStreamId } = await import('@solapuri/local-adapter');
     const client = new XtreamClient({
       baseUrl: xtreamCatchup.url,
       username: xtreamCatchup.username,
@@ -2555,7 +2555,7 @@ async function _doSyncSourceImpl(source: Source, onProgress?: (msg: string) => v
           const xtreamCatchup = (source as any).xtream_catchup;
           if (xtreamCatchup && channels.length > 0) {
             // Extract xtream_stream_id from URLs (Rust native sync doesn't do this)
-            const { extractXtreamStreamId } = await import('@ynotv/local-adapter');
+            const { extractXtreamStreamId } = await import('@solapuri/local-adapter');
             channels = channels.map(ch => ({
               ...ch,
               xtream_stream_id: (ch as any).xtream_stream_id || extractXtreamStreamId(ch.direct_url) || undefined,

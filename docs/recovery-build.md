@@ -17,12 +17,12 @@ appear missing (still in the taskbar, but nothing painted). Symptom reports:
 The recovery screen lets the user, before the main app mounts:
 
 1. **Export settings & user data** — a JSON backup (sources, settings,
-   favorites, watchlist, EPG edits, playlist editor, DVR schedules/recordings,
+   favorites, watchlist, EPG edits, playlist editor,
    history). Always works even with a broken database (settings/sources live in
    `.settings.dat`, outside the DB).
 2. **Rebuild database** — clears the downloaded channel/EPG/VOD cache, VACUUMs
    the file back to a small size, restarts, and re-syncs sources. User
-   customizations (favorites, renames, EPG overrides, DVR metadata) are
+   customizations (favorites, renames, EPG overrides) are
    preserved by the rebuild itself.
 3. **Import backup** — restores a previously exported JSON (re-import after
    sources finish re-syncing, since imports are keyed on `stream_id`).
@@ -86,7 +86,7 @@ Settings health-check stay in the code either way; they only report sizes.)
 
 If the database won't open at all (`Database opens: no`), the rebuild button is
 disabled and the screen instructs the user to close the app and delete
-`%APPDATA%\com.ynotv.app\ynotv.db` (plus `ynotv.db-wal`/`ynotv.db-shm`)
+`%APPDATA%\com.solapuri.app\solapuri.db` (plus `solapuri.db-wal`/`solapuri.db-shm`)
 manually, then relaunch.
 
 ## Notes / caveats

@@ -3,8 +3,7 @@ import { exportAllData, importAllData } from '../utils/exportImport';
 import { clearAllCachedData } from '../db';
 import { formatBytes, type DbHealth } from '../services/recovery';
 import { clearLocalStorage } from '../services/safeStorage';
-
-const isMacOS = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent);
+import { isMacOS } from '../utils/platform';
 
 interface RecoveryScreenProps {
   health: DbHealth;
@@ -82,7 +81,7 @@ export function RecoveryScreen({ health, onContinue }: RecoveryScreenProps) {
     runAction(async () => {
       const confirmed = window.confirm(
         'This clears the app\'s browser storage (expanded-sidebar state, recent channels, search ' +
-          'history, widget layout, cached sports data, etc.). It does NOT touch your sources, ' +
+          'history, widget layout, etc.). It does NOT touch your sources, ' +
           'settings, favorites, or the database. Use this if the app keeps crashing with a ' +
           'storage-quota error.\n\nContinue?'
       );
@@ -168,12 +167,9 @@ export function RecoveryScreen({ health, onContinue }: RecoveryScreenProps) {
             The database is not responding{health.error ? `: ${health.error}` : ''}. Rebuild and export
             may not work until the app is restarted. Exporting your settings file is still the safest
             first step; if needed, close the app and delete{' '}
-            <code>
-              {isMacOS
-                ? '~/Library/Application Support/solapuristreams.iptv18.top/solapuristreams.db'
-                : '%APPDATA%\\solapuristreams.iptv18.top\\solapuristreams.db'}
-            </code>{' '}
-            (plus <code>solapuristreams.db-wal</code>) manually,
+            <code>{isMacOS
+              ? '~/Library/Application Support/solapuristreams.iptv18.top/solapuristreams.db'
+              : '%APPDATA%\\solapuristreams.iptv18.top\\solapuristreams.db'}</code> (plus <code>solapuristreams.db-wal</code>) manually,
             then relaunch.
           </div>
         )}
@@ -187,8 +183,8 @@ export function RecoveryScreen({ health, onContinue }: RecoveryScreenProps) {
             {exporting ? 'Exporting…' : 'Export settings & user data'}
           </button>
           <span style={styles.actionHint}>
-            Saves your sources, settings, favorites, watchlist, EPG edits, playlist editor data and
-            more to a JSON file.
+            Saves your sources, settings, favorites, watchlist, EPG edits, playlist editor data
+            and more to a JSON file.
           </span>
         </div>
 

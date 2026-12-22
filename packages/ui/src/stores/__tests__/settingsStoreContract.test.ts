@@ -116,11 +116,9 @@ describe('useSettingsStore consumer contract', () => {
     expect(storeKeys.has('setAutoBackupSettings')).toBe(true);
   });
 
-  it('exposes streaming-catalog, trailer, and metadata-API fields (regression for this migration)', () => {
+  it('exposes trailer and metadata-API fields (regression for this migration)', () => {
     for (const key of [
-      'streamingCatalogsEnabled', 'enabledStreamingServices',
       'trailerSource', 'trailerPlayerMode', 'tmdbApiKey', 'posterDbApiKey', 'rpdbBackdropsEnabled',
-      'setStreamingCatalogsEnabled', 'setEnabledStreamingServices',
       'setTrailerSource', 'setTrailerPlayerMode', 'setTmdbApiKey', 'setPosterDbApiKey', 'setRpdbBackdropsEnabled',
     ]) {
       expect(storeKeys.has(key)).toBe(true);
@@ -138,10 +136,9 @@ describe('useSettingsStore consumer contract', () => {
     }
   });
 
-  it('exposes simkl/tvCalendar and category-visibility fields (regression for the final Tier-2 pass)', () => {
+  it('exposes tvCalendar and category-visibility fields (regression for the final Tier-2 pass)', () => {
     for (const key of [
-      'simklEnabled', 'simklAccessToken', 'simklScrobbleEnabled',
-      'setSimklSettings', 'tvCalendarAutoSync', 'setTvCalendarAutoSync',
+      'tvCalendarAutoSync', 'setTvCalendarAutoSync',
       'showAllChannels', 'showFavorites', 'showWatchlist', 'showRecentlyViewed',
       'favoritesMode', 'alwaysSortFavoritesAlphabetically', 'setCategorySettings', 'collapseSourceCategoriesOnStartup',
       'setCollapseSourceCategoriesOnStartup',

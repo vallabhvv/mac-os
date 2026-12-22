@@ -49,7 +49,6 @@
   font-weight: 400;
 }
 
-/* Dark scrollbar styling - matches Nuvio */
 .vod-browse {
   scrollbar-width: thin;
   scrollbar-color: var(--surface-hover, rgba(255, 255, 255, 0.15)) transparent;
@@ -180,9 +179,6 @@
   }
 }
 
-/* Poster Size Slider — VOD keeps its original (larger) look. The shared
-   PosterSizeSlider.css is the smaller variant used by Stremio/Nuvio; these
-   scoped rules restore the historical VOD dimensions. */
 .vod-browse .poster-size-slider {
   gap: 10px;
   margin-left: 0;

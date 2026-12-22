@@ -2,11 +2,13 @@ import { useState, useEffect, useRef, useLayoutEffect, type CSSProperties } from
 import { createPortal } from 'react-dom';
 import { db, updateChannelAlias } from '../db';
 import type { StoredChannel } from '../db';
+import { StalkerClient } from '@solapuri/local-adapter';
 import { useModal } from './Modal';
 import { addChannelsToGroup } from '../services/custom-groups';
 import { addChannelToFailoverGroup, createFailoverGroup } from '../services/failover-groups';
 import { addToRecentChannels } from '../utils/recentChannels';
 import { EpgEditorModal } from './EpgEditorModal';
+import { useEpgClockFormat } from '../stores/uiStore';
 import { quickProbeChannel, formatProbeResultSummary, activeQuickProbes } from '../services/stream-probe';
 import { useToastStore } from '../stores/toastStore';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +30,27 @@ interface ChannelContextMenuProps {
     onPlayInExternal?: (channel: StoredChannel) => void;
 }
 
-// Helpers moved/trimmed with DVR removal
+// Helper to format date for datetime-local input
+function formatDateForInput(date: Date): string {
+    return date.toISOString().split('T')[0];
+}
+
+function formatTimeForInput(date: Date): string {
+    return date.toTimeString().slice(0, 5);
+}
+
+function formatDuration(minutes: number): string {
+    if (minutes <= 0) return i18n.t('contextMenu.min', { count: 0 });
+    const hrs = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (hrs === 0) {
+        return i18n.t('contextMenu.min', { count: mins });
+    }
+    if (mins === 0) {
+        return i18n.t('contextMenu.hr', { count: hrs });
+    }
+    return `${hrs}h ${mins}m`;
+}
 
 export function ChannelContextMenu({
     channel,
@@ -40,8 +62,16 @@ export function ChannelContextMenu({
     onPlayInExternal,
 }: ChannelContextMenuProps) {
     useTranslation();
+    const epgClockFormat = useEpgClockFormat();
     const menuRef = useRef<HTMLDivElement>(null);
     const [currentView, setCurrentView] = useState<MenuView>('main');
+    const [durationMinutes, setDurationMinutes] = useState(30);
+    const [customHours, setCustomHours] = useState<string>('');
+    const [customMinutes, setCustomMinutes] = useState<string>('');
+    const [isCustomActive, setIsCustomActive] = useState(false);
+    const [quickTitle, setQuickTitle] = useState('');
+    const [customTitle, setCustomTitle] = useState('');
+    const [scheduling, setScheduling] = useState(false);
     const [adjustedPosition, setAdjustedPosition] = useState(position);
     const [showEpgEditor, setShowEpgEditor] = useState(false);
     const [menuHidden, setMenuHidden] = useState(false);
@@ -81,6 +111,16 @@ export function ChannelContextMenu({
         fontFamily: 'inherit',
         outline: 'none',
     };
+
+    // Custom date/time state
+    const now = new Date();
+    const defaultEnd = new Date(now.getTime() + 30 * 60 * 1000);
+    const [startDate, setStartDate] = useState(formatDateForInput(now));
+    const [startTime, setStartTime] = useState(formatTimeForInput(now));
+    const [endDate, setEndDate] = useState(formatDateForInput(defaultEnd));
+    const [endTime, setEndTime] = useState(formatTimeForInput(defaultEnd));
+    const [recurrence, setRecurrence] = useState('once');
+    const [recurrenceDays, setRecurrenceDays] = useState(3);
 
     // Load custom groups when the user opens the group submenu
     useEffect(() => {
@@ -135,7 +175,7 @@ export function ChannelContextMenu({
 
             setAdjustedPosition({ x, y });
         }
-    }, [position, currentView, customGroups, failoverGroups, creatingFailoverGroup]);
+    }, [position, currentView, customGroups, failoverGroups, creatingFailoverGroup, scheduling]);
 
     const getMenuStyle = (extra: React.CSSProperties = {}): React.CSSProperties => ({
         left: `${adjustedPosition.x}px`,

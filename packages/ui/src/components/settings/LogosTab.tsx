@@ -178,14 +178,14 @@ export function LogosTab({
       await clearLogoCache();
       await loadStats();
       try {
-        localStorage.removeItem('ynotv.logo-contentbox.v1');
+        localStorage.removeItem('solapuri.logo-contentbox.v1');
       } catch (e) {
         // Ignore localStorage clear errors
       }
       // The luminance verdict cache is separate from the disk logo cache —
       // clear it too so tiles re-sample with the freshly downloaded logos.
       resetLogoVerdictCache();
-      window.dispatchEvent(new CustomEvent('ynotv:logo-verdict-cache-reset'));
+      window.dispatchEvent(new CustomEvent('solapuri:logo-verdict-cache-reset'));
     } finally {
       setIsClearing(false);
     }
@@ -198,7 +198,7 @@ export function LogosTab({
       resetLogoVerdictCache();
       // Re-seed + re-sample the logos currently on screen so the fix is
       // visible immediately without a reload.
-      window.dispatchEvent(new CustomEvent('ynotv:logo-verdict-cache-reset'));
+      window.dispatchEvent(new CustomEvent('solapuri:logo-verdict-cache-reset'));
     } finally {
       setIsResettingLuminance(false);
     }

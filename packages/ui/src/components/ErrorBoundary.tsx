@@ -68,7 +68,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   private handleClearStorage = (): void => {
     const confirmed = window.confirm(
       'This clears the app\'s browser storage (expanded-sidebar state, recent channels, search ' +
-        'history, widget layout, cached sports data, etc.). It does NOT touch your sources, ' +
+        'history, widget layout, etc.). It does NOT touch your sources, ' +
         'settings, favorites, or the database. Use this if the app keeps crashing with a ' +
         'storage-quota error.\n\nContinue?'
     );

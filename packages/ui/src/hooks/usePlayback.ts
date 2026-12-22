@@ -10,6 +10,7 @@ import { resolvePlayUrl } from '../services/stream-resolver';
 import { addToRecentChannels } from '../utils/recentChannels';
 import { db, recordVodWatch, updateVodWatchProgress, getVodWatchProgress, recordEpisodeWatch, getEpisodeProgress } from '../db';
 import { useSettingsStore } from '../stores/settingsStore';
+import { useDownloadStore } from '../stores/downloadStore';
 import type { useMpvListeners } from './useMpvListeners';
 import { logInfo, logWarn, logError } from '../utils/logger';
 import { toSubSourceLang, fromSubSourceLang, LANG_MAP } from '../services/subsource';
@@ -339,6 +340,7 @@ export interface PlaybackState {
    * that initiated the async resolution). No-ops when nothing would change.
    */
   patchVodInfo: (patch: Partial<VodPlayInfo>, matches?: (current: VodPlayInfo) => boolean) => void;
+  handlePlayDownload: (file: { path: string; title: string }, onCloseView?: () => void) => Promise<void>;
   handleStop: () => Promise<void>;
   handleSeek: (seconds: number) => Promise<void>;
   handleTogglePlay: () => Promise<void>;
@@ -603,8 +605,8 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
         logInfo(`[Playback] Show loading screen option ${detail.showLoadingScreen ? 'enabled' : 'disabled'}`);
       }
     };
-    window.addEventListener('ynotv:retry-settings-changed', handler);
-    return () => window.removeEventListener('ynotv:retry-settings-changed', handler);
+    window.addEventListener('solapuri:retry-settings-changed', handler);
+    return () => window.removeEventListener('solapuri:retry-settings-changed', handler);
   }, []);
 
   useEffect(() => {
@@ -623,8 +625,8 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
         logInfo(`[Catchup] Continue playing updated to ${detail.catchupContinuePlaying}`);
       }
     };
-    window.addEventListener('ynotv:catchup-settings-changed', handler);
-    return () => window.removeEventListener('ynotv:catchup-settings-changed', handler);
+    window.addEventListener('solapuri:catchup-settings-changed', handler);
+    return () => window.removeEventListener('solapuri:catchup-settings-changed', handler);
   }, []);
 
 
@@ -827,8 +829,11 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
         console.log('[Playback] No vodInfo in ref, skipping save');
         return;
       }
-
-      {
+      
+      if (currentVodInfo.type === 'download' && currentPosition > 0) {
+        // Downloaded files keep their watch progress in the download store.
+        useDownloadStore.getState().saveDownloadProgress(currentVodInfo.url, Math.floor(currentPosition), Math.floor(currentDuration));
+      } else {
         // Snapshot playlist-item progress into localStorage so playlists keep
         // their resume/last-watched info even after a cache clear wipes the
         // DB history written below.
@@ -1090,8 +1095,8 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       setPlaying(false);
       setLoadingState('idle');
     };
-    window.addEventListener('ynotv:intentional-stop', handler);
-    return () => window.removeEventListener('ynotv:intentional-stop', handler);
+    window.addEventListener('solapuri:intentional-stop', handler);
+    return () => window.removeEventListener('solapuri:intentional-stop', handler);
   }, [clearRetryTimers, clearWatchdog]);
 
   // When the popout closes, clear the intentional-stop flag so that the main
@@ -1101,8 +1106,8 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       logInfo('[Playback] Popout closed — clearing intentional-stop flag, resuming stream-death handling');
       intentionallyStoppedRef.current = false;
     };
-    window.addEventListener('ynotv:popout-closed', handler);
-    return () => window.removeEventListener('ynotv:popout-closed', handler);
+    window.addEventListener('solapuri:popout-closed', handler);
+    return () => window.removeEventListener('solapuri:popout-closed', handler);
   }, []);
 
   /**
@@ -1426,7 +1431,8 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       // Start the retry from 0 — never re-apply a stale resume seek.
       pendingResumeSeekRef.current = null;
       isInitialSeekPendingRef.current = false;
-      const result = await tryLoadWithFallbacks(resolved.url, false, resolved.userAgent);
+      const playbackUrl = resolved.url;
+      const result = await tryLoadWithFallbacks(playbackUrl, false, resolved.userAgent);
       if (!result.success) {
         logWarn('[Trailer] Retry failed to load:', result.error);
         return false;
@@ -1484,7 +1490,7 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       listen('mpv-http-error', (e: any) => {
         // The Rust side maps ffmpeg's `HTTP error <code>` line to a readable
         // message and emits it as the payload. Log it before any early return so
-        // a failing stream's status code always reaches ynoTV.log.
+        // a failing stream's status code always reaches Solapuri Streams.log.
         const reason = typeof e?.payload === 'string' && e.payload.trim()
           ? e.payload
           : 'unknown HTTP error';
@@ -1732,7 +1738,7 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       const mediaId = vodInfo.mediaId || (vodInfo.source_id && vodInfo.url
         ? `${vodInfo.source_id}_${vodInfo.url}`
         : null);
-      if (mediaId) {
+      if (mediaId && vodInfo.type !== 'download') {
         // For series episodes, save both levels
         if (vodInfo.type === 'series' && mediaId.includes('_ep_')) {
           const parts = mediaId.split('_ep_');
@@ -2064,9 +2070,6 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
           lastSubTracksCountRef.current = subTracks.length;
         }
 
-        // For Jellyfin: if a subtitle was requested (not None) but MPV currently
-        // has no subtitle selected (e.g. MKV demuxer reset sid to no / 0 upon
-        // loading), retry selection during the initial settling window.
         if (subtitlePlan.settleSubtitleAutoSelect) {
           // The user's choice settles the subtitle half of auto-selection, so the
           // poll can stop re-evaluating it and wind down.
@@ -2107,7 +2110,7 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
     }, 500);
   }, [autoSelectSubtitle, autoSelectAudio]);
 
-  // Trigger or restart auto-selection polling when playback starts (for Live TV, VODs, Catchup)
+  // Trigger or restart auto-selection polling when playback starts (for Live TV, VODs, Catchup, Downloads)
   useEffect(() => {
     if (playing) {
       if (!hasAutoSelectedSubRef.current || !hasAutoSelectedAudioRef.current) {
@@ -2137,7 +2140,7 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       const mediaId = vodInfo.mediaId || (vodInfo.source_id && vodInfo.url
         ? `${vodInfo.source_id}_${vodInfo.url}`
         : null);
-      if (mediaId) {
+      if (mediaId && vodInfo.type !== 'download') {
         // For series episodes, save both levels
         if (vodInfo.type === 'series' && mediaId.includes('_ep_')) {
           const parts = mediaId.split('_ep_');
@@ -2189,7 +2192,7 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
     // Fallback: try extracting from direct_url if xtream_stream_id is not set
     let rawStreamId = (channel as any).xtream_stream_id;
     if (!rawStreamId) {
-      const { extractXtreamStreamId } = await import('@ynotv/local-adapter');
+      const { extractXtreamStreamId } = await import('@solapuri/local-adapter');
       rawStreamId = extractXtreamStreamId(channel.direct_url) || channel.stream_id.replace(`${channel.source_id}_`, '');
     }
 
@@ -2316,7 +2319,6 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       Bridge.setCastMetadata(info.title, info.type || 'VOD');
     }
 
-    // Apply stream URL fallbacks and load in MPV.
     const result = await tryLoadWithFallbacks(resolved.url, false, resolved.userAgent);
       if (!result.success) {
       setIgnoreHttpErrors(false);
@@ -2335,7 +2337,7 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       // and stale resume positions make a 30s clip jump straight to the end)
       let resumePosition = 0;
       console.log('[Playback] Checking for progress. mediaId:', mediaId, 'type:', info.type);
-      if (mediaId && info.source_id !== 'trailer' && !isYouTubeUrl(info.url)) {
+      if (mediaId && info.type !== 'download' && info.source_id !== 'trailer' && !isYouTubeUrl(info.url)) {
         // For series episodes, check episode-level progress first
         if (info.type === 'series' && mediaId.includes('_ep_')) {
           const parts = mediaId.split('_ep_');
@@ -2389,7 +2391,7 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       console.log('[Playback] Final resume position:', resumePosition);
       
       // Ensure initial watch entry exists in vod_history with full metadata
-      if (mediaId) {
+      if (mediaId && info.type !== 'download') {
         const seriesId = info.type === 'series' && mediaId.includes('_ep_') ? mediaId.split('_ep_')[0] : mediaId;
         void recordVodWatch(
           seriesId,
@@ -2431,10 +2433,12 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
       lastAudioTracksCountRef.current = 0;
       startAutoSelectPolling();
 
+      
       // Resume from saved position if available.
-      if (resumePosition > 0) {
-        setPosition(resumePosition);
-        pendingResumeSeekRef.current = resumePosition;
+      const initialResumePosition = resumePosition;
+      if (initialResumePosition > 0) {
+        setPosition(initialResumePosition);
+        pendingResumeSeekRef.current = initialResumePosition;
         isInitialSeekPendingRef.current = true;
       }
       
@@ -2444,7 +2448,8 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
     }
   }, [setIgnoreHttpErrors, setPosition, setDuration, clearPendingSeeks, suppressStatusUpdates]);
 
-  // Merge late-resolved metadata into the active play. The optional
+  // Merge late-resolved metadata into the active play (e.g. provider IDs
+  // that arrive after playback already started). The optional
   // predicate only lets the patch through when the current session still
   // matches the play that initiated the async resolution.
   const patchVodInfo = useCallback((patch: Partial<VodPlayInfo>, matches?: (current: VodPlayInfo) => boolean) => {
@@ -2464,12 +2469,88 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
     setVodInfo(next);
   }, []);
 
+  const handlePlayDownload = useCallback(async (file: { path: string; title: string }, onCloseView?: () => void) => {
+    setError(null);
+    clearPendingSeeks();
+
+    try {
+      const url = file.path.startsWith('file://') ? file.path : `file://${file.path}`;
+
+      // Resume from the watch progress saved for this download, if any
+      let resumePosition = 0;
+      const downloads = useDownloadStore.getState().downloads || [];
+      const normalize = (p: string) => p.replace(/\\/g, '/').replace(/^file:\/\/\/?/, '').toLowerCase();
+      const normUrl = normalize(file.path);
+      const match = downloads.find(d => normalize(d.savePath) === normUrl);
+      if (match && match.watchProgressSeconds) {
+        let shouldResume = true;
+        if (match.durationSecs) {
+          const progressPercent = (match.watchProgressSeconds / match.durationSecs) * 100;
+          shouldResume = (match.watchProgressSeconds >= 10 || progressPercent > 1) && progressPercent < 95;
+        }
+        if (shouldResume) {
+          resumePosition = match.watchProgressSeconds;
+          logInfo(`[Playback] Resuming download at: ${resumePosition} seconds`);
+        }
+      }
+
+      suppressStatusUpdates?.(1500);
+      if (Bridge.getIsCasting?.()) {
+        Bridge.setCastMetadata(file.title, 'Download');
+      }
+      const result = await Bridge.loadVideo(url);
+
+      if (result.success) {
+        setCurrentChannel({
+          stream_id: 'download',
+          name: file.title,
+          stream_icon: '',
+          epg_channel_id: '',
+          category_ids: [],
+          direct_url: url,
+          source_id: 'download',
+        });
+        setVodInfo({
+          title: file.title,
+          url: url,
+          type: 'download',
+          source_id: 'download',
+        });
+        setCatchupInfo(null);
+        setPlaying(true);
+        applySubtitleSettings();
+
+        if (resumePosition > 0) {
+          setPosition(resumePosition);
+          pendingResumeSeekRef.current = resumePosition;
+          isInitialSeekPendingRef.current = true;
+        }
+
+        // Explicitly force MPV to unpause after loading
+        if (!Bridge.getIsCasting?.()) {
+          Bridge.play().catch(e => console.warn('[usePlayback] play() after download load failed:', e));
+        }
+
+        // Close the Downloads page when playing
+        onCloseView?.();
+      } else {
+        const errMsg = translateNativeError((result as any).error) || i18n.t('player:failedToLoadRecording');
+        setError(errMsg);
+      }
+    } catch (error: any) {
+      setError(translateNativeError(error?.message) || i18n.t('player:failedToPlayRecording'));
+    }
+  }, [clearPendingSeeks, suppressStatusUpdates]);
+
   const handleStop = useCallback(async () => {
     // Save progress before stopping if playing VOD and initial seek is not pending
     if (isInitialSeekPendingRef.current) {
       console.log('[Playback] Initial seek was still pending on stop, skipping progress save');
     } else if (vodInfo && position > 0 && duration > 0 && vodInfo.source_id !== 'trailer' && !isYouTubeUrl(vodInfo.url)) {
-      {
+      if (vodInfo.type === 'download') {
+        console.log('[Playback] Saving progress for download on stop:', position, '/', duration);
+        useDownloadStore.getState().saveDownloadProgress(vodInfo.url, Math.floor(position), Math.floor(duration));
+      } else {
         const mediaId = vodInfo.mediaId || (vodInfo.source_id && vodInfo.url
           ? `${vodInfo.source_id}_${vodInfo.url}`
           : null);
@@ -2655,6 +2736,7 @@ export function usePlayback(options: UsePlaybackOptions): PlaybackState {
     handleCatchupSeek,
     handlePlayVod,
     patchVodInfo,
+    handlePlayDownload,
     handleStop,
     handleSeek,
     handleTogglePlay,

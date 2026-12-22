@@ -1,1 +1,14 @@
 # Changelog
+
+## v1.0.1
+
+### Changed
+- Matches the Windows 1.0.1 app: rarely used extras are gone, so the app is lighter and starts faster.
+- Downloads now has its own page in the menu.
+- Movies and Series home rows now use TMDB.
+
+### Fixed
+- The Mac window buttons (close, minimize, full screen) are shown.
+- Video follows the window when you resize it or go full screen.
+- Clicking the Dock icon brings the app back after it was closed to the menu bar.
+- "Open log folder" opens the right folder.

@@ -1460,212 +1460,9 @@ html[data-theme="light"] {
   color-scheme: light !important;
 }
 
-/* ==================== SPORTS HUB ==================== */
-[data-theme="light"] .sports-hub {
-  background: var(--glass-sports-bg, #f1f5f9);
-  color: var(--lt-text-primary, #0f172a);
-}
-
-[data-theme="light"] .sports-hub.with-preview {
-  background: transparent !important;
-}
-
-[data-theme="light"] .sports-sidebar {
-  background: var(--lt-bg-frost, #edf2f7) !important;
-  border-right: var(--lt-bd, 1px solid #cbd5e1) !important;
-}
-
-[data-theme="light"] .sports-sidebar::before {
-  background: var(--lt-bg-frost, #edf2f7) !important;
-}
-
-[data-theme="light"] .sports-sidebar-title {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-nav-item {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-nav-item:hover {
-  background: var(--lt-bg-frost, #edf2f7) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-nav-item.active {
-  background: var(--lt-bg-info, #e0f2fe) !important;
-  color: var(--accent-primary, #0066cc) !important;
-}
-
-[data-theme="light"] .sports-back-btn {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-back-btn:hover {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-main {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-}
-
-[data-theme="light"] .sports-hub.with-preview .sports-main {
-  background: transparent !important;
-}
-
-[data-theme="light"] .sports-preview-filler {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-}
-
-[data-theme="light"] .sports-main-header {
-  border-bottom: var(--lt-bd, 1px solid #cbd5e1) !important;
-}
-
-[data-theme="light"] .sports-main-title {
-  color: var(--lt-text-primary, #0f172a) !important;
-  -webkit-text-fill-color: #0f172a !important;
-  background: none !important;
-}
-
-[data-theme="light"] .sports-filters {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-}
-
-[data-theme="light"] .sports-filters label {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-filters select {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-search-input {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-}
-
-[data-theme="light"] .sports-search-input input {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-search-input input::placeholder {
-  color: var(--lt-text-faint, #94a3b8) !important;
-}
-
-[data-theme="light"] .sports-search-input svg {
-  color: var(--lt-text-muted, #64748b) !important;
-}
-
-[data-theme="light"] .sports-search-input button {
-  background: var(--accent-primary, #0066cc) !important;
-}
-
-[data-theme="light"] .sports-section-title {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-score-item {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-}
-
-[data-theme="light"] .sports-score-item:hover {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-  border-color: var(--lt-bd-color-strong, #94a3b8) !important;
-}
-
-[data-theme="light"] .sports-score-team {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-score-team.winning {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-score-value {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-score-value.winning {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-score-vs {
-  color: var(--lt-text-faint, #94a3b8) !important;
-}
-
-[data-theme="light"] .sports-score-league {
-  color: var(--lt-text-muted, #64748b) !important;
-}
-
-[data-theme="light"] .sports-info-pane {
-  background: var(--lt-bg-zinc, #18181b) !important;
-  border-top: var(--lt-bd-white-10, 1px solid rgba(255, 255, 255, 0.1)) !important;
-}
-
-[data-theme="light"] .sports-info-title {
-  color: var(--lt-text-inverse, #ffffff) !important;
-}
-
-[data-theme="light"] .sports-info-desc {
-  color: var(--lt-text-zinc, #a1a1aa) !important;
-}
-
-/* ============ SPORTS LEAGUES, TEAMS, GAMES & STANDINGS ============ */
 /* The hero-league/game/team/roster redesigns hardcode white text on
    near-white glass, which is unreadable in light. These overrides map
    them onto the light palette (#0f172a text on white/#f8fafc cards). */
-
-[data-theme="light"] .sports-sport-rail-btn:hover {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  border-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-sport-rail-btn.active {
-  background: var(--lt-bg-info, #e0f2fe) !important;
-  border-color: var(--accent-primary, #0066cc) !important;
-  color: var(--accent-primary, #0066cc) !important;
-  box-shadow: var(--lt-shadow-accent-sm, 0 4px 14px rgba(0, 102, 204, 0.15)) !important;
-}
-
-[data-theme="light"] .sports-sport-rail-badge {
-  background: var(--lt-bg-active, #e2e8f0) !important;
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-sport-rail-btn.active .sports-sport-rail-badge {
-  background: var(--lt-bg-blue, #3b82f6) !important;
-  color: var(--lt-text-inverse, #ffffff) !important;
-}
-
-[data-theme="light"] .sports-league-card-hero {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border-color: var(--lt-bd-color, #cbd5e1) !important;
-  box-shadow: var(--lt-shadow-md-08, 0 4px 16px rgba(0, 0, 0, 0.08)) !important;
-}
-
-[data-theme="light"] .sports-league-card-hero:hover {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-  border-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  box-shadow: var(--lt-shadow-lg-12, 0 10px 24px rgba(0, 0, 0, 0.12)) !important;
-}
-
-[data-theme="light"] .sports-league-card-hero-name {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-league-card-hero-country {
-  color: var(--lt-text-muted, #64748b) !important;
-}
-
-[data-theme="light"] .sports-team-card-name {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
 
 [data-theme="light"] .league-game-card {
   background: var(--lt-bg-surface, #ffffff) !important;
@@ -1692,10 +1489,6 @@ html[data-theme="light"] {
   color: var(--lt-text-secondary, #475569) !important;
 }
 
-[data-theme="light"] .sports-standings-row.leader-row .sports-standings-team {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
 [data-theme="light"] .team-roster-filter-btn:hover {
   background: var(--lt-bg-black-06, rgba(0, 0, 0, 0.06)) !important;
   color: var(--lt-text-primary, #0f172a) !important;
@@ -1708,29 +1501,6 @@ html[data-theme="light"] {
 }
 
 /* League Teams views (stacked list / division columns / grid) */
-[data-theme="light"] .sports-team-row-stacked {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  /* keep the inline team-color left accent; only neutralize the other edges */
-  border-top-color: var(--lt-bd-color, #cbd5e1) !important;
-  border-right-color: var(--lt-bd-color, #cbd5e1) !important;
-  border-bottom-color: var(--lt-bd-color, #cbd5e1) !important;
-}
-
-[data-theme="light"] .sports-team-row-stacked:hover {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-  border-top-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  border-right-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  border-bottom-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  box-shadow: var(--lt-shadow-sm-10, 0 4px 12px rgba(0, 0, 0, 0.1)) !important;
-}
-
-[data-theme="light"] .sports-team-row-name {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-team-row-summary {
-  background: var(--lt-bg-mist, #eef2f7) !important;
-}
 
 [data-theme="light"] .league-division-column-panel {
   background: var(--lt-bg-surface, #ffffff) !important;
@@ -1746,22 +1516,6 @@ html[data-theme="light"] {
   color: var(--lt-text-primary, #0f172a) !important;
 }
 
-[data-theme="light"] .sports-team-column-card {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-  /* keep the inline team-color left accent; only neutralize the other edges */
-  border-top-color: var(--lt-bd-color-soft, #e2e8f0) !important;
-  border-right-color: var(--lt-bd-color-soft, #e2e8f0) !important;
-  border-bottom-color: var(--lt-bd-color-soft, #e2e8f0) !important;
-}
-
-[data-theme="light"] .sports-team-column-card:hover {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  border-top-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  border-right-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  border-bottom-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  box-shadow: var(--lt-shadow-sm-08, 0 4px 12px rgba(0, 0, 0, 0.08)) !important;
-}
-
 [data-theme="light"] .team-column-rank {
   color: var(--lt-text-faint, #94a3b8) !important;
 }
@@ -1769,22 +1523,6 @@ html[data-theme="light"] {
 [data-theme="light"] .league-division-title {
   color: var(--lt-text-primary, #0f172a) !important;
   border-bottom-color: var(--lt-bd-color-soft, #e2e8f0) !important;
-}
-
-[data-theme="light"] .sports-team-card-v2 {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  /* keep the inline team-color left accent; only neutralize the other edges */
-  border-top-color: var(--lt-bd-color, #cbd5e1) !important;
-  border-right-color: var(--lt-bd-color, #cbd5e1) !important;
-  border-bottom-color: var(--lt-bd-color, #cbd5e1) !important;
-}
-
-[data-theme="light"] .sports-team-card-v2:hover {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-  border-top-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  border-right-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  border-bottom-color: var(--lt-bd-color-strong, #94a3b8) !important;
-  box-shadow: var(--lt-shadow-md-10-16, 0 6px 16px rgba(0, 0, 0, 0.1)) !important;
 }
 
 /* League teams search (base now uses --text-primary; only the hover-clear and
@@ -1826,30 +1564,7 @@ html[data-theme="light"] {
 }
 
 /* Favorite star (inactive was white-on-light) */
-[data-theme="light"] .sports-team-card-star {
-  color: var(--lt-text-faint, #94a3b8) !important;
-}
 
-[data-theme="light"] .sports-team-card-v2:hover .sports-team-card-star {
-  color: var(--lt-text-muted, #64748b) !important;
-}
-
-/* Sports topbar preview toggle */
-[data-theme="light"] .sports-topbar-preview-toggle {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-topbar-preview-toggle:hover {
-  background: var(--lt-bg-black-05, rgba(0, 0, 0, 0.05)) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-topbar-preview-toggle.active {
-  color: var(--accent-primary, #0066cc) !important;
-  background: var(--lt-bg-accent-tint, rgba(0, 102, 204, 0.08)) !important;
-}
-
-/* ============ SPORTS TEAM SCHEDULE & SERIES ============ */
 [data-theme="light"] .team-schedule-card {
   background: var(--lt-bg-surface, #ffffff) !important;
   border-color: var(--lt-bd-color, #cbd5e1) !important;
@@ -1981,7 +1696,6 @@ html[data-theme="light"] {
   color: var(--lt-text-faint, #94a3b8) !important;
 }
 
-/* ============ SPORTS ATHLETE MODAL ============ */
 [data-theme="light"] .athlete-header-banner {
   background: var(--lt-bg-fade, linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%)) !important;
   border-bottom-color: var(--lt-bd-color-soft, #e2e8f0) !important;
@@ -2006,7 +1720,6 @@ html[data-theme="light"] {
   color: var(--lt-text-border, #cbd5e1) !important;
 }
 
-/* ============ SPORTS FAVORITES & YOUR TEAMS TODAY ============ */
 [data-theme="light"] .favorite-scoreboard-card {
   background: var(--lt-bg-surface, #ffffff) !important;
   border-color: var(--lt-bd-color, #cbd5e1) !important;
@@ -2142,38 +1855,6 @@ html[data-theme="light"] {
   color: var(--lt-text-faint, #94a3b8) !important;
 }
 
-[data-theme="light"] .sports-add-team-card {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border-color: var(--lt-bd-color, #cbd5e1) !important;
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-add-team-card:hover {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-  border-color: var(--accent-primary, #0066cc) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-  box-shadow: var(--lt-shadow-accent-lg-12, 0 8px 24px rgba(0, 102, 204, 0.12)) !important;
-}
-
-[data-theme="light"] .sports-add-team-icon {
-  background: var(--lt-bg-mist, #eef2f7) !important;
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-add-team-card:hover .sports-add-team-icon {
-  background: var(--accent-primary, #0066cc) !important;
-  color: var(--lt-text-inverse, #ffffff) !important;
-}
-
-[data-theme="light"] .sports-add-team-title {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .sports-add-team-desc {
-  color: var(--lt-text-muted, #64748b) !important;
-}
-
-/* ============ SPORTS WORLD CUP ============ */
 /* The World Cup tab hardcodes white text on translucent glass everywhere;
    map its surfaces onto the light palette. The navy banner stays dark. */
 [data-theme="light"] .wc-subtabs-nav {
@@ -2530,125 +2211,6 @@ html.modern-ui-v3[data-theme="light"] .vertical-sidebar__item.active.nested {
   background: var(--vs-scrollbar-thumb-hover-bg, #94a3b8) !important;
 }
 
-/* ==================== STREMIO SEARCH BAR ==================== */
-[data-theme="light"] .stremio-topbar-search-input-wrap {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-}
-
-[data-theme="light"] .stremio-topbar-search-input-wrap:focus-within {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border-color: var(--accent-primary, #0066cc) !important;
-  box-shadow: var(--lt-shadow-accent-ring, 0 0 0 2px rgba(0, 102, 204, 0.15)) !important;
-}
-
-[data-theme="light"] .stremio-topbar-search-input::placeholder {
-  color: var(--lt-text-faint, #94a3b8) !important;
-}
-
-[data-theme="light"] .stremio-topbar-search-clear:hover {
-  background-color: var(--lt-bg-active, #e2e8f0) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .stremio-catalog-filter {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border-bottom: var(--lt-bd-soft, 1px solid #e2e8f0) !important;
-}
-
-[data-theme="light"] .stremio-catalog-filter-icon {
-  color: var(--lt-text-faint, #94a3b8) !important;
-}
-
-[data-theme="light"] .stremio-catalog-filter-input::placeholder {
-  color: var(--lt-text-faint, #94a3b8) !important;
-}
-
-[data-theme="light"] .stremio-catalog-filter-clear {
-  color: var(--lt-text-faint, #94a3b8) !important;
-}
-
-[data-theme="light"] .stremio-catalog-filter-clear:hover {
-  color: var(--lt-text-primary, #0f172a) !important;
-  background: var(--lt-bg-active, #e2e8f0) !important;
-}
-
-/* ==================== STREMIO PAGE / CALENDAR ==================== */
-[data-theme="light"] .stremio-page {
-  background: var(--glass-surface-bg, rgba(255, 255, 255, 0.92));
-}
-
-[data-theme="light"] .stremio-main::-webkit-scrollbar-thumb {
-  background: var(--lt-bg-muted, #cbd5e1) !important;
-}
-
-[data-theme="light"] .stremio-cal-view-toggle {
-  background: var(--lt-bg-active, #e2e8f0) !important;
-}
-
-[data-theme="light"] .stremio-cal-view-btn.active {
-  background: var(--lt-bg-surface, #ffffff) !important;
-}
-
-[data-theme="light"] .stremio-cal-grid-nav {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-body, #334155) !important;
-}
-
-[data-theme="light"] .stremio-cal-grid-nav:hover {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-}
-
-[data-theme="light"] .stremio-cal-day {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd-soft, 1px solid #e2e8f0) !important;
-}
-
-[data-theme="light"] .stremio-cal-day.today {
-  background: var(--lt-bg-accent-tint, rgba(0, 102, 204, 0.08)) !important;
-  border-color: var(--accent-primary, #0066cc) !important;
-}
-
-[data-theme="light"] .stremio-cal-day.other-month {
-  opacity: 0.5 !important;
-}
-
-[data-theme="light"] .stremio-cal-grid-ep {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-}
-
-[data-theme="light"] .stremio-cal-grid-ep-name {
-  color: var(--lt-text-heading, #1e293b) !important;
-}
-
-[data-theme="light"] .stremio-cal-section {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd-soft, 1px solid #e2e8f0) !important;
-}
-
-[data-theme="light"] .stremio-cal-ep-card {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-}
-
-[data-theme="light"] .stremio-cal-ep-card:hover {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-}
-
-[data-theme="light"] .stremio-rw-ep-badge {
-  background: var(--lt-bg-black-75, rgba(0, 0, 0, 0.75)) !important;
-  color: var(--lt-text-inverse, #ffffff) !important;
-}
-
-[data-theme="light"] .stremio-rw-ep-badge--next {
-  background: var(--lt-bg-forest-85, rgba(10, 25, 15, 0.85)) !important;
-  color: var(--lt-text-green-bright, #4ade80) !important;
-}
-
-[data-theme="light"] .stremio-cal-grid-ep-se {
-  color: var(--accent-primary, #0066cc) !important;
-}
-
 /* ==================== LIVETV SEARCH RESULTS ==================== */
 [data-theme="light"] .guide-search-results {
   background: var(--lt-bg-subtle, #f8fafc) !important;
@@ -2774,11 +2336,6 @@ html.modern-ui-v3[data-theme="light"] .vertical-sidebar__item.active.nested {
 /* Search-slot recording/scheduled states — the blanket .search-program-slot
    rule above would otherwise flatten them to the neutral border, same pattern
    as the EPG program blocks. */
-[data-theme="light"] .search-program-slot.is-recording,
-[data-theme="light"] .search-program-slot.is-recording:hover {
-  background: var(--lt-bg-danger-10, rgba(239, 68, 68, 0.1)) !important;
-  border-color: var(--lt-bd-color-danger-bright, #ef4444) !important;
-}
 
 [data-theme="light"] .search-program-slot.is-scheduled,
 [data-theme="light"] .search-program-slot.is-scheduled:hover {
@@ -3266,45 +2823,43 @@ html.modern-ui-v3[data-theme="light"] .category-manager-footer .cancel-btn:hover
   color: var(--lt-text-strong, #000000) !important;
 }
 
-/* ==================== DVR SETTINGS PAGE ==================== */
-
-[data-theme="light"] .dvr-dashboard,
-html[data-theme="light"] .dvr-dashboard {
-  background: var(--glass-dvr-bg, #f8fafc);
+[data-theme="light"] .dl-dashboard,
+html[data-theme="light"] .dl-dashboard {
+  background: var(--glass-dl-bg, #f8fafc);
   color: var(--lt-text-strong, #000000);
 }
 
-[data-theme="light"] .dvr-main-header,
-html[data-theme="light"] .dvr-main-header,
-html.modern-ui-v3[data-theme="light"] .dvr-main-header {
+[data-theme="light"] .dl-main-header,
+html[data-theme="light"] .dl-main-header,
+html.modern-ui-v3[data-theme="light"] .dl-main-header {
   background: var(--lt-bg-surface, #ffffff) !important;
   border-bottom: var(--lt-bd, 1px solid #cbd5e1) !important;
   color: var(--lt-text-strong, #000000) !important;
 }
 
-[data-theme="light"] .dvr-main-header h2,
-html[data-theme="light"] .dvr-main-header h2,
-html.modern-ui-v3[data-theme="light"] .dvr-main-header h2 {
+[data-theme="light"] .dl-main-header h2,
+html[data-theme="light"] .dl-main-header h2,
+html.modern-ui-v3[data-theme="light"] .dl-main-header h2 {
   color: var(--lt-text-strong, #000000) !important;
   font-weight: 700 !important;
 }
 
-[data-theme="light"] .dvr-main-nav-btn,
-html[data-theme="light"] .dvr-main-nav-btn,
-html.modern-ui-v3[data-theme="light"] .dvr-main-nav-btn {
+[data-theme="light"] .dl-main-nav-btn,
+html[data-theme="light"] .dl-main-nav-btn,
+html.modern-ui-v3[data-theme="light"] .dl-main-nav-btn {
   color: var(--lt-text-secondary, #475569) !important;
 }
 
-[data-theme="light"] .dvr-main-nav-btn:hover,
-html[data-theme="light"] .dvr-main-nav-btn:hover,
-html.modern-ui-v3[data-theme="light"] .dvr-main-nav-btn:hover {
+[data-theme="light"] .dl-main-nav-btn:hover,
+html[data-theme="light"] .dl-main-nav-btn:hover,
+html.modern-ui-v3[data-theme="light"] .dl-main-nav-btn:hover {
   color: var(--lt-text-strong, #000000) !important;
   background: var(--lt-bg-hover, #f1f5f9) !important;
 }
 
-[data-theme="light"] .dvr-main-nav-btn.active,
-html[data-theme="light"] .dvr-main-nav-btn.active,
-html.modern-ui-v3[data-theme="light"] .dvr-main-nav-btn.active {
+[data-theme="light"] .dl-main-nav-btn.active,
+html[data-theme="light"] .dl-main-nav-btn.active,
+html.modern-ui-v3[data-theme="light"] .dl-main-nav-btn.active {
   color: var(--accent-primary, #0066cc) !important;
   border-bottom-color: var(--accent-primary, #0066cc) !important;
   font-weight: 600 !important;
@@ -3376,324 +2931,136 @@ html.modern-ui-v3[data-theme="light"] .settings-section p.section-description {
   color: var(--lt-text-body, #334155) !important;
 }
 
-[data-theme="light"] .dvr-setting-label,
-html[data-theme="light"] .dvr-setting-label,
-html.modern-ui-v3[data-theme="light"] .dvr-setting-label {
+[data-theme="light"] .dl-setting-label,
+html[data-theme="light"] .dl-setting-label,
+html.modern-ui-v3[data-theme="light"] .dl-setting-label {
   color: var(--lt-text-strong, #000000) !important;
   font-weight: 600 !important;
 }
 
-[data-theme="light"] .dvr-sublabel,
-html[data-theme="light"] .dvr-sublabel,
-html.modern-ui-v3[data-theme="light"] .dvr-sublabel {
+[data-theme="light"] .dl-sublabel,
+html[data-theme="light"] .dl-sublabel,
+html.modern-ui-v3[data-theme="light"] .dl-sublabel {
   color: var(--lt-text-secondary, #475569) !important;
 }
 
-[data-theme="light"] .dvr-path-input,
-html[data-theme="light"] .dvr-path-input,
-html.modern-ui-v3[data-theme="light"] .dvr-path-input {
+[data-theme="light"] .dl-path-input,
+html[data-theme="light"] .dl-path-input,
+html.modern-ui-v3[data-theme="light"] .dl-path-input {
   background: var(--lt-bg-surface, #ffffff) !important;
   border: var(--lt-bd, 1px solid #cbd5e1) !important;
   color: var(--lt-text-strong, #000000) !important;
 }
 
-[data-theme="light"] .dvr-select-dropdown,
-html[data-theme="light"] .dvr-select-dropdown,
-html.modern-ui-v3[data-theme="light"] .dvr-select-dropdown {
+[data-theme="light"] .dl-select-dropdown,
+html[data-theme="light"] .dl-select-dropdown,
+html.modern-ui-v3[data-theme="light"] .dl-select-dropdown {
   background: var(--lt-bg-surface, #ffffff) !important;
   border: var(--lt-bd, 1px solid #cbd5e1) !important;
   color: var(--lt-text-strong, #000000) !important;
 }
 
-[data-theme="light"] .dvr-select-dropdown option,
-html[data-theme="light"] .dvr-select-dropdown option,
-html.modern-ui-v3[data-theme="light"] .dvr-select-dropdown option {
+[data-theme="light"] .dl-select-dropdown option,
+html[data-theme="light"] .dl-select-dropdown option,
+html.modern-ui-v3[data-theme="light"] .dl-select-dropdown option {
   background: var(--lt-bg-surface, #ffffff) !important;
   color: var(--lt-text-strong, #000000) !important;
 }
 
-[data-theme="light"] .dvr-duration-badge,
-html[data-theme="light"] .dvr-duration-badge,
-html.modern-ui-v3[data-theme="light"] .dvr-duration-badge {
+[data-theme="light"] .dl-duration-badge,
+html[data-theme="light"] .dl-duration-badge,
+html.modern-ui-v3[data-theme="light"] .dl-duration-badge {
   background: var(--lt-bg-info, #e0f2fe) !important;
   color: var(--accent-primary, #0066cc) !important;
   font-weight: 600 !important;
 }
 
-[data-theme="light"] .dvr-range-slider,
-html[data-theme="light"] .dvr-range-slider,
-html.modern-ui-v3[data-theme="light"] .dvr-range-slider {
+[data-theme="light"] .dl-range-slider,
+html[data-theme="light"] .dl-range-slider,
+html.modern-ui-v3[data-theme="light"] .dl-range-slider {
   background: var(--lt-bg-muted, #cbd5e1) !important;
 }
 
-[data-theme="light"] .dvr-range-limits,
-html[data-theme="light"] .dvr-range-limits,
-html.modern-ui-v3[data-theme="light"] .dvr-range-limits {
+[data-theme="light"] .dl-range-limits,
+html[data-theme="light"] .dl-range-limits,
+html.modern-ui-v3[data-theme="light"] .dl-range-limits {
   color: var(--lt-text-secondary, #475569) !important;
 }
 
-[data-theme="light"] .dvr-custom-padding-box,
-html[data-theme="light"] .dvr-custom-padding-box,
-html.modern-ui-v3[data-theme="light"] .dvr-custom-padding-box {
+[data-theme="light"] .dl-custom-padding-box,
+html[data-theme="light"] .dl-custom-padding-box,
+html.modern-ui-v3[data-theme="light"] .dl-custom-padding-box {
   background: var(--lt-bg-surface, #ffffff) !important;
   border: var(--lt-bd, 1px solid #cbd5e1) !important;
 }
 
-[data-theme="light"] .dvr-number-input,
-html[data-theme="light"] .dvr-number-input,
-html.modern-ui-v3[data-theme="light"] .dvr-number-input {
+[data-theme="light"] .dl-number-input,
+html[data-theme="light"] .dl-number-input,
+html.modern-ui-v3[data-theme="light"] .dl-number-input {
   color: var(--lt-text-strong, #000000) !important;
 }
 
-[data-theme="light"] .dvr-number-input::placeholder,
-html[data-theme="light"] .dvr-number-input::placeholder,
-html.modern-ui-v3[data-theme="light"] .dvr-number-input::placeholder {
+[data-theme="light"] .dl-number-input::placeholder,
+html[data-theme="light"] .dl-number-input::placeholder,
+html.modern-ui-v3[data-theme="light"] .dl-number-input::placeholder {
   color: var(--lt-text-faint, #94a3b8) !important;
 }
 
-[data-theme="light"] .dvr-browse-btn,
-[data-theme="light"] .dvr-save-btn,
-html[data-theme="light"] .dvr-browse-btn,
-html[data-theme="light"] .dvr-save-btn,
-html.modern-ui-v3[data-theme="light"] .dvr-browse-btn,
-html.modern-ui-v3[data-theme="light"] .dvr-save-btn {
+[data-theme="light"] .dl-browse-btn,
+[data-theme="light"] .dl-save-btn,
+html[data-theme="light"] .dl-browse-btn,
+html[data-theme="light"] .dl-save-btn,
+html.modern-ui-v3[data-theme="light"] .dl-browse-btn,
+html.modern-ui-v3[data-theme="light"] .dl-save-btn {
   background: var(--lt-bg-hover, #f1f5f9) !important;
   border: var(--lt-bd, 1px solid #cbd5e1) !important;
   color: var(--accent-primary, #0066cc) !important;
   font-weight: 600 !important;
 }
 
-[data-theme="light"] .dvr-browse-btn:hover,
-[data-theme="light"] .dvr-save-btn:hover,
-html[data-theme="light"] .dvr-browse-btn:hover,
-html[data-theme="light"] .dvr-save-btn:hover,
-html.modern-ui-v3[data-theme="light"] .dvr-browse-btn:hover,
-html.modern-ui-v3[data-theme="light"] .dvr-save-btn:hover {
+[data-theme="light"] .dl-browse-btn:hover,
+[data-theme="light"] .dl-save-btn:hover,
+html[data-theme="light"] .dl-browse-btn:hover,
+html[data-theme="light"] .dl-save-btn:hover,
+html.modern-ui-v3[data-theme="light"] .dl-browse-btn:hover,
+html.modern-ui-v3[data-theme="light"] .dl-save-btn:hover {
   background: var(--lt-bg-active, #e2e8f0) !important;
   color: var(--lt-text-strong, #000000) !important;
 }
 
-[data-theme="light"] .dvr-toggle-switch,
-html[data-theme="light"] .dvr-toggle-switch,
-html.modern-ui-v3[data-theme="light"] .dvr-toggle-switch {
+[data-theme="light"] .dl-toggle-switch,
+html[data-theme="light"] .dl-toggle-switch,
+html.modern-ui-v3[data-theme="light"] .dl-toggle-switch {
   border: var(--lt-bd, 1px solid #cbd5e1) !important;
   background: var(--lt-bg-active, #e2e8f0) !important;
 }
 
-[data-theme="light"] .dvr-warning-msg,
-html[data-theme="light"] .dvr-warning-msg,
-html.modern-ui-v3[data-theme="light"] .dvr-warning-msg {
+[data-theme="light"] .dl-warning-msg,
+html[data-theme="light"] .dl-warning-msg,
+html.modern-ui-v3[data-theme="light"] .dl-warning-msg {
   color: var(--lt-text-warning, #d97706) !important;
 }
 
-/* ==================== SPORTS SETTINGS PAGE ==================== */
-
-[data-theme="light"] .sports-settings-title,
-html[data-theme="light"] .sports-settings-title,
-html.modern-ui-v3[data-theme="light"] .sports-settings-title {
-  color: var(--lt-text-strong, #000000) !important;
-  font-weight: 750 !important;
-}
-
-[data-theme="light"] .sports-settings-subtitle,
-html[data-theme="light"] .sports-settings-subtitle,
-html.modern-ui-v3[data-theme="light"] .sports-settings-subtitle {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .sports-settings-reset,
-html[data-theme="light"] .sports-settings-reset,
-html.modern-ui-v3[data-theme="light"] .sports-settings-reset {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-body, #334155) !important;
-}
-
-[data-theme="light"] .sports-settings-reset:hover,
-html[data-theme="light"] .sports-settings-reset:hover,
-html.modern-ui-v3[data-theme="light"] .sports-settings-reset:hover {
-  background: var(--lt-bg-active, #e2e8f0) !important;
-  color: var(--lt-text-strong, #000000) !important;
-}
-
-[data-theme="light"] .sports-settings-card,
-html[data-theme="light"] .sports-settings-card,
-html.modern-ui-v3[data-theme="light"] .sports-settings-card {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  box-shadow: var(--lt-shadow-xs, 0 2px 8px rgba(0, 0, 0, 0.04)) !important;
-}
-
-[data-theme="light"] .sports-settings-card-header,
-html[data-theme="light"] .sports-settings-card-header,
-html.modern-ui-v3[data-theme="light"] .sports-settings-card-header {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-  border-bottom: var(--lt-bd-soft, 1px solid #e2e8f0) !important;
-}
-
-[data-theme="light"] .sports-settings-category-title,
-html[data-theme="light"] .sports-settings-category-title,
-html.modern-ui-v3[data-theme="light"] .sports-settings-category-title {
-  color: var(--lt-text-strong, #000000) !important;
-  font-weight: 700 !important;
-}
-
-[data-theme="light"] .sports-settings-league-item,
-html[data-theme="light"] .sports-settings-league-item,
-html.modern-ui-v3[data-theme="light"] .sports-settings-league-item {
-  border-bottom: var(--lt-bd-soft, 1px solid #e2e8f0) !important;
-}
-
-[data-theme="light"] .sports-settings-league-name,
-html[data-theme="light"] .sports-settings-league-name,
-html.modern-ui-v3[data-theme="light"] .sports-settings-league-name {
-  color: var(--lt-text-primary, #0f172a) !important;
-  font-weight: 500 !important;
-}
-
-[data-theme="light"] .sports-settings-toggle-label,
-html[data-theme="light"] .sports-settings-toggle-label,
-html.modern-ui-v3[data-theme="light"] .sports-settings-toggle-label {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
 /* Unchecked Toggle Switch track & knob in Light Theme */
-[data-theme="light"] .sports-settings-toggle-slider,
-html[data-theme="light"] .sports-settings-toggle-slider,
-html.modern-ui-v3[data-theme="light"] .sports-settings-toggle-slider {
-  background-color: var(--lt-bg-muted, #cbd5e1) !important;
-  border: var(--lt-bd-strong, 1px solid #94a3b8) !important;
-}
-
-[data-theme="light"] .sports-settings-toggle-slider:before,
-html[data-theme="light"] .sports-settings-toggle-slider:before,
-html.modern-ui-v3[data-theme="light"] .sports-settings-toggle-slider:before {
-  background-color: var(--lt-bg-surface, #ffffff) !important;
-  box-shadow: var(--lt-shadow-sm-strong, 0 1px 3px rgba(0, 0, 0, 0.25)) !important;
-}
 
 /* Checked Toggle Switch in Light Theme */
-[data-theme="light"] .sports-settings-toggle input:checked + .sports-settings-toggle-slider,
-html[data-theme="light"] .sports-settings-toggle input:checked + .sports-settings-toggle-slider,
-html.modern-ui-v3[data-theme="light"] .sports-settings-toggle input:checked + .sports-settings-toggle-slider {
-  background-color: var(--accent-primary, #0066cc) !important;
-  border-color: var(--accent-primary, #0066cc) !important;
-}
 
-[data-theme="light"] .sports-settings-toggle input:checked + .sports-settings-toggle-slider:before,
-html[data-theme="light"] .sports-settings-toggle input:checked + .sports-settings-toggle-slider:before,
-html.modern-ui-v3[data-theme="light"] .sports-settings-toggle input:checked + .sports-settings-toggle-slider:before {
-  background-color: var(--lt-bg-surface, #ffffff) !important;
-}
-
-/* ==================== NUVIO & STREM SETTINGS ULTRA-HIGH CONTRAST LIGHT THEME ==================== */
-
-/* Topbar Profile Badge & Dropdown in Nuvio Header */
-[data-theme="light"] .nuvio-profile-badge,
-html[data-theme="light"] .nuvio-profile-badge,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-badge {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .nuvio-profile-badge:hover,
-html[data-theme="light"] .nuvio-profile-badge:hover,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-badge:hover {
-  background: var(--lt-bg-active, #e2e8f0) !important;
-  border-color: var(--lt-bd-color-strong, #94a3b8) !important;
-}
-
-[data-theme="light"] .nuvio-profile-badge span,
-html[data-theme="light"] .nuvio-profile-badge span,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-badge span {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .nuvio-profile-chevron,
-html[data-theme="light"] .nuvio-profile-chevron,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-chevron {
-  color: var(--lt-text-muted, #64748b) !important;
-}
-
-[data-theme="light"] .nuvio-profile-dropdown,
-html[data-theme="light"] .nuvio-profile-dropdown,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-dropdown {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  box-shadow: var(--lt-shadow-lg-30, 0 8px 30px rgba(0, 0, 0, 0.12)) !important;
-  color: var(--lt-text-strong, #000000) !important;
-}
-
-[data-theme="light"] .nuvio-profile-dropdown-header,
-html[data-theme="light"] .nuvio-profile-dropdown-header,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-dropdown-header {
-  color: var(--lt-text-muted, #64748b) !important;
-  border-bottom-color: var(--lt-bd-color-soft, #e2e8f0) !important;
-}
-
-[data-theme="light"] .nuvio-profile-dropdown-item,
-html[data-theme="light"] .nuvio-profile-dropdown-item,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-dropdown-item {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .nuvio-profile-dropdown-item span,
-html[data-theme="light"] .nuvio-profile-dropdown-item span,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-dropdown-item span {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .nuvio-profile-dropdown-item:hover,
-html[data-theme="light"] .nuvio-profile-dropdown-item:hover,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-dropdown-item:hover {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  color: var(--lt-text-strong, #000000) !important;
-}
-
-[data-theme="light"] .nuvio-profile-dropdown-footer,
-html[data-theme="light"] .nuvio-profile-dropdown-footer,
-html.modern-ui-v3[data-theme="light"] .nuvio-profile-dropdown-footer {
-  color: var(--accent-primary, #0066cc) !important;
-  border-top-color: var(--lt-bd-color-soft, #e2e8f0) !important;
-}
-
-/* General Nuvio & Strem Settings Tab Overrides */
-[data-theme="light"] .nuvio-settings-tab,
 [data-theme="light"] .strem-settings-tab,
-html[data-theme="light"] .nuvio-settings-tab,
 html[data-theme="light"] .strem-settings-tab,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab {
   color: var(--lt-text-strong, #000000) !important;
 }
 
-/* All text nodes and elements inside Nuvio & Strem Settings */
-[data-theme="light"] .nuvio-settings-tab div,
-[data-theme="light"] .nuvio-settings-tab span,
-[data-theme="light"] .nuvio-settings-tab label,
-[data-theme="light"] .nuvio-settings-tab p,
-[data-theme="light"] .nuvio-settings-tab small,
 [data-theme="light"] .strem-settings-tab div,
 [data-theme="light"] .strem-settings-tab span,
 [data-theme="light"] .strem-settings-tab label,
 [data-theme="light"] .strem-settings-tab p,
 [data-theme="light"] .strem-settings-tab small,
-html[data-theme="light"] .nuvio-settings-tab div,
-html[data-theme="light"] .nuvio-settings-tab span,
-html[data-theme="light"] .nuvio-settings-tab label,
-html[data-theme="light"] .nuvio-settings-tab p,
-html[data-theme="light"] .nuvio-settings-tab small,
 html[data-theme="light"] .strem-settings-tab div,
 html[data-theme="light"] .strem-settings-tab span,
 html[data-theme="light"] .strem-settings-tab label,
 html[data-theme="light"] .strem-settings-tab p,
 html[data-theme="light"] .strem-settings-tab small,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab div,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab span,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab label,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab p,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab small,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab div,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab span,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab label,
@@ -3702,22 +3069,12 @@ html.modern-ui-v3[data-theme="light"] .strem-settings-tab small {
   color: var(--lt-text-primary, #0f172a) !important;
 }
 
-/* Headings in Nuvio & Strem Settings */
-[data-theme="light"] .nuvio-settings-tab h3,
-[data-theme="light"] .nuvio-settings-tab h4,
-[data-theme="light"] .nuvio-settings-tab h5,
 [data-theme="light"] .strem-settings-tab h3,
 [data-theme="light"] .strem-settings-tab h4,
 [data-theme="light"] .strem-settings-tab h5,
-html[data-theme="light"] .nuvio-settings-tab h3,
-html[data-theme="light"] .nuvio-settings-tab h4,
-html[data-theme="light"] .nuvio-settings-tab h5,
 html[data-theme="light"] .strem-settings-tab h3,
 html[data-theme="light"] .strem-settings-tab h4,
 html[data-theme="light"] .strem-settings-tab h5,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab h3,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab h4,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab h5,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab h3,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab h4,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab h5 {
@@ -3725,88 +3082,38 @@ html.modern-ui-v3[data-theme="light"] .strem-settings-tab h5 {
   font-weight: 700 !important;
 }
 
-/* Paragraphs & Descriptions in Nuvio & Strem Settings */
-[data-theme="light"] .nuvio-settings-tab p,
 [data-theme="light"] .strem-settings-tab p,
-[data-theme="light"] .nuvio-settings-tab .timeshift-toggle-sub,
 [data-theme="light"] .strem-settings-tab .timeshift-toggle-sub,
-html[data-theme="light"] .nuvio-settings-tab p,
 html[data-theme="light"] .strem-settings-tab p,
-html[data-theme="light"] .nuvio-settings-tab .timeshift-toggle-sub,
 html[data-theme="light"] .strem-settings-tab .timeshift-toggle-sub,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab p,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab p,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab .timeshift-toggle-sub,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab .timeshift-toggle-sub {
   color: var(--lt-text-secondary, #475569) !important;
 }
 
 /* Cards & Section Boxes in Light Theme */
-[data-theme="light"] .nuvio-settings-tab div[style*="background"],
 [data-theme="light"] .strem-settings-tab div[style*="background"],
-html[data-theme="light"] .nuvio-settings-tab div[style*="background"],
 html[data-theme="light"] .strem-settings-tab div[style*="background"],
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab div[style*="background"],
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab div[style*="background"] {
   background: var(--lt-bg-surface, #ffffff) !important;
   border-color: var(--lt-bd-color, #cbd5e1) !important;
 }
 
 /* Active profile & accent containers */
-[data-theme="light"] .nuvio-settings-tab div[style*="background: rgba(0,212,255"],
-[data-theme="light"] .nuvio-settings-tab div[style*="background: 'rgba(0,212,255"],
-html[data-theme="light"] .nuvio-settings-tab div[style*="background: rgba(0,212,255"],
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab div[style*="background: rgba(0,212,255"] {
-  background: var(--lt-bg-info, #e0f2fe) !important;
-  border-color: var(--lt-bd-color-info, #7dd3fc) !important;
-}
 
 /* Drag Grips in Light Theme */
-[data-theme="light"] .nuvio-settings-tab .drag-grip,
-html[data-theme="light"] .nuvio-settings-tab .drag-grip,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab .drag-grip {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .nuvio-settings-tab .drag-grip:hover,
-html[data-theme="light"] .nuvio-settings-tab .drag-grip:hover,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab .drag-grip:hover {
-  color: var(--lt-text-strong, #000000) !important;
-}
 
 /* Option Buttons (e.g. Continue Watching Style - Card, Wide, Poster) */
-[data-theme="light"] .nuvio-settings-tab button[type="button"],
-html[data-theme="light"] .nuvio-settings-tab button[type="button"],
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab button[type="button"] {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
 
 /* Option Buttons hover & active */
-[data-theme="light"] .nuvio-settings-tab button[type="button"]:hover,
-html[data-theme="light"] .nuvio-settings-tab button[type="button"]:hover,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab button[type="button"]:hover {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  color: var(--lt-text-strong, #000000) !important;
-}
 
 /* Inputs, Textareas & Selects */
-[data-theme="light"] .nuvio-settings-tab input,
-[data-theme="light"] .nuvio-settings-tab textarea,
-[data-theme="light"] .nuvio-settings-tab select,
 [data-theme="light"] .strem-settings-tab input,
 [data-theme="light"] .strem-settings-tab textarea,
 [data-theme="light"] .strem-settings-tab select,
-html[data-theme="light"] .nuvio-settings-tab input,
-html[data-theme="light"] .nuvio-settings-tab textarea,
-html[data-theme="light"] .nuvio-settings-tab select,
 html[data-theme="light"] .strem-settings-tab input,
 html[data-theme="light"] .strem-settings-tab textarea,
 html[data-theme="light"] .strem-settings-tab select,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab input,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab textarea,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab select,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab input,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab textarea,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab select {
@@ -3815,221 +3122,37 @@ html.modern-ui-v3[data-theme="light"] .strem-settings-tab select {
   color: var(--lt-text-strong, #000000) !important;
 }
 
-[data-theme="light"] .nuvio-settings-tab select option,
 [data-theme="light"] .strem-settings-tab select option,
-html[data-theme="light"] .nuvio-settings-tab select option,
 html[data-theme="light"] .strem-settings-tab select option,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab select option,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab select option {
   background: var(--lt-bg-surface, #ffffff) !important;
   color: var(--lt-text-strong, #000000) !important;
 }
 
-[data-theme="light"] .nuvio-settings-tab input::placeholder,
-[data-theme="light"] .nuvio-settings-tab textarea::placeholder,
 [data-theme="light"] .strem-settings-tab input::placeholder,
 [data-theme="light"] .strem-settings-tab textarea::placeholder,
-html[data-theme="light"] .nuvio-settings-tab input::placeholder,
-html[data-theme="light"] .nuvio-settings-tab textarea::placeholder,
 html[data-theme="light"] .strem-settings-tab input::placeholder,
 html[data-theme="light"] .strem-settings-tab textarea::placeholder,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab input::placeholder,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab textarea::placeholder,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab input::placeholder,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab textarea::placeholder {
   color: var(--lt-text-faint, #94a3b8) !important;
 }
 
-/* Stremio Picker Buttons in Light Theme */
-[data-theme="light"] .stremio-picker-btn,
-html[data-theme="light"] .stremio-picker-btn,
-html.modern-ui-v3[data-theme="light"] .stremio-picker-btn {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
-[data-theme="light"] .stremio-picker-btn.active,
-html[data-theme="light"] .stremio-picker-btn.active,
-html.modern-ui-v3[data-theme="light"] .stremio-picker-btn.active {
-  background: var(--accent-primary, #0066cc) !important;
-  border-color: var(--accent-primary, #0066cc) !important;
-  color: var(--lt-text-inverse, #ffffff) !important;
-  font-weight: 600 !important;
-}
-
-/* Toggle Switches in Nuvio & Strem Settings in Light Theme */
-[data-theme="light"] .nuvio-settings-tab .toggle-slider,
 [data-theme="light"] .strem-settings-tab .toggle-slider,
-html[data-theme="light"] .nuvio-settings-tab .toggle-slider,
 html[data-theme="light"] .strem-settings-tab .toggle-slider,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab .toggle-slider,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab .toggle-slider {
   background-color: var(--lt-bg-muted, #cbd5e1) !important;
   border: var(--lt-bd-strong, 1px solid #94a3b8) !important;
 }
 
-[data-theme="light"] .nuvio-settings-tab .toggle-switch input:checked + .toggle-slider,
 [data-theme="light"] .strem-settings-tab .toggle-switch input:checked + .toggle-slider,
-html[data-theme="light"] .nuvio-settings-tab .toggle-switch input:checked + .toggle-slider,
 html[data-theme="light"] .strem-settings-tab .toggle-switch input:checked + .toggle-slider,
-html.modern-ui-v3[data-theme="light"] .nuvio-settings-tab .toggle-switch input:checked + .toggle-slider,
 html.modern-ui-v3[data-theme="light"] .strem-settings-tab .toggle-switch input:checked + .toggle-slider {
   background-color: var(--accent-primary, #0066cc) !important;
   border-color: var(--accent-primary, #0066cc) !important;
 }
 
-/* ==================== NUVIO HOME & ADDONS PAGE LIGHT THEME ==================== */
-
-/* Nuvio Catalog Filter Bar & Divider Line */
-[data-theme="light"] .nuvio-catalog-filter,
-html[data-theme="light"] .nuvio-catalog-filter,
-html.modern-ui-v3[data-theme="light"] .nuvio-catalog-filter {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border-bottom: var(--lt-bd, 1px solid #cbd5e1) !important;
-  margin-bottom: 16px !important;
-  padding-bottom: 10px !important;
-  box-shadow: var(--lt-shadow-xs-05, 0 1px 3px rgba(0, 0, 0, 0.05)) !important;
-}
-
-[data-theme="light"] .nuvio-catalog-filter-icon,
-html[data-theme="light"] .nuvio-catalog-filter-icon,
-html.modern-ui-v3[data-theme="light"] .nuvio-catalog-filter-icon {
-  color: var(--lt-text-muted, #64748b) !important;
-}
-
-[data-theme="light"] .nuvio-catalog-filter-input,
-html[data-theme="light"] .nuvio-catalog-filter-input,
-html.modern-ui-v3[data-theme="light"] .nuvio-catalog-filter-input {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .nuvio-catalog-filter-input::placeholder,
-html[data-theme="light"] .nuvio-catalog-filter-input::placeholder,
-html.modern-ui-v3[data-theme="light"] .nuvio-catalog-filter-input::placeholder {
-  color: var(--lt-text-muted, #64748b) !important; /* Visible crisp grey text! */
-  opacity: 1 !important;
-}
-
-[data-theme="light"] .nuvio-catalog-filter-clear,
-html[data-theme="light"] .nuvio-catalog-filter-clear,
-html.modern-ui-v3[data-theme="light"] .nuvio-catalog-filter-clear {
-  color: var(--lt-text-muted, #64748b) !important;
-}
-
-[data-theme="light"] .nuvio-catalog-filter-clear:hover,
-html[data-theme="light"] .nuvio-catalog-filter-clear:hover,
-html.modern-ui-v3[data-theme="light"] .nuvio-catalog-filter-clear:hover {
-  color: var(--lt-text-primary, #0f172a) !important;
-  background: var(--lt-bg-active, #e2e8f0) !important;
-}
-
-/* Nuvio Editor Container & Addons Sections in Light Theme */
-[data-theme="light"] .nuvio-editor-section,
-html[data-theme="light"] .nuvio-editor-section,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-section {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  box-shadow: var(--lt-shadow-xs, 0 2px 8px rgba(0, 0, 0, 0.04)) !important;
-}
-
-[data-theme="light"] .nuvio-editor-title,
-html[data-theme="light"] .nuvio-editor-title,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-title {
-  color: var(--lt-text-strong, #000000) !important;
-  font-weight: 700 !important;
-  border-bottom: var(--lt-bd-soft, 1px solid #e2e8f0) !important;
-}
-
-/* All text inside Nuvio Editor & Addon cards */
-[data-theme="light"] .nuvio-editor-container div,
-[data-theme="light"] .nuvio-editor-container span,
-[data-theme="light"] .nuvio-editor-container p,
-[data-theme="light"] .nuvio-editor-container label,
-[data-theme="light"] .nuvio-editor-section div,
-[data-theme="light"] .nuvio-editor-section span,
-[data-theme="light"] .nuvio-editor-section p,
-[data-theme="light"] .nuvio-editor-section label,
-html[data-theme="light"] .nuvio-editor-container div,
-html[data-theme="light"] .nuvio-editor-container span,
-html[data-theme="light"] .nuvio-editor-container p,
-html[data-theme="light"] .nuvio-editor-container label,
-html[data-theme="light"] .nuvio-editor-section div,
-html[data-theme="light"] .nuvio-editor-section span,
-html[data-theme="light"] .nuvio-editor-section p,
-html[data-theme="light"] .nuvio-editor-section label,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-container div,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-container span,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-container p,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-container label,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-section div,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-section span,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-section p,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-section label {
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-/* Sub-descriptions in Nuvio Addons */
-[data-theme="light"] .nuvio-editor-section p,
-html[data-theme="light"] .nuvio-editor-section p,
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-section p {
-  color: var(--lt-text-secondary, #475569) !important;
-}
-
 /* Individual Addon & Repository card containers in Light Theme */
-[data-theme="light"] .nuvio-editor-section div[style*="background"],
-html[data-theme="light"] .nuvio-editor-section div[style*="background"],
-html.modern-ui-v3[data-theme="light"] .nuvio-editor-section div[style*="background"] {
-  background: var(--lt-bg-subtle, #f8fafc) !important;
-  border-color: var(--lt-bd-color, #cbd5e1) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-/* Nuvio buttons in Light Theme */
-[data-theme="light"] .nuvio-btn,
-html[data-theme="light"] .nuvio-btn,
-html.modern-ui-v3[data-theme="light"] .nuvio-btn {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .nuvio-btn:hover,
-html[data-theme="light"] .nuvio-btn:hover,
-html.modern-ui-v3[data-theme="light"] .nuvio-btn:hover {
-  background: var(--lt-bg-hover, #f1f5f9) !important;
-  color: var(--lt-text-strong, #000000) !important;
-}
-
-[data-theme="light"] .nuvio-btn-danger,
-html[data-theme="light"] .nuvio-btn-danger,
-html.modern-ui-v3[data-theme="light"] .nuvio-btn-danger {
-  background: var(--lt-bg-danger-soft, #fef2f2) !important;
-  border: var(--lt-bd-danger, 1px solid #fca5a5) !important;
-  color: var(--lt-text-danger, #dc2626) !important;
-}
-
-[data-theme="light"] .nuvio-btn-danger:hover,
-html[data-theme="light"] .nuvio-btn-danger:hover,
-html.modern-ui-v3[data-theme="light"] .nuvio-btn-danger:hover {
-  background: var(--lt-bg-danger, #fee2e2) !important;
-  color: var(--lt-text-danger-dark, #b91c1c) !important;
-}
-
-/* Inputs in Nuvio Editor */
-[data-theme="light"] .nuvio-input,
-html[data-theme="light"] .nuvio-input,
-html.modern-ui-v3[data-theme="light"] .nuvio-input {
-  background: var(--lt-bg-surface, #ffffff) !important;
-  border: var(--lt-bd, 1px solid #cbd5e1) !important;
-  color: var(--lt-text-strong, #000000) !important;
-}
-
-[data-theme="light"] .nuvio-input::placeholder,
-html[data-theme="light"] .nuvio-input::placeholder,
-html.modern-ui-v3[data-theme="light"] .nuvio-input::placeholder {
-  color: var(--lt-text-faint, #94a3b8) !important;
-}
 
 /* ==================== POSTER SIZE SLIDER LIGHT THEME OVERRIDES ==================== */
 
@@ -4088,55 +3211,6 @@ html.modern-ui-v3[data-theme="light"] .poster-size-slider__mark {
 html[data-theme="light"] .poster-size-slider__mark.active,
 html.modern-ui-v3[data-theme="light"] .poster-size-slider__mark.active {
   background: var(--accent-primary, #0066cc) !important;
-}
-
-/* ==================== NUVIO CATALOG TITLES & STREAMING PLATFORMS LIGHT THEME ==================== */
-
-/* Nuvio Catalog Names / Row Titles in Light Theme */
-[data-theme="light"] .nuvio-row-title,
-[data-theme="light"] .nuvio-row-header h3,
-[data-theme="light"] .nuvio-card-title,
-[data-theme="light"] .nuvio-card-name,
-[data-theme="light"] .nuvio-item-title,
-[data-theme="light"] .nuvio-section-title,
-html[data-theme="light"] .nuvio-row-title,
-html[data-theme="light"] .nuvio-row-header h3,
-html[data-theme="light"] .nuvio-card-title,
-html[data-theme="light"] .nuvio-card-name,
-html[data-theme="light"] .nuvio-item-title,
-html[data-theme="light"] .nuvio-section-title,
-html.modern-ui-v3[data-theme="light"] .nuvio-row-title,
-html.modern-ui-v3[data-theme="light"] .nuvio-row-header h3,
-html.modern-ui-v3[data-theme="light"] .nuvio-card-title,
-html.modern-ui-v3[data-theme="light"] .nuvio-card-name,
-html.modern-ui-v3[data-theme="light"] .nuvio-item-title,
-html.modern-ui-v3[data-theme="light"] .nuvio-section-title {
-  color: var(--lt-text-strong, #000000) !important;
-  font-weight: 700 !important;
-}
-
-/* Nuvio Streaming Platforms Rail Tiles in Light Theme (Dark Black Background like Strem) */
-[data-theme="light"] .nuvio-service-tile-btn,
-html[data-theme="light"] .nuvio-service-tile-btn,
-html.modern-ui-v3[data-theme="light"] .nuvio-service-tile-btn {
-  background: var(--lt-bg-dark, #141419) !important;
-  border: var(--lt-bd-white-12, 1px solid rgba(255, 255, 255, 0.12)) !important;
-  box-shadow: var(--lt-shadow-sm, 0 4px 12px rgba(0, 0, 0, 0.15)) !important;
-}
-
-[data-theme="light"] .nuvio-service-tile-btn:hover,
-html[data-theme="light"] .nuvio-service-tile-btn:hover,
-html.modern-ui-v3[data-theme="light"] .nuvio-service-tile-btn:hover {
-  background: var(--lt-bg-dark-2, #1e1e26) !important;
-  border-color: var(--accent-primary, #0066cc) !important;
-  box-shadow: var(--lt-shadow-md, 0 8px 20px rgba(0, 0, 0, 0.25)) !important;
-}
-
-[data-theme="light"] .nuvio-service-tile-btn img,
-html[data-theme="light"] .nuvio-service-tile-btn img,
-html.modern-ui-v3[data-theme="light"] .nuvio-service-tile-btn img {
-  filter: var(--lt-filter-icon, brightness(0) invert(1)) !important;
-  opacity: 0.9 !important;
 }
 
 /* ==================== HERO PAGE WIDGETS & CONTEXT MENUS (LIGHT THEME) ==================== */
@@ -5375,12 +4449,6 @@ html.modern-ui-v3[data-theme="light"] .logo-editor-btn-primary {
 
 /* ==================== TITLE BAR & TOP NAVIGATION (LIGHT THEME) ==================== */
 
-/* The floating transparent titlebar is a v3-only concept. v1/v2 cover the
-   titlebar with the page background (--titlebar-cover-bg), so leaving the
-   unversioned selectors here made the titlebar transparent in v1/v2 light
-   too — letting the desktop bleed through on pages whose top area is
-   transparent (LiveTV guide, Sports with preview). Scoping to v3 keeps the
-   v1/v2 light titlebar opaque (white via the rule above). */
 html.modern-ui-v3[data-theme="light"] .title-bar {
   background: transparent !important;
   border-bottom: none !important;
@@ -5502,15 +4570,12 @@ html.modern-ui-v3[data-theme="light"] .title-bar-search-history-item:hover {
 [data-theme="light"] .title-bar .title-bar-logo,
 [data-theme="light"] .title-bar .title-bar-settings-btn,
 [data-theme="light"] .title-bar .title-bar-calendar-btn,
-[data-theme="light"] .title-bar .title-bar-recording-indicator,
 html[data-theme="light"] .title-bar .title-bar-logo,
 html[data-theme="light"] .title-bar .title-bar-settings-btn,
 html[data-theme="light"] .title-bar .title-bar-calendar-btn,
-html[data-theme="light"] .title-bar .title-bar-recording-indicator,
 html.modern-ui-v3[data-theme="light"] .title-bar .title-bar-logo,
 html.modern-ui-v3[data-theme="light"] .title-bar .title-bar-settings-btn,
-html.modern-ui-v3[data-theme="light"] .title-bar .title-bar-calendar-btn,
-html.modern-ui-v3[data-theme="light"] .title-bar .title-bar-recording-indicator {
+html.modern-ui-v3[data-theme="light"] .title-bar .title-bar-calendar-btn {
   filter: none !important;
   color: var(--lt-text-body, #334155) !important;
 }
@@ -5630,19 +4695,16 @@ html.modern-ui-v3[data-theme="light"] .title-bar.video-active .title-bar-advance
 [data-theme="light"] .title-bar.video-active .title-bar-settings-btn,
 [data-theme="light"] .title-bar.video-active .title-bar-calendar-btn,
 [data-theme="light"] .title-bar.video-active .title-bar-cast-btn,
-[data-theme="light"] .title-bar.video-active .title-bar-recording-indicator,
 [data-theme="light"] .title-bar.video-active .window-controls button,
 html[data-theme="light"] .title-bar.video-active .title-bar-logo,
 html[data-theme="light"] .title-bar.video-active .title-bar-settings-btn,
 html[data-theme="light"] .title-bar.video-active .title-bar-calendar-btn,
 html[data-theme="light"] .title-bar.video-active .title-bar-cast-btn,
-html[data-theme="light"] .title-bar.video-active .title-bar-recording-indicator,
 html[data-theme="light"] .title-bar.video-active .window-controls button,
 html.modern-ui-v3[data-theme="light"] .title-bar.video-active .title-bar-logo,
 html.modern-ui-v3[data-theme="light"] .title-bar.video-active .title-bar-settings-btn,
 html.modern-ui-v3[data-theme="light"] .title-bar.video-active .title-bar-calendar-btn,
 html.modern-ui-v3[data-theme="light"] .title-bar.video-active .title-bar-cast-btn,
-html.modern-ui-v3[data-theme="light"] .title-bar.video-active .title-bar-recording-indicator,
 html.modern-ui-v3[data-theme="light"] .title-bar.video-active .window-controls button {
   background: transparent !important;
   border: none !important;
@@ -5666,8 +4728,6 @@ html.modern-ui-v3[data-theme="light"] .title-bar.video-active .window-controls b
   background: var(--lt-bg-white-15, rgba(255, 255, 255, 0.15)) !important;
   color: var(--lt-text-inverse, #ffffff) !important;
 }
-
-/* ==================== SPORTS TEAM INJURIES (LIGHT THEME) ==================== */
 
 [data-theme="light"] .team-injuries-list,
 html[data-theme="light"] .team-injuries-list,
@@ -5903,27 +4963,6 @@ html[data-theme="light"] .cm-folder-modal-body {
 }
 
 /* Streaming Service Catalog Category Pills (Light Theme) */
-[data-theme="light"] .stremio-service-category-pill,
-html[data-theme="light"] .stremio-service-category-pill {
-  background: var(--lt-bg-active, #e2e8f0) !important;
-  color: var(--lt-text-body, #334155) !important;
-  border-color: var(--lt-bd-color, #cbd5e1) !important;
-}
-
-[data-theme="light"] .stremio-service-category-pill:hover,
-html[data-theme="light"] .stremio-service-category-pill:hover {
-  background: var(--lt-bg-muted, #cbd5e1) !important;
-  color: var(--lt-text-primary, #0f172a) !important;
-}
-
-[data-theme="light"] .stremio-service-category-pill.active,
-html[data-theme="light"] .stremio-service-category-pill.active {
-  background: var(--lt-bg-ink, #0f172a) !important;
-  color: var(--lt-text-inverse, #ffffff) !important;
-  border-color: var(--lt-bd-color-ink, #0f172a) !important;
-  font-weight: 700 !important;
-  box-shadow: var(--lt-shadow-sm-ink-25, 0 4px 12px rgba(15, 23, 42, 0.25)) !important;
-}
 
 /* ==================== ADD TO PLAYLIST MODAL (LIGHT THEME) ==================== */
 
@@ -6585,5 +5624,4 @@ html[data-theme="light"] .epg-editor-tab.active .epg-tab-badge-warning {
   color: var(--status-warning, #92400e) !important;
   border-color: rgba(146, 64, 14, 0.35) !important;
 }
-
 

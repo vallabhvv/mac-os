@@ -194,7 +194,7 @@ export interface AppSettings {
     epgShowDate?: boolean;
     rememberLastChannels?: boolean;
     savedLayoutState?: SavedLayoutState;
-    startupView?: 'none' | 'guide' | 'movies' | 'series' | 'dvr' | 'sports' | 'calendar' | 'stremio' | 'nuvio';
+    startupView?: 'none' | 'guide' | 'movies' | 'series' | 'calendar';
     searchResultsOrder?: 'default' | 'alphabetical';
     // Advanced search settings
     advancedSearchScope?: 'channels' | 'epg' | 'both';
@@ -206,35 +206,8 @@ export interface AppSettings {
     globalEpgLinks?: GlobalEpgLink[];
     // Navigation tab visibility — tabs hidden from titlebar
     navHiddenTabs?: string[];
-    // Jellyfin integration — the titlebar Jellyfin tab is hidden until this is
-    // explicitly enabled (new installs default to disabled)
-    jellyfinEnabled?: boolean;
-    // Per-service scrobbling of Jellyfin playback — off by default so users who
-    // already scrobble via server-side Trakt/Simkl Jellyfin plugins don't
-    // double-scrobble, while keeping app scrobbling for other sources.
-    jellyfinTraktScrobbleEnabled?: boolean;
-    jellyfinSimklScrobbleEnabled?: boolean;
     // EPG button visibility — buttons hidden from LiveTV EPG header
     epgHiddenButtons?: string[];
-    // Trakt integration settings
-    traktEnabled?: boolean;
-    traktAccessToken?: string | null;
-    traktRefreshToken?: string | null;
-    traktTokenExpiresAt?: number | null;
-    traktScrobbleEnabled?: boolean;
-    traktSyncEnabled?: boolean;
-    traktCatalogsEnabled?: Record<string, boolean>;
-    traktCatalogOrder?: string[];
-    traktCatalogsBeforeAddon?: boolean;
-    traktEnabledLists?: { id: string; name: string }[];
-    traktNuvioCatalogsEnabled?: Record<string, boolean>;
-    traktNuvioCatalogOrder?: string[];
-    traktNuvioCatalogsBeforeAddon?: boolean;
-    traktNuvioEnabledLists?: { id: string; name: string }[];
-    // Simkl integration settings
-    simklEnabled?: boolean;
-    simklAccessToken?: string | null;
-    simklScrobbleEnabled?: boolean;
     globalLiveTvUserAgent?: string;
     catchupStartPadding?: number;
     catchupEndPadding?: number;

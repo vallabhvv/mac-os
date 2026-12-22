@@ -197,11 +197,6 @@ select.datetime-input option {
 }
 
 /* Recording status indicator in menu */
-.context-menu-item .recording-status {
-    margin-left: auto;
-    font-size: 0.75rem;
-    color: var(--accent-primary, #A48FD8);
-}
 
 /* Scrollable container for context menu lists */
 .context-menu-scrollable-container {

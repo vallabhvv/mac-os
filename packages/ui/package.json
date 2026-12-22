@@ -1,6 +1,6 @@
 {
-  "name": "@ynotv/ui",
-  "version": "1.0.0",
+  "name": "@solapuri/ui",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -29,8 +29,8 @@
     "@tauri-apps/plugin-updater": "^2.7.1",
     "@types/crypto-js": "^4.2.2",
     "@types/qrcode": "^1.5.6",
-    "@ynotv/core": "workspace:*",
-    "@ynotv/local-adapter": "workspace:*",
+    "@solapuri/core": "workspace:*",
+    "@solapuri/local-adapter": "workspace:*",
     "crypto-js": "^4.2.0",
     "hls.js": "^1.5.13",
     "i18next": "^26.3.6",

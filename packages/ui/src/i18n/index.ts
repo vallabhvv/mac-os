@@ -149,6 +149,7 @@ export const changeLanguage = (lang: string): ReturnType<typeof i18n.changeLangu
 export function translateNativeError(msg: string | null | undefined): string {
   if (!msg) return '';
   // Prefix matches for Rust command wrappers with dynamic detail ("Failed to …: {cause}")
+  if (msg.startsWith('Failed to schedule recording:')) return i18n.t('contextMenu.failedScheduleRecording');
   if (msg.startsWith('Failed to resolve stream URL:')) return i18n.t('contextMenu.failedResolveStreamUrl');
   if (msg.startsWith('Download interrupted by network error:')) return i18n.t('common:epgDownloadInterrupted');
   if (msg.startsWith('Download interrupted:')) return i18n.t('common:epgDownloadInterrupted');
@@ -166,6 +167,8 @@ export function translateNativeError(msg: string | null | undefined): string {
       return i18n.t('settings:proxy.notEnabled');
     case 'Download not found or already finished':
       return i18n.t('common:downloadNotFoundOrFinished');
+    case 'Recording not found':
+      return i18n.t('common:recordingNotFound');
     case 'Interrupted by app restart':
       return i18n.t('common:interruptedRestart');
     case 'No media session':

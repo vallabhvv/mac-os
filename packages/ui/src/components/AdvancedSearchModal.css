@@ -389,7 +389,6 @@
   padding-left: 20px;
 }
 
-
 .filter-category-item.selected .filter-category-name {
   color: var(--sm-as-cat-name-sel-color, rgba(255, 255, 255, 0.95));
 }

@@ -2,7 +2,7 @@ import { PlaybackHeader } from './PlaybackHeader';
 
 interface BackButtonOverlayProps {
   visible: boolean;
-  sourceView: 'movies' | 'series' | null;
+  sourceView: 'movies' | 'series' | 'downloads' | null;
   onBack: () => void;
   title?: string | null;
   subtitle?: string | null;

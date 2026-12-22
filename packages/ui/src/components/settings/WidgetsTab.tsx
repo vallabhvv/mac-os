@@ -166,7 +166,6 @@ export function WidgetsTab({
           }} />
         </div>
       </div>
-
     </div>
   );
 }

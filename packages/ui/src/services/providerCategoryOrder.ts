@@ -1,5 +1,5 @@
-import { fetchAndParseM3U, XtreamClient, StalkerClient } from '@ynotv/local-adapter';
-import type { Source } from '@ynotv/core';
+import { fetchAndParseM3U, XtreamClient, StalkerClient } from '@solapuri/local-adapter';
+import type { Source } from '@solapuri/core';
 
 /**
  * True when a source can be queried for its current category order. Local M3U

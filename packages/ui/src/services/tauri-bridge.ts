@@ -10,7 +10,6 @@ import { debug as logDebug, info as logInfo, warn as logWarn, error as logError 
 import i18n, { translateNativeError } from '../i18n';
 import { useSettingsStore } from '../stores/settingsStore';
 import { setSubtitleIntent } from '../utils/subtitleIntent';
-import { setAddonSubtitleTraceEnabled } from './addonSubtitleLog';
 
 // Store instance for Tauri
 let store: Store | null = null;
@@ -64,7 +63,7 @@ export async function initAppCloseListener() {
             // the tray, the JS onCloseRequested wrapper would otherwise destroy()
             // the window right after this callback (it only skips destroy when
             // preventDefault() was called). Read the persisted setting so the
-            // window survives and playback keeps running.
+            // window survives and playback/recordings keep running.
             try {
                 const s = await getStore();
                 const settings = (await s.get('settings')) as Record<string, any> | null;
@@ -108,14 +107,6 @@ export function registerOnAppClose(callback: () => void | Promise<void>) {
 export function unregisterOnAppClose() {
     onAppCloseCallback = null;
 }
-
-/**
- * Legacy no-op: macOS now renders mpv directly inside the window via Metal
- * (mpv_render_mac), so external hole-punch window syncing is no longer used.
- */
-export async function initWindowSync() {}
-
-export function stopWindowSync() {}
 
 /**
  * Shape of `get_support_bundle`: everything a bug report needs in one paste.
@@ -242,7 +233,7 @@ export const Bridge = {
             args.push(`--demuxer-max-back-bytes=${timeshiftCacheBytes}`);
         }
         try {
-            const savedVol = localStorage.getItem('ynotv_volume');
+            const savedVol = localStorage.getItem('solapuri_volume');
             if (savedVol !== null) {
                 const parsed = parseInt(savedVol, 10);
                 if (!isNaN(parsed) && parsed >= 0 && parsed <= 100) {
@@ -252,10 +243,6 @@ export const Bridge = {
         } catch (e) {}
         console.log('[Bridge.initMpv] Invoking init_mpv with args:', args);
         return invoke('init_mpv', { args });
-    },
-
-    async syncWindow() {
-        return;
     },
 
     async loadVideo(url: string, userAgent?: string) {
@@ -399,7 +386,7 @@ export const Bridge = {
 
     async setVolume(volume: number) {
         try {
-            localStorage.setItem('ynotv_volume', String(volume));
+            localStorage.setItem('solapuri_volume', String(volume));
             if ((window as any).storage?.updateSettings) {
                 (window as any).storage.updateSettings({ savedVolume: volume }).catch(() => {});
             }
@@ -617,8 +604,10 @@ export const Bridge = {
     },
 
     /**
-     * Add an external subtitle file/URL to mpv. Remote subtitle URLs can be
-     * resolved/loaded by Rust first, returning the path mpv actually loaded.
+     * Add an external subtitle file/URL to mpv. Remote subtitle URLs are
+     * downloaded to a local temp file by Rust first (mpv can't detect the
+     * format from a URL ending in `?api_key=...`), so the resolved path that
+     * mpv actually loaded is returned — use it to match track-list entries.
      */
     async addSubtitleFile(filePath: string, flag?: string, title?: string, lang?: string): Promise<string> {
         return invoke<string>('mpv_add_subtitle', { filePath, flag, title, lang });
@@ -823,7 +812,7 @@ export const Bridge = {
     async setProperty(name: string, value: any) {
         if (name === 'volume' && typeof value === 'number') {
             try {
-                localStorage.setItem('ynotv_volume', String(value));
+                localStorage.setItem('solapuri_volume', String(value));
                 if ((window as any).storage?.updateSettings) {
                     (window as any).storage.updateSettings({ savedVolume: value }).catch(() => {});
                 }
@@ -1171,9 +1160,6 @@ export async function initPolyfills() {
         const store = await getStore();
         const settings: any = await store.get('settings') ?? {};
         debugLoggingEnabled = settings.debugLoggingEnabled ?? false;
-        // Restore the add-on subtitle trace opt-in before the first playback can
-        // run, so the pipeline is diagnosable from launch without a rebuild.
-        setAddonSubtitleTraceEnabled(settings.addonSubtitleTraceEnabled ?? false);
         console.log('[TauriBridge] Debug logging enabled:', debugLoggingEnabled);
     } catch (e) {
         console.warn('[TauriBridge] Failed to read debug logging setting:', e);

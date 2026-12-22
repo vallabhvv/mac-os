@@ -7,7 +7,6 @@ const DIR = 'packages/ui/src/i18n/locales';
 const en = JSON.parse(fs.readFileSync(path.join(DIR, 'en.json'), 'utf8'));
 
 const KEYS = [
-  'stremio.local',
   'settings.failover.autoClusterTitle',
   'settings.failover.playbackBehavior',
   'settings.failover.keepView',
@@ -25,20 +24,10 @@ const KEYS = [
   'probe.failoverMissingBadges',
   'settings.strem.badgePastePlaceholder',
   'vod.batchReview',
-  'stremio.profileNotFound',
-  'stremio.backToEpisodes',
-  'stremio.viewMember',
-  'stremio.searchVideos',
-  'stremio.watchedLabel',
-  'stremio.addonAlreadyInstalled',
-  'stremio.loginFailed',
-  'stremio.syncFailed',
   'common.syncingBatchWithPrefix',
   'settings.theme.copied',
   'epg.description',
   'settings.about.documentation',
-  'sports.tabs.leaders',
-  'sports.filterSuggestions',
   'updates.later',
   'vod.itemCount_one',
   'vod.itemCount_other',

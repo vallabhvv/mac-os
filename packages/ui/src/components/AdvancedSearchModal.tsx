@@ -131,7 +131,7 @@ export function AdvancedSearchModal({ isOpen, initialConfig, onSearch, onClose }
         // Load pinned categories
         let pinnedCategories: string[] = [];
         try {
-          const savedPinned = localStorage.getItem('ynotv:pinnedCategories');
+          const savedPinned = localStorage.getItem('solapuri:pinnedCategories');
           if (savedPinned) {
             pinnedCategories = JSON.parse(savedPinned);
           }

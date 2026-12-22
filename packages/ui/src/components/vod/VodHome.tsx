@@ -1,19 +1,14 @@
 /**
  * VodHome - Netflix-style home view with hero and carousels
  *
- * Shows Cinemeta-curated content rows for discovery.
+ * Shows TMDB-curated content rows for discovery.
  */
 
 import { useCallback, useEffect, useMemo } from 'react';
 import { HeroSection } from './HeroSection';
 import { HorizontalCarousel } from './HorizontalCarousel';
 import type { StoredMovie, StoredSeries } from '../../db';
-import {
-  useCinemetaPopular,
-  useCinemetaNew,
-  useCinemetaFeatured,
-  useCinemetaHero,
-} from '../../hooks/useCinemetaCatalogs';
+import { useHomePopular, useHomeNew, useHomeFeatured, useHomeHero } from '../../hooks/useHomeCatalogs';
 import { useRecentlyWatchedMovies, useRecentlyWatchedSeries } from '../../hooks/useVod';
 import { SplitPlayButton, type VodPlayerMode } from './SplitPlayButton';
 import { useTranslation } from 'react-i18next';
@@ -32,11 +27,11 @@ export function VodHome({ type, onItemClick, onPlay, vodPlayerMode, onSelectVodP
   useTranslation();
   const movieType = type === 'movies' ? 'movie' : 'series';
 
-  // Cinemeta catalogs
-  const { items: featuredItems, loading: heroLoading } = useCinemetaHero(movieType);
-  const { items: popularItems, loading: popularLoading } = useCinemetaPopular(movieType);
-  const { items: newItems, loading: newLoading } = useCinemetaNew(movieType);
-  const { items: featuredCatalogItems, loading: featuredLoading } = useCinemetaFeatured(movieType);
+  // TMDB discovery catalogs
+  const { items: featuredItems, loading: heroLoading } = useHomeHero(movieType);
+  const { items: popularItems, loading: popularLoading } = useHomePopular(movieType);
+  const { items: newItems, loading: newLoading } = useHomeNew(movieType);
+  const { items: featuredCatalogItems, loading: featuredLoading } = useHomeFeatured(movieType);
 
   // Recently watched (user viewing history) - shown at top
   const { movies: recentlyWatchedMoviesData, loading: recentlyWatchedMoviesLoading } = useRecentlyWatchedMovies(20);
@@ -88,16 +83,6 @@ export function VodHome({ type, onItemClick, onPlay, vodPlayerMode, onSelectVodP
   }, [onPlay]);
 
   const handleHeroMoreInfo = useCallback((item: StoredMovie | StoredSeries) => {
-    if ((item as any).source_id === 'cinemeta') {
-      const title = item.title || item.name || '';
-      if (title) {
-        onItemClick({
-          ...item,
-          source_id: 'cinemeta_search',
-        } as any);
-      }
-      return;
-    }
     onItemClick(item);
   }, [onItemClick]);
 

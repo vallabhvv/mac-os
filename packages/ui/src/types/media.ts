@@ -44,7 +44,7 @@ export interface VodPlayInfo {
   title: string;          // Clean title (without year)
   year?: string;          // Release year
   plot?: string;          // Description/overview
-  type: 'movie' | 'series';
+  type: 'movie' | 'series' | 'download';
   episodeInfo?: string;   // For series: "S1 E3" or "S1 E3 · Episode Title"
   source_id?: string;
   mediaId?: string;       // Unique media ID (stream_id for movies, series_id for series) for tracking

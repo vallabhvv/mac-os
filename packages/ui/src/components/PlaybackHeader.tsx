@@ -4,7 +4,7 @@ import './PlaybackHeader.css';
 
 export interface PlaybackHeaderProps {
   visible: boolean;
-  sourceView: 'movies' | 'series' | null;
+  sourceView: 'movies' | 'series' | 'downloads' | null;
   title?: string | null;
   subtitle?: string | null;
   quality?: string | null;

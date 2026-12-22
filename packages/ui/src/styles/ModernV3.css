@@ -19,8 +19,8 @@ html.modern-ui-v3 {
   --glass-surface-border-right: var(--glass-surface-border);
   --glass-surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px color-mix(in srgb, var(--accent-primary, #8b5cf6) 10%, transparent);
   --glass-surface-radius: 20px; /* category strip, info pane, sidebars */
-  --glass-panel-radius: 24px;   /* larger floating pages (guide grid, VOD, DVR, Nuvio, TVCP, Sports) */
-  --glass-mini-radius: 16px;    /* compact bars (sports preview minibar) */
+  --glass-panel-radius: 24px;
+  --glass-mini-radius: 16px;
   /* Modal glass — deeper drop shadow for floating cards */
   --glass-modal-bg: rgba(255, 255, 255, 0.06);
   --glass-modal-blur: 24px;
@@ -33,9 +33,6 @@ html.modern-ui-v3 {
   --glass-modal-width: 720px;      /* source picker */
   --glass-modal-color: #fff;       /* track/subtitle modal text */
   --glass-modal-overflow: hidden;  /* track/subtitle modal clipping */
-  /* Overlays behind modals (source picker, stremio, nuvio, track, subtitle, settings).
-     Kept near-opaque (matches the base --bg-overlay) so settings stay readable even
-     when the backdrop blur is disabled via the optimization toggle. */
   --glass-overlay-bg: rgba(8, 8, 12, 0.85);
   --glass-overlay-filter: blur(10px);
   --glass-overlay-bg-noblur: rgba(0, 0, 0, 0.15);
@@ -83,26 +80,16 @@ html.modern-ui-v3 {
   --glass-feature-border: 1px solid rgba(255, 255, 255, 0.12);
   --glass-feature-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.25);
   --glass-feature-radius: 20px;
-  /* Sports hub — same frosted glass as every other v3 page surface, so the
-     liquid-glass backdrop shows through and Sports matches LiveTV/DVR/Stremio
-     instead of painting an opaque panel over it */
-  --glass-sports-bg: var(--glass-surface-bg, rgba(255, 255, 255, 0.06));
   /* Deep detail modal (game detail) — heavier drop than the standard modal */
   --glass-detail-bg: rgba(255, 255, 255, 0.06);
   --glass-detail-filter: blur(24px) saturate(180%);
   --glass-detail-border: 1px solid rgba(255, 255, 255, 0.12);
   --glass-detail-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 24px 50px rgba(0, 0, 0, 0.6), 0 2px 8px color-mix(in srgb, var(--accent-primary, #8b5cf6) 10%, transparent);
-  /* Side detail panel (nuvio) — left-edge shadow */
   --glass-sidepanel-bg: rgba(255, 255, 255, 0.06);
   --glass-sidepanel-filter: blur(24px) saturate(180%);
   --glass-sidepanel-border: 1px solid rgba(255, 255, 255, 0.12);
   --glass-sidepanel-border-all: none;
   --glass-sidepanel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05), -10px 0 30px rgba(0, 0, 0, 0.5), 0 2px 8px color-mix(in srgb, var(--accent-primary, #8b5cf6) 10%, transparent);
-  /* Stremio detail right panel — deep purple glass, heavier blur */
-  --glass-stremio-right-bg: rgba(8, 6, 15, 0.82);
-  --glass-stremio-right-filter: blur(32px) saturate(120%);
-  --glass-stremio-right-border: 1px solid rgba(255, 255, 255, 0.1);
-  --glass-stremio-right-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 32px rgba(0, 0, 0, 0.4);
   /* Guide sub-elements — redefines the v2 tokens to the v3 look
      (program blocks, guide buttons, channel-row dividers) */
   --guide-btn-bg: rgba(255, 255, 255, 0.04);
@@ -190,235 +177,191 @@ html.modern-ui-v3 {
   --guide-header-filter: none;
   --guide-name-weight: 600;
   --channel-font-size: 0.78rem;
-  /* DVR pages — topbar, cards, progress & content surfaces (consumed in the
-     DvrDashboard.css base; ungated like the rules they replace, so light uses
-     the same glass values) */
-  --dvr-topbar-bg: rgba(255, 255, 255, 0.015);
-  --dvr-topbar-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  --dvr-topbar-item-transition: all 0.2s ease;
-  --dvr-topbar-item-hover-bg: rgba(255, 255, 255, 0.04);
-  --dvr-topbar-item-active-glow: 0 0 8px var(--accent-primary, #A48FD8);
-  --dvr-card-bg: rgba(255, 255, 255, 0.03);
-  --dvr-card-border: 1px solid rgba(255, 255, 255, 0.06);
-  --dvr-card-radius: 14px;
-  --dvr-card-transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  --dvr-card-hover-border-color: rgba(255, 255, 255, 0.15);
-  --dvr-card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
-  --dvr-card-hover-transform: translateY(-2px);
-  --dvr-card-progress-border-top: 1px solid rgba(255, 255, 255, 0.06);
-  --dvr-progress-bg: rgba(255, 255, 255, 0.04);
-  --dvr-surface-bg: transparent;
-  /* Sports Hub — topbar, main surfaces, preview panes & game cards (consumed in
-     the SportsHub.css / GameCard.css bases; ungated like the rules they replace,
-     except the with-preview light overrides below) */
-  --sports-topbar-bg: rgba(255, 255, 255, 0.015);
-  --sports-topbar-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  --sports-topbar-item-transition: all 0.2s ease;
-  --sports-topbar-item-hover-bg: rgba(255, 255, 255, 0.04);
-  --sports-topbar-item-active-glow: 0 0 8px var(--accent-primary, #A48FD8);
-  --sports-main-bg: transparent;
-  --sports-main-header-bg: transparent;
-  --sports-main-header-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  --sports-preview-pane-bg: rgba(255, 255, 255, 0.06);
-  --sports-preview-pane-border: 1px solid rgba(255, 255, 255, 0.12);
-  --sports-preview-pane-radius: 20px;
-  --sports-preview-pane-filter: blur(24px) saturate(180%);
-  --sports-preview-pane-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.25);
-  --sports-preview-filler-bg: transparent;
+  --dl-topbar-bg: rgba(255, 255, 255, 0.015);
+  --dl-topbar-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  --dl-topbar-item-transition: all 0.2s ease;
+  --dl-topbar-item-hover-bg: rgba(255, 255, 255, 0.04);
+  --dl-topbar-item-active-glow: 0 0 8px var(--accent-primary, #A48FD8);
+  --dl-card-bg: rgba(255, 255, 255, 0.03);
+  --dl-card-border: 1px solid rgba(255, 255, 255, 0.06);
+  --dl-card-radius: 14px;
+  --dl-card-transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --dl-card-hover-border-color: rgba(255, 255, 255, 0.15);
+  --dl-card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  --dl-card-hover-transform: translateY(-2px);
+  --dl-card-progress-border-top: 1px solid rgba(255, 255, 255, 0.06);
+  --dl-progress-bg: rgba(255, 255, 255, 0.04);
+  --dl-surface-bg: transparent;
   /* with-preview modes — the video pane is the ONLY transparent surface; the
      topbar/content share the same frosted glass as the hub (and every other v3
      page), so preview-on/off and the rest of the app all show the same
      liquid-glass surface over the backdrop. */
-  --sports-hub-preview-bg: transparent;
-  --sports-hub-preview-filter: none;
-  --sports-topbar-preview-bg: var(--glass-sports-bg, var(--glass-surface-bg, rgba(255, 255, 255, 0.06)));
-  --sports-topbar-preview-filter: var(--glass-surface-filter, none);
-  --sports-topbar-preview-radius: 0;
-  --sports-topbar-preview-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  --sports-pane-preview-bg: transparent;
-  --sports-pane-preview-filter: none;
-  --sports-pane-preview-shadow: none;
-  --sports-pane-preview-border: none;
-  --sports-content-preview-bg: var(--glass-sports-bg, var(--glass-surface-bg, rgba(255, 255, 255, 0.06)));
-  --sports-content-preview-filter: var(--glass-surface-filter, none);
-  --sports-content-preview-radius: 0;
   /* game cards */
-  --sports-card-bg: rgba(255, 255, 255, 0.03);
-  --sports-card-border: 1px solid rgba(255, 255, 255, 0.06);
-  --sports-card-radius: 14px;
-  --sports-card-transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  --sports-card-hover-border-color: rgba(255, 255, 255, 0.15);
-  --sports-card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
-  --sports-card-hover-transform: translateY(-2px);
-  /* Stremio & Nuvio — topbar, search, catalog filter, cards, detail views,
-     back buttons, cast photos, addon filters and episode cards (consumed in the
-     StremioTopbar / StremioHome / StremioDetail / NuvioPage / StreamPickerModal
-     bases; ungated like the rules they replace). */
-  --stremio-topbar-bg: rgba(255, 255, 255, 0.015);
-  --stremio-topbar-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  --stremio-topbar-item-bg: transparent;
-  --stremio-topbar-item-color: var(--text-secondary, rgba(255, 255, 255, 0.6));
-  --stremio-topbar-item-transition: all 0.2s ease;
-  --stremio-topbar-item-hover-bg: rgba(255, 255, 255, 0.04);
-  --stremio-topbar-item-hover-color: #fff;
-  --stremio-topbar-item-active-bg: rgba(255, 255, 255, 0.06);
-  --stremio-topbar-item-active-color: #fff;
-  --stremio-topbar-item-underline-bg: var(--accent-primary, #A48FD8);
-  --stremio-topbar-item-underline-shadow: 0 0 8px var(--accent-primary, #A48FD8);
-  --stremio-topbar-item-underline-height: 3px;
-  --stremio-search-bg: rgba(255, 255, 255, 0.03);
-  --stremio-search-border: 1px solid rgba(255, 255, 255, 0.08);
-  --stremio-search-radius: 20px;
-  --stremio-search-focus-bg: rgba(255, 255, 255, 0.08);
-  --stremio-search-focus-border-color: var(--accent-primary, #A48FD8);
-  --stremio-search-focus-shadow: 0 0 10px var(--accent-glow, rgba(164, 143, 216, 0.15));
-  --stremio-catalog-filter-bg: rgba(255, 255, 255, 0.015);
-  --stremio-catalog-filter-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  --stremio-catalog-filter-filter: blur(20px) saturate(180%);
+  --vod-topbar-bg: rgba(255, 255, 255, 0.015);
+  --vod-topbar-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  --vod-topbar-item-bg: transparent;
+  --vod-topbar-item-color: var(--text-secondary, rgba(255, 255, 255, 0.6));
+  --vod-topbar-item-transition: all 0.2s ease;
+  --vod-topbar-item-hover-bg: rgba(255, 255, 255, 0.04);
+  --vod-topbar-item-hover-color: #fff;
+  --vod-topbar-item-active-bg: rgba(255, 255, 255, 0.06);
+  --vod-topbar-item-active-color: #fff;
+  --vod-topbar-item-underline-bg: var(--accent-primary, #A48FD8);
+  --vod-topbar-item-underline-shadow: 0 0 8px var(--accent-primary, #A48FD8);
+  --vod-topbar-item-underline-height: 3px;
+  --vod-search-bg: rgba(255, 255, 255, 0.03);
+  --vod-search-border: 1px solid rgba(255, 255, 255, 0.08);
+  --vod-search-radius: 20px;
+  --vod-search-focus-bg: rgba(255, 255, 255, 0.08);
+  --vod-search-focus-border-color: var(--accent-primary, #A48FD8);
+  --vod-search-focus-shadow: 0 0 10px var(--accent-glow, rgba(164, 143, 216, 0.15));
+  --vod-catalog-filter-bg: rgba(255, 255, 255, 0.015);
+  --vod-catalog-filter-border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  --vod-catalog-filter-filter: blur(20px) saturate(180%);
   /* cards & posters */
-  --stremio-card-bg: rgba(255, 255, 255, 0.03);
-  --stremio-card-border: 1px solid rgba(255, 255, 255, 0.06);
-  --stremio-card-radius: 14px;
-  --stremio-card-transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  --stremio-card-hover-border-color: rgba(255, 255, 255, 0.15);
-  --stremio-card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
-  --stremio-card-hover-transform: translateY(-2px);
+  --vod-card-bg: rgba(255, 255, 255, 0.03);
+  --vod-card-border: 1px solid rgba(255, 255, 255, 0.06);
+  --vod-card-radius: 14px;
+  --vod-card-transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --vod-card-hover-border-color: rgba(255, 255, 255, 0.15);
+  --vod-card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  --vod-card-hover-transform: translateY(-2px);
   /* detail views & overlays */
-  --stremio-detail-bg: transparent;
-  --stremio-backdrop-gradient: linear-gradient(to right, rgba(12, 14, 24, 0.9) 0%, rgba(12, 14, 24, 0.75) 30%, rgba(12, 14, 24, 0.45) 65%, rgba(12, 14, 24, 0.15) 100%), linear-gradient(to bottom, transparent 40%, rgba(12, 14, 24, 0.85) 100%);
-  --nuvio-backdrop-fade: linear-gradient(to bottom, transparent 30%, rgba(12, 14, 24, 0.85) 75%);
-  --nuvio-detail-overlay-bg: rgba(8, 8, 12, 0.4);
-  --nuvio-detail-overlay-filter: blur(10px);
+  --vod-detail-bg: transparent;
+  --vod-backdrop-gradient: linear-gradient(to right, rgba(12, 14, 24, 0.9) 0%, rgba(12, 14, 24, 0.75) 30%, rgba(12, 14, 24, 0.45) 65%, rgba(12, 14, 24, 0.15) 100%), linear-gradient(to bottom, transparent 40%, rgba(12, 14, 24, 0.85) 100%);
+  --vod-alt-backdrop-fade: linear-gradient(to bottom, transparent 30%, rgba(12, 14, 24, 0.85) 75%);
+  --vod-alt-detail-overlay-bg: rgba(8, 8, 12, 0.4);
+  --vod-alt-detail-overlay-filter: blur(10px);
   /* back buttons (pill variant + dark .btn-back variant) */
-  --stremio-back-btn-bg: rgba(255, 255, 255, 0.04);
-  --stremio-back-btn-border: 1px solid rgba(255, 255, 255, 0.08);
-  --stremio-back-btn-align: center;
-  --stremio-back-btn-gap: 8px;
-  --stremio-back-btn-radius: 20px;
-  --stremio-back-btn-color: var(--text-secondary, rgba(255, 255, 255, 0.8));
-  --stremio-back-btn-padding: 7px 16px;
-  --stremio-back-btn-font-size: 0.8rem;
-  --stremio-back-btn-font-weight: 600;
-  --stremio-back-btn-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  --stremio-back-btn-filter: blur(12px);
-  --stremio-back-btn-hover-bg: rgba(255, 255, 255, 0.12);
-  --stremio-back-btn-hover-border-color: rgba(255, 255, 255, 0.2);
-  --stremio-back-btn-hover-color: #fff;
-  --stremio-back-btn-hover-transform: translateX(-2px);
-  --stremio-back-btn-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  --stremio-back-btn-dark-bg: rgba(0, 0, 0, 0.4);
-  --stremio-back-btn-dark-border: 1px solid rgba(255, 255, 255, 0.12);
-  --stremio-back-btn-dark-radius: 8px;
-  --stremio-back-btn-dark-padding: 6px 14px;
-  --stremio-back-btn-dark-color: rgba(255, 255, 255, 0.85);
-  --stremio-back-btn-dark-hover-bg: rgba(0, 0, 0, 0.6);
-  --stremio-back-btn-dark-hover-border-color: rgba(255, 255, 255, 0.25);
-  --stremio-back-btn-dark-hover-color: #fff;
+  --vod-back-btn-bg: rgba(255, 255, 255, 0.04);
+  --vod-back-btn-border: 1px solid rgba(255, 255, 255, 0.08);
+  --vod-back-btn-align: center;
+  --vod-back-btn-gap: 8px;
+  --vod-back-btn-radius: 20px;
+  --vod-back-btn-color: var(--text-secondary, rgba(255, 255, 255, 0.8));
+  --vod-back-btn-padding: 7px 16px;
+  --vod-back-btn-font-size: 0.8rem;
+  --vod-back-btn-font-weight: 600;
+  --vod-back-btn-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --vod-back-btn-filter: blur(12px);
+  --vod-back-btn-hover-bg: rgba(255, 255, 255, 0.12);
+  --vod-back-btn-hover-border-color: rgba(255, 255, 255, 0.2);
+  --vod-back-btn-hover-color: #fff;
+  --vod-back-btn-hover-transform: translateX(-2px);
+  --vod-back-btn-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --vod-back-btn-dark-bg: rgba(0, 0, 0, 0.4);
+  --vod-back-btn-dark-border: 1px solid rgba(255, 255, 255, 0.12);
+  --vod-back-btn-dark-radius: 8px;
+  --vod-back-btn-dark-padding: 6px 14px;
+  --vod-back-btn-dark-color: rgba(255, 255, 255, 0.85);
+  --vod-back-btn-dark-hover-bg: rgba(0, 0, 0, 0.6);
+  --vod-back-btn-dark-hover-border-color: rgba(255, 255, 255, 0.25);
+  --vod-back-btn-dark-hover-color: #fff;
   /* back-button-overlay pill */
-  --stremio-overlay-btn-bg: rgba(255, 255, 255, 0.04);
-  --stremio-overlay-btn-border: 1px solid rgba(255, 255, 255, 0.08);
-  --stremio-overlay-btn-radius: 20px;
-  --stremio-overlay-btn-filter: blur(12px);
-  --stremio-overlay-btn-color: rgba(255, 255, 255, 0.85);
-  --stremio-overlay-btn-padding: 8px 18px;
-  --stremio-overlay-btn-font-size: 13px;
-  --stremio-overlay-btn-font-weight: 600;
-  --stremio-overlay-btn-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  --stremio-overlay-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.3);
-  --stremio-overlay-btn-hover-bg: rgba(255, 255, 255, 0.12);
-  --stremio-overlay-btn-hover-border-color: rgba(255, 255, 255, 0.2);
-  --stremio-overlay-btn-hover-color: #fff;
-  --stremio-overlay-btn-hover-transform: translateX(-2px);
-  --stremio-overlay-btn-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 6px 24px rgba(0, 0, 0, 0.35);
-  --stremio-overlay-btn-active-transform: translateX(-2px) scale(0.97);
-  --stremio-overlay-icon-color: rgba(200, 180, 255, 0.9);
+  --player-overlay-btn-bg: rgba(255, 255, 255, 0.04);
+  --player-overlay-btn-border: 1px solid rgba(255, 255, 255, 0.08);
+  --player-overlay-btn-radius: 20px;
+  --player-overlay-btn-filter: blur(12px);
+  --player-overlay-btn-color: rgba(255, 255, 255, 0.85);
+  --player-overlay-btn-padding: 8px 18px;
+  --player-overlay-btn-font-size: 13px;
+  --player-overlay-btn-font-weight: 600;
+  --player-overlay-btn-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --player-overlay-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --player-overlay-btn-hover-bg: rgba(255, 255, 255, 0.12);
+  --player-overlay-btn-hover-border-color: rgba(255, 255, 255, 0.2);
+  --player-overlay-btn-hover-color: #fff;
+  --player-overlay-btn-hover-transform: translateX(-2px);
+  --player-overlay-btn-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 6px 24px rgba(0, 0, 0, 0.35);
+  --player-overlay-btn-active-transform: translateX(-2px) scale(0.97);
+  --player-overlay-icon-color: rgba(200, 180, 255, 0.9);
   /* cast photos */
-  --stremio-cast-padding: 2px;
-  --stremio-cast-bg: linear-gradient(135deg, var(--accent-primary, #A48FD8) 0%, color-mix(in srgb, var(--accent-primary, #A48FD8) 30%, #8b5cf6) 50%, #8b5cf6 100%);
-  --stremio-cast-radius: 50%;
-  --stremio-cast-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 0 8px color-mix(in srgb, var(--accent-primary, #A48FD8) 20%, transparent);
-  --stremio-cast-transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  --stremio-cast-placeholder-bg: rgba(255, 255, 255, 0.04);
-  --stremio-cast-placeholder-color: var(--text-secondary, rgba(255, 255, 255, 0.8));
-  --stremio-cast-hover-transform: scale(1.08);
-  --stremio-cast-hover-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), 0 0 16px color-mix(in srgb, var(--accent-primary, #A48FD8) 50%, transparent);
+  --vod-cast-padding: 2px;
+  --vod-cast-bg: linear-gradient(135deg, var(--accent-primary, #A48FD8) 0%, color-mix(in srgb, var(--accent-primary, #A48FD8) 30%, #8b5cf6) 50%, #8b5cf6 100%);
+  --vod-cast-radius: 50%;
+  --vod-cast-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 0 8px color-mix(in srgb, var(--accent-primary, #A48FD8) 20%, transparent);
+  --vod-cast-transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  --vod-cast-placeholder-bg: rgba(255, 255, 255, 0.04);
+  --vod-cast-placeholder-color: var(--text-secondary, rgba(255, 255, 255, 0.8));
+  --vod-cast-hover-transform: scale(1.08);
+  --vod-cast-hover-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), 0 0 16px color-mix(in srgb, var(--accent-primary, #A48FD8) 50%, transparent);
   /* addon filter buttons */
-  --stremio-addon-btn-bg: rgba(255, 255, 255, 0.04);
-  --stremio-addon-btn-border: 1px solid rgba(255, 255, 255, 0.08);
-  --stremio-addon-btn-color: var(--text-secondary, rgba(255, 255, 255, 0.7));
-  --stremio-addon-btn-padding: 6px 14px;
-  --stremio-addon-btn-radius: 20px;
-  --stremio-addon-btn-font-size: 0.8rem;
-  --stremio-addon-btn-font-weight: 600;
-  --stremio-addon-btn-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  --stremio-addon-btn-filter: blur(8px);
-  --stremio-addon-btn-hover-bg: rgba(255, 255, 255, 0.12);
-  --stremio-addon-btn-hover-border-color: rgba(255, 255, 255, 0.2);
-  --stremio-addon-btn-hover-color: #fff;
-  --stremio-addon-btn-hover-transform: translateY(-1px);
-  --stremio-addon-btn-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  --stremio-addon-btn-active-bg: color-mix(in srgb, var(--accent-primary, #A48FD8) 15%, rgba(255, 255, 255, 0.05));
-  --stremio-addon-btn-active-border-color: color-mix(in srgb, var(--accent-primary, #A48FD8) 35%, rgba(255, 255, 255, 0.15));
-  --stremio-addon-btn-active-color: var(--accent-primary, #A48FD8);
-  --stremio-addon-btn-active-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 10px color-mix(in srgb, var(--accent-primary, #A48FD8) 10%, transparent);
+  --vod-addon-btn-bg: rgba(255, 255, 255, 0.04);
+  --vod-addon-btn-border: 1px solid rgba(255, 255, 255, 0.08);
+  --vod-addon-btn-color: var(--text-secondary, rgba(255, 255, 255, 0.7));
+  --vod-addon-btn-padding: 6px 14px;
+  --vod-addon-btn-radius: 20px;
+  --vod-addon-btn-font-size: 0.8rem;
+  --vod-addon-btn-font-weight: 600;
+  --vod-addon-btn-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --vod-addon-btn-filter: blur(8px);
+  --vod-addon-btn-hover-bg: rgba(255, 255, 255, 0.12);
+  --vod-addon-btn-hover-border-color: rgba(255, 255, 255, 0.2);
+  --vod-addon-btn-hover-color: #fff;
+  --vod-addon-btn-hover-transform: translateY(-1px);
+  --vod-addon-btn-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --vod-addon-btn-active-bg: color-mix(in srgb, var(--accent-primary, #A48FD8) 15%, rgba(255, 255, 255, 0.05));
+  --vod-addon-btn-active-border-color: color-mix(in srgb, var(--accent-primary, #A48FD8) 35%, rgba(255, 255, 255, 0.15));
+  --vod-addon-btn-active-color: var(--accent-primary, #A48FD8);
+  --vod-addon-btn-active-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 10px color-mix(in srgb, var(--accent-primary, #A48FD8) 10%, transparent);
   /* loading mini */
-  --stremio-loading-bg: rgba(255, 255, 255, 0.03);
-  --stremio-loading-border: 1px solid rgba(255, 255, 255, 0.06);
-  --stremio-loading-radius: 10px;
+  --vod-loading-bg: rgba(255, 255, 255, 0.03);
+  --vod-loading-border: 1px solid rgba(255, 255, 255, 0.06);
+  --vod-loading-radius: 10px;
   /* recommendations divider */
-  --stremio-recs-padding-top: 24px;
-  --stremio-recs-margin-top: 32px;
-  --stremio-recs-divider-bg: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--accent-primary, #A48FD8) 30%, transparent) 20%, color-mix(in srgb, var(--accent-primary, #A48FD8) 30%, transparent) 80%, transparent 100%);
+  --vod-recs-padding-top: 24px;
+  --vod-recs-margin-top: 32px;
+  --vod-recs-divider-bg: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--accent-primary, #A48FD8) 30%, transparent) 20%, color-mix(in srgb, var(--accent-primary, #A48FD8) 30%, transparent) 80%, transparent 100%);
   /* episode / video cards */
-  --stremio-video-card-bg: rgba(255, 255, 255, 0.02);
-  --stremio-video-card-border: 1px solid rgba(255, 255, 255, 0.03);
-  --stremio-video-card-color: inherit;
-  --stremio-ep-unwatched-svg-stroke: inherit;
-  --stremio-video-card-hover-bg: rgba(255, 255, 255, 0.07);
-  --stremio-video-card-hover-border-color: rgba(255, 255, 255, 0.1);
-  --stremio-video-card-hover-shadow: none;
-  --stremio-video-card-hover-transform: translateX(2px);
-  --stremio-video-card-current-bg: color-mix(in srgb, var(--accent-primary, #A48FD8) 15%, transparent);
-  --stremio-video-card-current-border: 1px solid color-mix(in srgb, var(--accent-primary, #A48FD8) 30%, transparent);
-  --stremio-video-card-current-border-left: 3px solid var(--accent-primary, #A48FD8);
-  --stremio-video-card-watched-border: rgba(34, 197, 94, 0.22);
-  --stremio-video-card-watched-bg: rgba(34, 197, 94, 0.06);
-  --stremio-ep-thumb-border: 1px solid rgba(255, 255, 255, 0.08);
-  --stremio-ep-thumb-bg: rgba(0, 0, 0, 0.2);
-  --stremio-ep-track-height: 4px;
-  --stremio-ep-track-bg: rgba(255, 255, 255, 0.08);
-  --stremio-ep-track-radius: 0 0 8px 8px;
-  --stremio-ep-fill-bg: var(--accent-primary, #A48FD8);
-  --stremio-ep-fill-shadow: 0 0 6px var(--accent-primary, #A48FD8);
+  --vod-video-card-bg: rgba(255, 255, 255, 0.02);
+  --vod-video-card-border: 1px solid rgba(255, 255, 255, 0.03);
+  --vod-video-card-color: inherit;
+  --vod-ep-unwatched-svg-stroke: inherit;
+  --vod-video-card-hover-bg: rgba(255, 255, 255, 0.07);
+  --vod-video-card-hover-border-color: rgba(255, 255, 255, 0.1);
+  --vod-video-card-hover-shadow: none;
+  --vod-video-card-hover-transform: translateX(2px);
+  --vod-video-card-current-bg: color-mix(in srgb, var(--accent-primary, #A48FD8) 15%, transparent);
+  --vod-video-card-current-border: 1px solid color-mix(in srgb, var(--accent-primary, #A48FD8) 30%, transparent);
+  --vod-video-card-current-border-left: 3px solid var(--accent-primary, #A48FD8);
+  --vod-video-card-watched-border: rgba(34, 197, 94, 0.22);
+  --vod-video-card-watched-bg: rgba(34, 197, 94, 0.06);
+  --vod-ep-thumb-border: 1px solid rgba(255, 255, 255, 0.08);
+  --vod-ep-thumb-bg: rgba(0, 0, 0, 0.2);
+  --vod-ep-track-height: 4px;
+  --vod-ep-track-bg: rgba(255, 255, 255, 0.08);
+  --vod-ep-track-radius: 0 0 8px 8px;
+  --vod-ep-fill-bg: var(--accent-primary, #A48FD8);
+  --vod-ep-fill-shadow: 0 0 6px var(--accent-primary, #A48FD8);
   /* recently-watched progress fill + spinner (glass themes gate these; v3
      keeps the plain accent fill / no glow) */
-  --stremio-rw-fill-bg: var(--accent-primary, #A48FD8);
-  --stremio-rw-fill-shadow: none;
-  --stremio-spinner-shadow: none;
-  --stremio-ep-watched-badge-bg: #22c55e;
-  --stremio-ep-watched-badge-border: 1px solid rgba(255, 255, 255, 0.2);
-  --stremio-ep-watched-badge-shadow: 0 4px 10px rgba(34, 197, 94, 0.4);
-  --stremio-ep-unwatched-bg: rgba(255, 255, 255, 0.08);
-  --stremio-ep-unwatched-border: 1px solid rgba(255, 255, 255, 0.12);
-  --stremio-ep-unwatched-filter: blur(4px);
-  --stremio-ep-unwatched-hover-bg: rgba(255, 255, 255, 0.18);
-  --stremio-ep-unwatched-hover-border-color: rgba(255, 255, 255, 0.3);
-  --stremio-main-bg: transparent;
-  --stremio-back-btn-width: fit-content;
-  --stremio-back-btn-display: inline-flex;
-  --stremio-back-btn-margin-bottom: 32px;
-  --stremio-cast-border: none;
-  --stremio-cast-position: relative;
-  --stremio-video-card-radius: 8px;
-  --stremio-video-card-padding: 10px;
-  --stremio-video-card-transition: all 0.15s ease;
-  --stremio-ep-thumb-width: 120px;
-  --stremio-ep-thumb-height: 68px;
-  --stremio-ep-thumb-radius: 6px;
-  --stremio-ep-track-overflow: hidden;
-  --stremio-recs-border-top: none;
-  --stremio-recs-position: relative;
-  --stremio-recs-divider-content: '';
+  --vod-rw-fill-bg: var(--accent-primary, #A48FD8);
+  --vod-rw-fill-shadow: none;
+  --vod-spinner-shadow: none;
+  --vod-ep-watched-badge-bg: #22c55e;
+  --vod-ep-watched-badge-border: 1px solid rgba(255, 255, 255, 0.2);
+  --vod-ep-watched-badge-shadow: 0 4px 10px rgba(34, 197, 94, 0.4);
+  --vod-ep-unwatched-bg: rgba(255, 255, 255, 0.08);
+  --vod-ep-unwatched-border: 1px solid rgba(255, 255, 255, 0.12);
+  --vod-ep-unwatched-filter: blur(4px);
+  --vod-ep-unwatched-hover-bg: rgba(255, 255, 255, 0.18);
+  --vod-ep-unwatched-hover-border-color: rgba(255, 255, 255, 0.3);
+  --vod-main-bg: transparent;
+  --vod-back-btn-width: fit-content;
+  --vod-back-btn-display: inline-flex;
+  --vod-back-btn-margin-bottom: 32px;
+  --vod-cast-border: none;
+  --vod-cast-position: relative;
+  --vod-video-card-radius: 8px;
+  --vod-video-card-padding: 10px;
+  --vod-video-card-transition: all 0.15s ease;
+  --vod-ep-thumb-width: 120px;
+  --vod-ep-thumb-height: 68px;
+  --vod-ep-thumb-radius: 6px;
+  --vod-ep-track-overflow: hidden;
+  --vod-recs-border-top: none;
+  --vod-recs-position: relative;
+  --vod-recs-divider-content: '';
   /* Category list — v3 liquid-glass overrides on the v2 tokens above */
   --cat-item-margin: 4px 8px;
   --cat-item-radius: 10px;
@@ -814,7 +757,6 @@ html.modern-ui-v3 {
   --sm-cancel-select-color: rgba(255, 255, 255, 0.6);
   --sm-cancel-select-hover-bg: rgba(255, 255, 255, 0.08);
   --sm-cancel-select-hover-border: rgba(255, 255, 255, 0.2);
-  /* Stremio detail action buttons — dark glass pill (v3 light overrides below) */
   --sd-act-bg: rgba(255, 255, 255, 0.04);
   --sd-act-border: 1px solid rgba(255, 255, 255, 0.08);
   --sd-act-color: var(--text-secondary, rgba(255, 255, 255, 0.85));
@@ -852,8 +794,6 @@ html.modern-ui-v3 {
   --sd-act-inlib-hover-bg: color-mix(in srgb, var(--accent-primary, #A48FD8) 25%, rgba(255, 255, 255, 0.1));
   --sd-act-inlib-hover-border: color-mix(in srgb, var(--accent-primary, #A48FD8) 50%, rgba(255, 255, 255, 0.25));
   --sd-act-inlib-hover-shadow: 0 6px 16px rgba(0, 0, 0, 0.2), 0 0 15px color-mix(in srgb, var(--accent-primary, #A48FD8) 20%, transparent);
-  /* Stremio detail tag / nav buttons / season select / search input —
-     shared dark glass pill values (v3 light overrides below) */
   --sd-tag-bg: rgba(255, 255, 255, 0.04);
   --sd-tag-border: 1px solid rgba(255, 255, 255, 0.08);
   --sd-tag-color: var(--text-secondary, rgba(255, 255, 255, 0.8));
@@ -987,9 +927,6 @@ html.modern-ui-v3 {
   --sm-a-btn-hover-border: rgba(255, 255, 255, 0.2);
   --sm-a-btn-hover-color: #fff;
   --sm-a-btn-hover-transform: translateY(-1px);
-  /* VOD pages — hero overlays, carousel buttons/fades, stremio row buttons,
-     media cards, detail backdrops, season buttons, episode cards (v3 liquid
-     glass; the component bases consume these with their own fallbacks) */
   --vod-page-bg: transparent;
   --vod-browse-bg: transparent;
   --vod-detail-bg: transparent;
@@ -1095,9 +1032,6 @@ html.modern-ui-v3 {
   --sm-as-secondary-hover-color: #fff;
   /* Playlists view — create-playlist button liquid glass (v3 dark only) */
   --playlists-create-btn-filter: blur(16px) saturate(180%);
-  /* Sports game-detail modal (gd) — overlay, chrome separators, tabs, tables,
-     channel buttons, scoring plays, UFC fighter imgs; the light block
-     redefines the surfaces below */
   --gd-overlay-bg: rgba(8, 8, 12, 0.4);
   --gd-overlay-filter: blur(10px);
   --gd-section-bg: transparent;
@@ -1472,7 +1406,6 @@ html.modern-ui-v3 {
   --tvcp-topbar-border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   --tvcp-item-hover-bg: rgba(255, 255, 255, 0.05);
   --tvcp-item-hover-color: #fff;
-  /* Stremio hero — watch / watchlist / genre tags / banner */
   --shb-watch-bg: rgba(255, 255, 255, 0.15);
   --shb-watch-filter: blur(12px);
   --shb-watch-border: 1px solid rgba(255, 255, 255, 0.25);
@@ -1510,7 +1443,6 @@ html.modern-ui-v3 {
   --shb-watch-padding: 10px 24px;
   --shb-watch-weight: 600;
   --shb-watch-transition: all 0.2s ease;
-  /* Nuvio catalog filter + cards */
   --nuc-filter-bg: rgba(255, 255, 255, 0.04);
   --nuc-filter-blur: blur(20px);
   --nuc-filter-border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -1549,8 +1481,7 @@ html.modern-ui-v3[data-theme="light"] {
   --glass-surface-border: 1px solid rgba(0, 0, 0, 0.08);
   --glass-surface-border-right: var(--glass-surface-border);
   --glass-surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.02);
-  --glass-sports-bg: #f1f5f9;
-  --glass-dvr-bg: #f8fafc;
+  --glass-dl-bg: #f8fafc;
   --glass-detail-bg: rgba(255, 255, 255, 0.45);
   --glass-detail-filter: blur(30px) saturate(190%);
   --glass-detail-border: 1px solid rgba(0, 0, 0, 0.08);
@@ -1561,10 +1492,6 @@ html.modern-ui-v3[data-theme="light"] {
   --glass-sidepanel-border-all: 1px solid rgba(0, 0, 0, 0.08);
   --glass-sidepanel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.02);
   --glass-grid-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 8px rgba(0, 0, 0, 0.02);
-  --glass-stremio-right-bg: rgba(255, 255, 255, 0.45);
-  --glass-stremio-right-filter: blur(30px) saturate(190%);
-  --glass-stremio-right-border: var(--glass-surface-border);
-  --glass-stremio-right-shadow: var(--glass-surface-shadow);
   /* VOD vertical sidebar expanded source headers — light liquid glass */
   --vs-expanded-bg: rgba(240, 240, 245, 0.96);
   --vs-expanded-hover-bg: rgba(230, 230, 235, 0.96);
@@ -1597,7 +1524,6 @@ html.modern-ui-v3[data-theme="light"] {
   --cat-item-selected-count-color: #0f172a;
   --src-count-color: var(--text-secondary, #888);
   --src-count-font-weight: 600;
-  /* Stremio detail action buttons — light */
   --sd-act-bg: rgba(0, 0, 0, 0.04);
   --sd-act-border: 1px solid rgba(0, 0, 0, 0.08);
   --sd-act-color: rgba(0, 0, 0, 0.8);
@@ -1609,7 +1535,6 @@ html.modern-ui-v3[data-theme="light"] {
   --sd-act-inlib-border: color-mix(in srgb, var(--accent-primary, #A48FD8) 35%, rgba(0, 0, 0, 0.08));
   --sd-act-inlib-hover-bg: color-mix(in srgb, var(--accent-primary, #A48FD8) 25%, rgba(0, 0, 0, 0.08));
   --sd-act-inlib-hover-border: color-mix(in srgb, var(--accent-primary, #A48FD8) 50%, rgba(0, 0, 0, 0.15));
-  /* Stremio detail tag / nav buttons / season select / search input — light */
   --sd-tag-bg: rgba(0, 0, 0, 0.04);
   --sd-tag-border: 1px solid rgba(0, 0, 0, 0.08);
   --sd-tag-color: rgba(0, 0, 0, 0.8);
@@ -1726,7 +1651,6 @@ html.modern-ui-v3[data-theme="light"] {
   --sm-as-secondary-hover-border: rgba(0, 0, 0, 0.15);
   --sm-as-secondary-hover-color: #000;
   --sm-as-count-color: rgba(0, 0, 0, 0.35);
-  /* Sports game-detail modal — light */
   --gd-hdr-border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   --gd-scoreboard-border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   --gd-chrome-border-bottom: 1px solid rgba(0, 0, 0, 0.06);
@@ -1779,14 +1703,6 @@ html.modern-ui-v3[data-theme="light"] {
      light rule); the currently-playing name also drops the v3 dark shadow */
   --guide-text-shadow: none;
   --guide-row-current-name-shadow: none;
-  /* Sports with-preview — light: same opaque surface as preview-off (no frosted
-     glass; the video shows only through the preview pane, like the original
-     design) */
-  --sports-topbar-preview-bg: var(--glass-sports-bg, #f1f5f9);
-  --sports-topbar-preview-filter: none;
-  --sports-topbar-preview-border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  --sports-content-preview-bg: var(--glass-sports-bg, #f1f5f9);
-  --sports-content-preview-filter: none;
   /* Titlebar nav filter — v3 light keeps no drop-shadow (dark-only look) */
   --titlebar-nav-filter: none;
   /* Modal/editor text inputs — light */
@@ -1899,60 +1815,56 @@ html.modern-ui-v3[data-theme="light"] {
   --src-actions-btn-color: #475569;
   --src-actions-btn-hover-bg: rgba(0, 0, 0, 0.06);
   --src-actions-btn-hover-color: #0f172a;
-  /* Stremio & Nuvio — light values for the classes the light sheet does NOT
-     style (the search wrap + catalog filter are covered by the light sheet's
-     own rules, which win with equal specificity + later load). The bases
-     consume the tokens, so no per-surface light rules are needed. */
-  --stremio-back-btn-bg: rgba(0, 0, 0, 0.04);
-  --stremio-back-btn-border: 1px solid rgba(0, 0, 0, 0.08);
-  --stremio-back-btn-color: rgba(0, 0, 0, 0.8);
-  --stremio-back-btn-hover-bg: rgba(0, 0, 0, 0.08);
-  --stremio-back-btn-hover-border-color: rgba(0, 0, 0, 0.15);
-  --stremio-back-btn-hover-color: #000;
-  --stremio-back-btn-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --stremio-overlay-btn-bg: rgba(0, 0, 0, 0.04);
-  --stremio-overlay-btn-border: 1px solid rgba(0, 0, 0, 0.08);
-  --stremio-overlay-btn-color: rgba(0, 0, 0, 0.8);
-  --stremio-overlay-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 16px rgba(0, 0, 0, 0.1);
-  --stremio-overlay-btn-hover-bg: rgba(0, 0, 0, 0.08);
-  --stremio-overlay-btn-hover-border-color: rgba(0, 0, 0, 0.15);
-  --stremio-overlay-btn-hover-color: #000;
-  --stremio-overlay-btn-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 24px rgba(0, 0, 0, 0.12);
-  --stremio-overlay-icon-color: rgba(139, 92, 246, 0.8);
-  --stremio-cast-placeholder-bg: rgba(0, 0, 0, 0.04);
-  --stremio-cast-placeholder-color: rgba(0, 0, 0, 0.6);
-  --stremio-recs-divider-bg: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 20%, rgba(0, 0, 0, 0.08) 80%, transparent 100%);
-  --stremio-addon-btn-bg: rgba(0, 0, 0, 0.04);
-  --stremio-addon-btn-border: 1px solid rgba(0, 0, 0, 0.08);
-  --stremio-addon-btn-color: rgba(0, 0, 0, 0.7);
-  --stremio-addon-btn-hover-bg: rgba(0, 0, 0, 0.08);
-  --stremio-addon-btn-hover-border-color: rgba(0, 0, 0, 0.15);
-  --stremio-addon-btn-hover-color: #000;
-  --stremio-addon-btn-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --stremio-addon-btn-active-bg: color-mix(in srgb, var(--accent-primary, #A48FD8) 15%, rgba(0, 0, 0, 0.04));
-  --stremio-addon-btn-active-border-color: color-mix(in srgb, var(--accent-primary, #A48FD8) 35%, rgba(0, 0, 0, 0.08));
-  --stremio-addon-btn-active-color: var(--accent-primary, #A48FD8);
-  --stremio-loading-bg: rgba(0, 0, 0, 0.03);
-  --stremio-loading-border: 1px solid rgba(0, 0, 0, 0.06);
-  --stremio-video-card-bg: rgba(0, 0, 0, 0.02);
-  --stremio-video-card-border: 1px solid rgba(0, 0, 0, 0.05);
-  --stremio-video-card-color: rgba(0, 0, 0, 0.8);
-  --stremio-video-card-hover-bg: rgba(0, 0, 0, 0.04);
-  --stremio-video-card-hover-border-color: rgba(0, 0, 0, 0.12);
-  --stremio-video-card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-  --stremio-video-card-watched-border: rgba(34, 197, 94, 0.25);
-  --stremio-video-card-watched-bg: rgba(34, 197, 94, 0.06);
-  --stremio-back-btn-dark-bg: rgba(0, 0, 0, 0.04);
-  --stremio-back-btn-dark-border: 1px solid rgba(0, 0, 0, 0.08);
-  --stremio-back-btn-dark-color: rgba(0, 0, 0, 0.8);
-  --stremio-back-btn-dark-hover-bg: rgba(0, 0, 0, 0.08);
-  --stremio-back-btn-dark-hover-border-color: rgba(0, 0, 0, 0.15);
-  --stremio-back-btn-dark-hover-color: #000;
-  --stremio-ep-unwatched-bg: rgba(0, 0, 0, 0.05);
-  --stremio-ep-unwatched-border: 1px solid rgba(0, 0, 0, 0.08);
-  --stremio-ep-unwatched-hover-bg: rgba(0, 0, 0, 0.1);
-  --stremio-ep-unwatched-hover-border-color: rgba(0, 0, 0, 0.15);
-  --stremio-ep-unwatched-svg-stroke: rgba(0, 0, 0, 0.6);
+  --vod-back-btn-bg: rgba(0, 0, 0, 0.04);
+  --vod-back-btn-border: 1px solid rgba(0, 0, 0, 0.08);
+  --vod-back-btn-color: rgba(0, 0, 0, 0.8);
+  --vod-back-btn-hover-bg: rgba(0, 0, 0, 0.08);
+  --vod-back-btn-hover-border-color: rgba(0, 0, 0, 0.15);
+  --vod-back-btn-hover-color: #000;
+  --vod-back-btn-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --player-overlay-btn-bg: rgba(0, 0, 0, 0.04);
+  --player-overlay-btn-border: 1px solid rgba(0, 0, 0, 0.08);
+  --player-overlay-btn-color: rgba(0, 0, 0, 0.8);
+  --player-overlay-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 16px rgba(0, 0, 0, 0.1);
+  --player-overlay-btn-hover-bg: rgba(0, 0, 0, 0.08);
+  --player-overlay-btn-hover-border-color: rgba(0, 0, 0, 0.15);
+  --player-overlay-btn-hover-color: #000;
+  --player-overlay-btn-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 24px rgba(0, 0, 0, 0.12);
+  --player-overlay-icon-color: rgba(139, 92, 246, 0.8);
+  --vod-cast-placeholder-bg: rgba(0, 0, 0, 0.04);
+  --vod-cast-placeholder-color: rgba(0, 0, 0, 0.6);
+  --vod-recs-divider-bg: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 20%, rgba(0, 0, 0, 0.08) 80%, transparent 100%);
+  --vod-addon-btn-bg: rgba(0, 0, 0, 0.04);
+  --vod-addon-btn-border: 1px solid rgba(0, 0, 0, 0.08);
+  --vod-addon-btn-color: rgba(0, 0, 0, 0.7);
+  --vod-addon-btn-hover-bg: rgba(0, 0, 0, 0.08);
+  --vod-addon-btn-hover-border-color: rgba(0, 0, 0, 0.15);
+  --vod-addon-btn-hover-color: #000;
+  --vod-addon-btn-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --vod-addon-btn-active-bg: color-mix(in srgb, var(--accent-primary, #A48FD8) 15%, rgba(0, 0, 0, 0.04));
+  --vod-addon-btn-active-border-color: color-mix(in srgb, var(--accent-primary, #A48FD8) 35%, rgba(0, 0, 0, 0.08));
+  --vod-addon-btn-active-color: var(--accent-primary, #A48FD8);
+  --vod-loading-bg: rgba(0, 0, 0, 0.03);
+  --vod-loading-border: 1px solid rgba(0, 0, 0, 0.06);
+  --vod-video-card-bg: rgba(0, 0, 0, 0.02);
+  --vod-video-card-border: 1px solid rgba(0, 0, 0, 0.05);
+  --vod-video-card-color: rgba(0, 0, 0, 0.8);
+  --vod-video-card-hover-bg: rgba(0, 0, 0, 0.04);
+  --vod-video-card-hover-border-color: rgba(0, 0, 0, 0.12);
+  --vod-video-card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --vod-video-card-watched-border: rgba(34, 197, 94, 0.25);
+  --vod-video-card-watched-bg: rgba(34, 197, 94, 0.06);
+  --vod-back-btn-dark-bg: rgba(0, 0, 0, 0.04);
+  --vod-back-btn-dark-border: 1px solid rgba(0, 0, 0, 0.08);
+  --vod-back-btn-dark-color: rgba(0, 0, 0, 0.8);
+  --vod-back-btn-dark-hover-bg: rgba(0, 0, 0, 0.08);
+  --vod-back-btn-dark-hover-border-color: rgba(0, 0, 0, 0.15);
+  --vod-back-btn-dark-hover-color: #000;
+  --vod-ep-unwatched-bg: rgba(0, 0, 0, 0.05);
+  --vod-ep-unwatched-border: 1px solid rgba(0, 0, 0, 0.08);
+  --vod-ep-unwatched-hover-bg: rgba(0, 0, 0, 0.1);
+  --vod-ep-unwatched-hover-border-color: rgba(0, 0, 0, 0.15);
+  --vod-ep-unwatched-svg-stroke: rgba(0, 0, 0, 0.6);
 
   /* Settings form inputs — light */
   --sm-input-bg: #ffffff;
@@ -2022,7 +1934,6 @@ html.modern-ui-v3[data-theme="light"] {
   --wc-hub-radius: 16px;
   --wc-hub-border: 1px solid rgba(255, 255, 255, 0.1);
   --wc-hub-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  /* Nuvio login form — light */
   --nuv-login-input-bg: rgba(255, 255, 255, 0.6);
   --nuv-login-input-border: 1px solid rgba(0, 0, 0, 0.12);
   --nuv-login-input-color: #0f172a;
@@ -2226,7 +2137,6 @@ html.modern-ui-v3[data-theme] .guide-channel-logo.logo-smart-trim img {
 
 /* 3. Rounded Floating Info & Preview Panes */
 
-
 /* Glass border around the rounded video */
 
 .modern-ui-v3 .video-glass-border {
@@ -2302,8 +2212,6 @@ html.modern-ui-v3[data-theme] .guide-channel-logo.logo-smart-trim img {
 
 /* 6. Rounded Pill Control Buttons (folded into --guide-*-btn tokens) */
 
-
-
 /* Sidebar Search wrapper (folded into --cat-search-* tokens) */
 
 /* Header & time-header surfaces (guide-header / guide-time-header /
@@ -2368,49 +2276,6 @@ html.modern-ui-v3[data-theme] .guide-channel-logo.logo-smart-trim img {
 }
 
 .modern-ui-v3 .carousel__fade--right {
-  background: var(--vod-car-fade-right, linear-gradient(to left, rgba(12, 14, 24, 0.4) 0%, transparent 100%)) !important;
-}
-
-.modern-ui-v3 .stremio-row-nav-btn {
-  border-radius: var(--vod-row-nav-radius, 50%) !important;
-  background: var(--vod-row-nav-bg, rgba(255, 255, 255, 0.04)) !important;
-  border: var(--vod-row-nav-border, 1px solid rgba(255, 255, 255, 0.1)) !important;
-  color: var(--vod-row-nav-color, var(--text-secondary, rgba(255, 255, 255, 0.7))) !important;
-  transition: var(--vod-row-nav-transition, all 0.2s cubic-bezier(0.16, 1, 0.3, 1)) !important;
-}
-
-.modern-ui-v3 .stremio-row-nav-btn:hover:not(:disabled) {
-  background: var(--vod-row-nav-hover-bg, rgba(255, 255, 255, 0.12)) !important;
-  border-color: var(--vod-row-nav-hover-border, rgba(255, 255, 255, 0.2)) !important;
-  color: var(--vod-row-nav-hover-color, #fff) !important;
-  box-shadow: var(--vod-row-nav-hover-shadow, 0 0 12px rgba(255, 255, 255, 0.08)) !important;
-}
-
-.modern-ui-v3 .stremio-row-see-all-btn {
-  border-radius: var(--vod-see-all-radius, 20px) !important;
-  background: var(--vod-see-all-bg, rgba(255, 255, 255, 0.04)) !important;
-  border: var(--vod-see-all-border, 1px solid rgba(255, 255, 255, 0.08)) !important;
-  color: var(--vod-see-all-color, var(--text-secondary, rgba(255, 255, 255, 0.8))) !important;
-  padding: 0 14px !important;
-  height: 32px !important;
-  font-size: 0.75rem !important;
-  font-weight: 600 !important;
-  transition: var(--vod-see-all-transition, all 0.2s cubic-bezier(0.16, 1, 0.3, 1)) !important;
-}
-
-.modern-ui-v3 .stremio-row-see-all-btn:hover {
-  background: var(--vod-see-all-hover-bg, rgba(255, 255, 255, 0.12)) !important;
-  border-color: var(--vod-see-all-hover-border, rgba(255, 255, 255, 0.2)) !important;
-  color: var(--vod-see-all-hover-color, #fff) !important;
-  transform: var(--vod-see-all-hover-transform, translateY(-1px)) !important;
-  box-shadow: var(--vod-see-all-hover-shadow, 0 4px 12px rgba(0, 0, 0, 0.15)) !important;
-}
-
-.modern-ui-v3 .stremio-row-fade-left {
-  background: var(--vod-car-fade-left, linear-gradient(to right, rgba(12, 14, 24, 0.4) 0%, transparent 100%)) !important;
-}
-
-.modern-ui-v3 .stremio-row-fade-right {
   background: var(--vod-car-fade-right, linear-gradient(to left, rgba(12, 14, 24, 0.4) 0%, transparent 100%)) !important;
 }
 
@@ -2489,9 +2354,7 @@ html.modern-ui-v3[data-theme] .guide-channel-logo.logo-smart-trim img {
   box-shadow: var(--vod-ep-card-hover-shadow, 0 8px 24px rgba(0, 0, 0, 0.4)) !important;
 }
 
-/* 9. DVR Pages Liquid Glass Styling */
-
-.modern-ui-v3 .dvr-dashboard {
+.modern-ui-v3 .dl-dashboard {
   top: 16px;
   bottom: 16px;
   left: 16px;
@@ -2499,39 +2362,6 @@ html.modern-ui-v3[data-theme] .guide-channel-logo.logo-smart-trim img {
   height: calc(100% - 32px);
   box-sizing: border-box;
 }
-
-/* DVR pages — token-driven via the --dvr-* tokens in the DvrDashboard.css
-   base. The topbar item color/active colors were redundant (base + light rule
-   already produce them); height/::after geometry are no-ops on the base. */
-
-/* 10. Sports Hub Liquid Glass Styling */
-
-.modern-ui-v3 .sports-hub {
-  top: 16px;
-  bottom: 16px;
-  left: 16px;
-  right: 16px;
-  height: calc(100% - 32px);
-  box-sizing: border-box;
-}
-
-/* Sports Hub — token-driven via the --sports-* tokens in the SportsHub.css /
-   GameCard.css bases. Topbar item color/active colors were redundant (base
-   already produces them); topbar height and ::after geometry are no-ops on the
-   base. Light keeps its own topbar-item colors via the shared light rule, and
-   the light sheet still owns sports-main / sports-main-header / filler. */
-
-.modern-ui-v3 .sports-preview-minibar {
-  margin: 12px;
-}
-
-/* Sports Match Detail Modals Liquid Glass — DE-STACKED into the
-   GameDetail.css / SportsHub.css bases, which consume the --gd-* tokens with
-   v1/v2 fallbacks (dark + light token blocks define the values; no
-   themes/ModernThemeBase/light-sheet rule targets these classes). The
-   scoring-play keeps a thin rule: the base uses a 3px accent border-left
-   (home/away stripe) while v3 deliberately uses a uniform 1px border, so the
-   base cannot render both looks from one token. */
 
 .modern-ui-v3 .game-detail-scoring-play {
   background: var(--gd-scoring-bg, rgba(255, 255, 255, 0.03)) !important;
@@ -2548,150 +2378,20 @@ html.modern-ui-v3[data-theme="light"] .game-detail-scoring-play {
    defines the v3 values; no themes/ModernThemeBase/light-sheet rule targets
    the rail). */
 
-
-/* 12. Stremio & Nuvio Liquid Glass — token-driven. The component bases
-   (StremioTopbar / StremioHome / StremioDetail / NuvioPage / StreamPickerModal /
-   BackButtonOverlay / person-detail sheets) consume the --stremio-* /
-   --nuvio-* tokens with their original values as fallbacks, so v1/v2 keep
-   their look and v3 picks up the glass values from the token block above.
-   The thin rules below are pure token refs that only exist to win the
-   cascade over themes.css's [data-theme*="glass-"] rules (same properties,
-   higher specificity than a plain base), exactly like the settings-sidebar
-   bridge. The light theme needs no per-surface rules here — the v3 light
-   token block supplies the light values. */
-
 /* Page geometry — layout only (no glass values), kept for the v3 chrome. */
-.modern-ui-v3 .stremio-page,
-.modern-ui-v3 .nuvio-page {
-  top: 16px;
-  bottom: 16px;
-  left: 16px;
-  right: 16px;
-  width: calc(100% - 32px);
-  height: calc(100% - 32px);
-  box-sizing: border-box;
-  overflow: hidden;
-}
 
 /* Topbar surface + active tab / underline (themes.css glass-gates these) */
-.modern-ui-v3 .stremio-topbar,
-.modern-ui-v3 .nuvio-topbar {
-  background: var(--stremio-topbar-bg) !important;
-  border-bottom: var(--stremio-topbar-border-bottom) !important;
-}
-
-.modern-ui-v3 .stremio-topbar-item.active,
-.modern-ui-v3 .nuvio-topbar-item.active {
-  background: var(--stremio-topbar-item-active-bg) !important;
-}
-
-.modern-ui-v3 .stremio-topbar-item.active::after,
-.modern-ui-v3 .nuvio-topbar-item.active::after {
-  background: var(--stremio-topbar-item-underline-bg) !important;
-  box-shadow: var(--stremio-topbar-item-underline-shadow) !important;
-}
-
-/* Cards & posters — only the classes themes.css glass-gates need bridges;
-   the rest (rec/person/nuvio/picker cards) are fully base-tokenized. */
-.modern-ui-v3 .stremio-meta-card,
-.modern-ui-v3 .stremio-row-card,
-.modern-ui-v3 .stremio-detail-stream-card {
-  background: var(--stremio-card-bg) !important;
-  border: var(--stremio-card-border) !important;
-}
-
-.modern-ui-v3 .stremio-meta-card:hover,
-.modern-ui-v3 .stremio-row-card:hover,
-.modern-ui-v3 .stremio-detail-stream-card:hover {
-  box-shadow: var(--stremio-card-hover-shadow) !important;
-}
 
 /* Detail views & overlays */
-.modern-ui-v3 .stremio-detail-backdrop-overlay {
-  background: var(--stremio-backdrop-gradient) !important;
-}
 
 /* Episode cards (themes.css glass-gates base + hover) */
-.modern-ui-v3 .stremio-detail-video-card {
-  background: var(--stremio-video-card-bg) !important;
-  border: var(--stremio-video-card-border) !important;
-}
-
-.modern-ui-v3 .stremio-detail-video-card:hover {
-  background: var(--stremio-video-card-hover-bg) !important;
-}
-
-.modern-ui-v3 .stremio-detail-video-card.current {
-  background: var(--stremio-video-card-current-bg) !important;
-  border: var(--stremio-video-card-current-border) !important;
-  border-left: var(--stremio-video-card-current-border-left) !important;
-}
-
-.modern-ui-v3 .stremio-detail-video-card.stremio-ep-watched {
-  border-color: var(--stremio-video-card-watched-border) !important;
-  background: var(--stremio-video-card-watched-bg) !important;
-}
 
 /* Episode progress fill (themes.css glass-gates bg + shadow) */
-.modern-ui-v3 .stremio-ep-progress-fill {
-  background: var(--stremio-ep-fill-bg) !important;
-  box-shadow: var(--stremio-ep-fill-shadow) !important;
-}
 
 /* Detail action buttons / tags / cast / rw-card / rw-progress / spinner —
    themes.css glass-gates these too; the bases consume the tokens, so these
    thin consumers re-assert the v3 values over the glass theme rules. */
-html.modern-ui-v3[data-theme] .stremio-detail-action-btn {
-  background: var(--sd-act-bg) !important;
-  border: var(--sd-act-border) !important;
-}
 
-html.modern-ui-v3[data-theme] .stremio-detail-action-btn:hover {
-  background: var(--sd-act-hover-bg) !important;
-  border-color: var(--sd-act-hover-border) !important;
-  box-shadow: var(--sd-act-hover-shadow) !important;
-}
-
-html.modern-ui-v3[data-theme] .stremio-detail-action-btn.in-library {
-  background: var(--sd-act-inlib-bg) !important;
-  border-color: var(--sd-act-inlib-border) !important;
-  color: var(--sd-act-inlib-color) !important;
-  box-shadow: var(--sd-act-inlib-shadow) !important;
-}
-
-html.modern-ui-v3[data-theme] .stremio-detail-tag {
-  background: var(--sd-tag-bg) !important;
-  border: var(--sd-tag-border) !important;
-}
-
-html.modern-ui-v3[data-theme] .stremio-detail-tag:hover {
-  background: var(--sd-tag-hover-bg) !important;
-  border-color: var(--sd-tag-hover-border) !important;
-  box-shadow: var(--sd-tag-hover-shadow) !important;
-}
-
-html.modern-ui-v3[data-theme] .stremio-detail-cast-member:hover .stremio-detail-cast-photo {
-  border-color: var(--accent-primary, #A48FD8) !important;
-  box-shadow: var(--stremio-cast-hover-shadow) !important;
-}
-
-html.modern-ui-v3[data-theme] .stremio-rw-card {
-  background: var(--stremio-card-bg) !important;
-  border: var(--stremio-card-border) !important;
-}
-
-html.modern-ui-v3[data-theme] .stremio-rw-card:hover {
-  box-shadow: var(--stremio-card-hover-shadow) !important;
-}
-
-html.modern-ui-v3[data-theme] .stremio-rw-progress-fill {
-  background: var(--stremio-rw-fill-bg) !important;
-  box-shadow: var(--stremio-rw-fill-shadow) !important;
-}
-
-html.modern-ui-v3[data-theme] .stremio-spinner {
-  box-shadow: var(--stremio-spinner-shadow) !important;
-}
 /* Modals */
 
 /* Source Picker Modal (spm) — token-driven via the --spm-* tokens in the
@@ -2980,12 +2680,6 @@ html.modern-ui-v3[data-theme] .guide-channel-row.currently-playing .program-bloc
    playing glow's accent border/background (higher specificity + !important).
    Values come from the --prog-rec-* tokens (dark defaults, or the light block
    below) so the recording look stays intact in both themes. */
-html.modern-ui-v3[data-theme] .guide-channel-row.currently-playing .program-block.current.is-recording,
-html.modern-ui-v3[data-theme] .guide-channel-row.currently-playing .program-block.current.is-recording:hover {
-  background: var(--prog-rec-bg, rgba(204, 34, 34, 0.08)) !important;
-  border-color: var(--prog-rec-border-color, rgba(204, 34, 34, 0.35)) !important;
-  box-shadow: var(--prog-rec-shadow, none) !important;
-}
 
 html.modern-ui-v3[data-theme] .guide-channel-logo {
   background: var(--guide-logo-bg, rgba(255, 255, 255, 0.04)) !important;
@@ -3035,7 +2729,6 @@ html.modern-ui-v3[data-theme] .guide-header {
   backdrop-filter: var(--guide-header-filter, none) !important;
   -webkit-backdrop-filter: var(--guide-header-filter, none) !important;
 }
-
 
 /* TV Calendar V3 Glassmorphism Layout */
 
@@ -3255,15 +2948,6 @@ html.modern-ui-v3[data-theme="light"] .source-actions button:hover {
 /* EPG text shadows in light theme come from the --guide-text-shadow /
    --guide-row-current-name-shadow light tokens (both none). */
 
-/* DVR, Sports, Stremio, Nuvio topbar active/hover tabs in light theme —
-   DE-STACKED: the four component bases (DvrDashboard / SportsHub /
-   StremioTopbar / NuvioPage) consume --tb-item-active-color with their own
-   fallbacks, so v3 light resolves #0f172a directly from the light token block
-   with no override rule. */
-
-
-/* Sports World Cup page container in light theme - styled dark so all EPG/stats text is legible */
-
 html.modern-ui-v3[data-theme="light"] .wc-hub-container {
   background: var(--wc-hub-bg, rgba(16, 12, 26, 0.92)) !important;
   border-radius: var(--wc-hub-radius, 16px) !important;
@@ -3273,44 +2957,6 @@ html.modern-ui-v3[data-theme="light"] .wc-hub-container {
   box-sizing: border-box !important;
   min-height: 100% !important;
   height: auto !important;
-}
-
-/* Nuvio login form page styling overrides for Light Theme */
-
-html.modern-ui-v3[data-theme="light"] .nuvio-login-input {
-  background: var(--nuv-login-input-bg, rgba(255, 255, 255, 0.6)) !important;
-  border: var(--nuv-login-input-border, 1px solid rgba(0, 0, 0, 0.12)) !important;
-  color: var(--nuv-login-input-color, #0f172a) !important;
-}
-
-html.modern-ui-v3[data-theme="light"] .nuvio-login-input:focus {
-  background: var(--nuv-login-input-focus-bg, #ffffff) !important;
-  border-color: var(--accent-primary, #8b5cf6) !important;
-}
-
-html.modern-ui-v3[data-theme="light"] .nuvio-login-input::placeholder {
-  color: var(--nuv-login-input-placeholder, #94a3b8) !important;
-}
-
-html.modern-ui-v3[data-theme="light"] .nuvio-login-title,
-html.modern-ui-v3[data-theme="light"] .nuvio-login-card-title {
-  color: var(--nuv-login-title-color, #0f172a) !important;
-}
-
-html.modern-ui-v3[data-theme="light"] .nuvio-login-desc,
-html.modern-ui-v3[data-theme="light"] .nuvio-login-toggle-btn,
-html.modern-ui-v3[data-theme="light"] .nuvio-login-disclaimer {
-  color: var(--nuv-login-desc-color, #475569) !important;
-}
-
-html.modern-ui-v3[data-theme="light"] .nuvio-login-toggle-btn:hover {
-  color: var(--nuv-login-toggle-hover-color, #0f172a) !important;
-}
-
-html.modern-ui-v3[data-theme="light"] .nuvio-login-card {
-  background: var(--nuv-login-card-bg, rgba(255, 255, 255, 0.5)) !important;
-  border: var(--nuv-login-card-border, 1px solid rgba(0, 0, 0, 0.08)) !important;
-  box-shadow: var(--nuv-login-card-shadow, 0 4px 12px rgba(0, 0, 0, 0.02)) !important;
 }
 
 /* ==========================================================================
@@ -3380,7 +3026,6 @@ html[data-theme="dark-solapuri"],
   --glass-feature-filter: none;
   --glass-feature-border: 1px solid #2B2A31;
   --glass-feature-shadow: none;
-  --glass-sports-bg: transparent;
   --glass-detail-bg: #1A191E;
   --glass-detail-filter: none;
   --glass-detail-border: 1px solid #2B2A31;
@@ -3415,8 +3060,7 @@ html[data-theme="dark-solapuri"] .series-detail {
   background: #121115 !important;
 }
 
-html.modern-ui-v3[data-theme="dark-solapuri"] .guide-preview-pane,
-html.modern-ui-v3[data-theme="dark-solapuri"] .sports-hub {
+html.modern-ui-v3[data-theme="dark-solapuri"] .guide-preview-pane {
   background: transparent !important;
 }
 
@@ -3484,27 +3128,6 @@ html.modern-ui-v3[data-theme="dark-slate"] .livetv-liquid-glass-bg::after {
   font-weight: 700 !important;
   letter-spacing: -0.02em !important;
 }
-
-/* ==========================================================================
-
-   Nuvio V3 Liquid Glass Theme Alignment
-
-   ========================================================================== */
-
-/* 1. Hero Buttons + 2. Genre Tags — de-stacked: the StremioHeroBanner.css
-   base consumes the --shb-* tokens (shared block, so v3 dark + light resolve
-   them) with the v1/v2 literals as fallbacks. No themes/ModernThemeBase/
-   light-sheet rule targets these classes, so the scoped rules were deleted. */
-
-/* 3. Nuvio filter bar + 4. thumbnail cards — DE-STACKED into the
-   NuvioPage.css base, which consumes the --nuc-filter-* and --nuc-card-*
-   tokens with v1/v2 literal fallbacks. The shared token block defines the v3
-   values; no themes/ModernThemeBase/light-sheet rule targets these classes.
-   The card hover transform stays on --stremio-card-hover-transform (its v3
-   value is translateY(-2px), byte-identical to the deleted hardcode). */
-
-/* 6. Hero Banner Container — de-stacked into the StremioHeroBanner.css
-   base (--shb-banner-* tokens, v1/v2 literal fallbacks). */
 
 /* ==========================================================================
 
@@ -4072,7 +3695,6 @@ html.modern-ui-v3[data-theme="light"] .subtitle-track-btn.active .subtitle-track
    and light .modern-ui-v3 scoped blocks are deleted — both are thin token
    consumers now that the base covers every surface. */
 
-
 /* Custom Theme - V3 Liquid Glass Background & Bulb Adaptations */
 
 html.modern-ui-v3[data-theme="custom"] {
@@ -4138,10 +3760,8 @@ html[data-oled="true"][data-theme^="dark"],
   --glass-overlay-bg-noblur: rgba(0, 0, 0, 0.75);
   --glass-settings-bg: #080808;
   --glass-feature-bg: #000000;
-  --glass-sports-bg: #000000;
   --glass-detail-bg: #050505;
   --glass-sidepanel-bg: #000000;
-  --glass-stremio-right-bg: #050505;
   --strip-bg: #000000;
   --glass-info-bg: #000000;
   --glass-grid-bg: #000000;
@@ -4156,7 +3776,6 @@ html[data-oled="true"][data-theme^="dark"],
   --glass-feature-filter: none;
   --glass-detail-filter: none;
   --glass-sidepanel-filter: none;
-  --glass-stremio-right-filter: none;
   --strip-filter: none;
   --glass-info-filter: none;
   --glass-grid-filter: none;
@@ -4277,18 +3896,6 @@ html[data-oled="true"][data-theme^="dark"] .guide-preview-pane,
   background: transparent !important;
 }
 
-/* The Sports Hub is also a video host: when its preview pane is hidden the
-   main MPV goes fullscreen behind the hub (v3 keeps .sports-hub and
-   .sports-main transparent for exactly this hole-punching behavior). The
-   OLED token --glass-sports-bg: #000000 would otherwise make the hub opaque
-   black and cover that fullscreen video. Keep it transparent — the pure-black
-   backdrop still comes from the liquid-glass background when nothing is
-   playing. Scoped to the v3 UI (OLED is a v3-only setting). */
-html.modern-ui-v3[data-oled="true"][data-theme^="dark"] .sports-hub,
-.modern-ui-v3[data-oled="true"][data-theme^="dark"] .sports-hub {
-  background: transparent !important;
-}
-
 /* Video preview resizer hover behavior in OLED mode */
 html[data-oled="true"][data-theme^="dark"] .guide-preview-resizer .resizer-dot,
 [data-oled="true"][data-theme^="dark"] .guide-preview-resizer .resizer-dot {
@@ -4313,7 +3920,6 @@ html[data-oled="true"][data-theme^="dark"] .series-detail__poster-placeholder,
 [data-oled="true"][data-theme^="dark"] .series-detail__poster-placeholder {
   background: var(--oled-shell-bg, #000000);
 }
-
 
 /* ==========================================================================
    FLAT CHROME MODE (html.flat-chrome — Settings → Optimization)

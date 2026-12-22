@@ -1,4 +1,5 @@
 import type { SettingsTabId } from './SettingsSidebar';
+import { isMacOS } from '../../utils/platform';
 import type enJson from '../../i18n/locales/en.json';
 
 type ScalarStringKeys<T> = { [K in keyof T]: T[K] extends string ? K : never }[keyof T];
@@ -31,7 +32,6 @@ const TAB_LABELS: Record<SettingsTabId, string> = {
   optimization: 'Optimization',
   navigation: 'Navigation',
   startup: 'Startup',
-  simkl: 'Simkl',
   cache: 'Cache',
   security: 'Security',
   proxy: 'Proxy',
@@ -40,6 +40,8 @@ const TAB_LABELS: Record<SettingsTabId, string> = {
   'export-import': 'Export / Import',
   about: 'About',
 };
+
+const WINDOWS_ONLY_IDS = new Set(['launch-on-windows-startup', 'launch-to-tray-on-startup']);
 
 const SETTINGS_SEARCH_INDEX: SettingsSearchResult[] = [
   // --- Sources ---
@@ -69,7 +71,7 @@ const SETTINGS_SEARCH_INDEX: SettingsSearchResult[] = [
   { id: 'epg-bold-channels', label: 'Bold Channel Names', description: 'When enabled, it bolds the channel names in the EPG.', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'epg', section: 'EPG' },
   { id: 'epg-bold-top-categories', label: 'Bold Top Categories', description: 'When enabled, it bolds the top categories in the sidebar (All Channels, Favorites, Watchlist, Recently Viewed, custom groups).', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'epg', section: 'EPG' },
   { id: 'epg-bold-source-categories', label: 'Bold Source Categories', description: 'When enabled, it bolds the nested categories listed under their media sources in the sidebar.', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'epg', section: 'EPG' },
-  { id: 'epg-metadata-badges', label: 'Metadata Badges (Resolution, FPS, Sound, Video Bitrate, Audio Bitrate)', description: 'Enable or disable resolution, FPS, and sound badges on EPG rows, plus per-location average video/audio bitrate badges for the EPG, Channel Info Overlay, Search Results, and Failover.', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'epg', section: 'EPG' },
+  { id: 'epg-metadata-badges', label: 'Metadata Badges (Resolution, FPS, Sound, Video Bitrate, Audio Bitrate)', description: 'Enable or disable resolution, FPS, and sound badges on EPG rows, plus per-location average video/audio bitrate badges for the EPG, Channel Info Overlay, Search Results, Failover, and Sports Channel Linking.', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'epg', section: 'EPG' },
   { id: 'nav-epg-catchup-filter', label: 'Catch-up Only Filter', description: 'Adds a filter button to the LiveTV channel list header that shows only channels with catch-up (tv_archive) support. Off by default.', tabId: 'navigation', tabLabel: 'Navigation', subTabId: 'epg', section: 'EPG' },
 
   // LiveTV > Logos
@@ -85,8 +87,6 @@ const SETTINGS_SEARCH_INDEX: SettingsSearchResult[] = [
   { id: 'logo-max-size', label: 'Maximum Logo Cache Size', description: 'Configure max disk space allocated for cached logos.', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'logos', section: 'Logos' },
   { id: 'logo-cache-ttl', label: 'Logo Cache Expiration (TTL)', description: 'Configure auto-purging of cached logos older than the set timeframe.', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'logos', section: 'Logos' },
   { id: 'clear-logo-cache', label: 'Clear Logo Cache', description: 'Purge all cached logo images from disk and reset luminance cache.', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'logos', section: 'Logos' },
-
-
 
   // LiveTV > Font Size
   { id: 'channel-font-size', label: 'Channel Font Size', description: 'Adjust the font size for channel names.', tabId: 'livetv', tabLabel: 'LiveTV', subTabId: 'font-size', section: 'Font Size' },
@@ -187,8 +187,8 @@ const SETTINGS_SEARCH_INDEX: SettingsSearchResult[] = [
   { id: 'ui-tab', label: 'UI', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
   { id: 'modern-ui-design', label: 'UI Design', description: 'Select the design layout: V1 (Classic), V2 (Modern), or V3.', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
   { id: 'minimize-to-tray', label: 'Minimize to tray when closing', description: 'When enabled, closing the window hides it to the system tray so playback and recordings continue running.', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
-  { id: 'launch-on-windows-startup', label: 'Launch on Windows startup', description: 'When enabled, ynoTV starts automatically when you sign in to Windows.', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
-  { id: 'launch-to-tray-on-startup', label: 'Launch to tray on startup', description: 'When enabled, ynoTV starts hidden in the system tray instead of showing its window (requires Launch on Windows startup).', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
+  { id: 'launch-on-windows-startup', label: 'Launch on Windows startup', description: 'When enabled, Solapuri Streams starts automatically when you sign in to Windows.', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
+  { id: 'launch-to-tray-on-startup', label: 'Launch to tray on startup', description: 'When enabled, Solapuri Streams starts hidden in the system tray instead of showing its window (requires Launch on Windows startup).', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
   { id: 'collapse-source-categories', label: 'Collapse Source Categories on Startup', description: 'Source categories will be collapsed by default when LiveTV and VOD Category views load.', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
   { id: 'autohide-overlay-timer', label: 'Autohide Overlay Timer', description: 'How long to wait before hiding UI controls when inactive.', tabId: 'ui', tabLabel: 'UI', section: 'UI' },
   { id: 'window-width', label: 'Window Width', tabId: 'ui', tabLabel: 'UI', section: 'Window Settings' },
@@ -224,6 +224,7 @@ const SETTINGS_SEARCH_INDEX: SettingsSearchResult[] = [
   { id: 'remember-last-channels', label: 'Remember Last Viewed Channels', description: 'Save channels when switching layouts and restore on next startup.', tabId: 'startup', tabLabel: 'Startup', section: 'Startup Behavior' },
   { id: 'reopen-last-on-startup', label: 'Reopen Last on Startup', description: 'Automatically load and play remembered channels on startup.', tabId: 'startup', tabLabel: 'Startup', section: 'Startup Behavior' },
   { id: 'startup-behavior', label: 'Startup Behavior', tabId: 'startup', tabLabel: 'Startup', section: 'Startup Behavior' },
+
 
   // --- Cache ---
   { id: 'cache-tab', label: 'Cache', tabId: 'cache', tabLabel: 'Cache', section: 'Cache' },
@@ -285,7 +286,6 @@ const SETTINGS_SEARCH_INDEX: SettingsSearchResult[] = [
   { id: 'shortcut-layout-grid', label: 'Layout: 2x2 Grid', tabId: 'shortcuts', tabLabel: 'Shortcuts', section: 'Layout' },
   { id: 'keyboard-shortcuts', label: 'Keyboard Shortcuts', tabId: 'shortcuts', tabLabel: 'Shortcuts', section: 'Keyboard Shortcuts' },
 
-
   // --- Export / Import ---
   { id: 'export-import-tab', label: 'Export / Import', tabId: 'export-import', tabLabel: 'Export / Import', section: 'Export / Import' },
   { id: 'system-backup', label: 'System Backup & Restoration', description: 'Export configuration to a JSON file for backup or transfer.', tabId: 'export-import', tabLabel: 'Export / Import', section: 'System Backup & Restoration' },
@@ -306,7 +306,7 @@ export function searchSettings(
 ): SettingsSearchResult[] {
   if (!query.trim()) return [];
   const q = query.toLowerCase();
-  return SETTINGS_SEARCH_INDEX.filter(
+  return SETTINGS_SEARCH_INDEX.filter((item) => !(isMacOS && WINDOWS_ONLY_IDS.has(item.id))).filter(
     (item) =>
       (includeChangelog || item.id !== 'about-changelog') &&
       (item.label.toLowerCase().includes(q) ||

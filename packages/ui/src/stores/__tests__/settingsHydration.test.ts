@@ -105,11 +105,9 @@ describe('settings store hydration', () => {
     expect(s.language).toBe('en');
   });
 
-  it('hydrates widget/sports scale + opacity vars from storage (survives restart)', async () => {
+  it('hydrates widget scale + opacity vars from storage (survives restart)', async () => {
     storageBackend.widgetScale = 1.25;
     storageBackend.widgetBgOpacity = 0.4;
-    storageBackend.sportsScale = 0.8;
-    storageBackend.sportsBgOpacity = 0.6;
 
     await ensureSettingsHydration();
     await vi.waitFor(() => expect(useSettingsStore.getState().layoutSettingsLoaded).toBe(true));

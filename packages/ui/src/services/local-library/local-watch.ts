@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import type { LocalEntry } from './types';
 import { db, getVodWatchProgress, getEpisodeProgress, recordVodWatch, updateVodWatchProgress, recordEpisodeWatch } from '../../db';
-import { scrobbler } from '../scrobbler';
 
 export type WatchStatus = {
   progressPercent: number;
@@ -62,17 +61,6 @@ export async function markLocalMovieWatched(entry: LocalEntry, watched: boolean)
         entry.poster || entry.localArt?.poster || undefined,
       );
       await updateVodWatchProgress(mediaId, 'movie', dur, dur);
-      // Sync to Trakt / Simkl if connected
-      if (entry.tmdbId || entry.imdbId) {
-        void scrobbler.markAsWatched({
-          title: entry.title,
-          year: entry.year ? String(entry.year) : undefined,
-          imdbId: entry.imdbId || undefined,
-          tmdbId: entry.tmdbId || undefined,
-          type: 'movie',
-          progressPercent: 100,
-        }).catch(() => {});
-      }
     } else {
       const dbInstance = await (db as any).dbPromise;
       await dbInstance.execute(
@@ -119,19 +107,6 @@ export async function markLocalEpisodeWatched(
         dur,
         dur
       );
-      // Sync to Trakt / Simkl if connected
-      if (entry.tmdbId || entry.imdbId) {
-        void scrobbler.markAsWatched({
-          title: seriesTitle,
-          year: entry.year ? String(entry.year) : undefined,
-          imdbId: entry.imdbId || undefined,
-          tmdbId: entry.tmdbId || undefined,
-          type: 'series',
-          season,
-          episode: ep,
-          progressPercent: 100,
-        }).catch(() => {});
-      }
     } else {
       const dbInstance = await (db as any).dbPromise;
       await dbInstance.execute(

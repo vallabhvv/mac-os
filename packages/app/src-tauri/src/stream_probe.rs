@@ -220,16 +220,6 @@ pub fn find_ffmpeg() -> Option<PathBuf> {
         return Some(path);
     }
 
-    #[cfg(target_os = "macos")]
-    {
-        for p in ["/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"] {
-            let candidate = Path::new(p);
-            if candidate.is_file() {
-                return Some(candidate.to_path_buf());
-            }
-        }
-    }
-
     None
 }
 

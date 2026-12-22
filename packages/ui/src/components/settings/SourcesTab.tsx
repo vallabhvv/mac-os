@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import type { Source, Channel } from '@ynotv/core';
+import type { Source, Channel } from '@solapuri/core';
 import { syncAllSources, syncAllVod, syncSource, syncVodForSource, markSourceDeleted, syncGlobalEpgLinkStandalone, applyGlobalEpgToSource, cleanupGlobalEpgCache, type SyncResult, type VodSyncResult } from '../../db/sync';
 import { clearSourceData, clearVodData, db, type StoredChannel, type StoredProgram } from '../../db';
 import {
@@ -25,7 +25,7 @@ import {
 import { useToastStore } from '../../stores/toastStore';
 import { releasePinsForFeed } from '../../services/epg-overrides';
 import { forgetDeletedSource } from '../../services/sourceRemoval';
-import { parseM3U, XtreamClient, StalkerClient } from '@ynotv/local-adapter';
+import { parseM3U, XtreamClient, StalkerClient } from '@solapuri/local-adapter';
 import { CategoryManager } from './CategoryManager';
 import { DataRefreshTab } from './DataRefreshTab';
 import { StalkerPrefsTab } from './StalkerPrefsTab';

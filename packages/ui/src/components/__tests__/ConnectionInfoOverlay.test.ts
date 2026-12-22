@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { StalkerClient } from '@ynotv/local-adapter';
+import { StalkerClient } from '@solapuri/local-adapter';
 import {
   formatExpiryDateDisplay,
   resolveStreamTitle,
@@ -101,9 +101,12 @@ describe('ConnectionInfoOverlay & connectionInfo service', () => {
   });
 
   describe('fetchProviderConnectionInfo virtual sources & limits', () => {
-    it('returns Unlimited max connections for local virtual source', async () => {
+    it('returns Unlimited max connections for local and download virtual sources', async () => {
       const localStats = await fetchProviderConnectionInfo('local');
       expect(localStats.maxConnections).toBe('Unlimited');
+
+      const downloadStats = await fetchProviderConnectionInfo('download');
+      expect(downloadStats.maxConnections).toBe('Unlimited');
     });
 
     // NOTE: All credentials below (e.g. 00:1A:79:00:11:22, demo/secret) are synthetic mock fixtures.

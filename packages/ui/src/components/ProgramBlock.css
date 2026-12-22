@@ -151,7 +151,6 @@
 }
 
 /* Recording indicator in program block */
-.program-recording-indicator,
 .program-scheduled-indicator {
   position: absolute;
   top: var(--prog-indicator-top, 4px);
@@ -160,21 +159,6 @@
 }
 
 /* Recording state styling */
-.program-block.is-recording {
-  background: var(--prog-rec-bg, rgba(204, 34, 34, 0.08));
-  border-color: var(--prog-rec-border-color, #c22);
-}
-
-.program-block.is-recording:hover {
-  background: var(--prog-rec-hover-bg, rgba(204, 34, 34, 0.12));
-  border-color: var(--prog-rec-hover-border-color, #c22);
-  box-shadow: var(--prog-rec-hover-shadow, none);
-}
-
-.program-block.is-recording .program-block-title {
-  padding-right: 40px;
-  /* Make room for the recording indicator */
-}
 
 /* Scheduled state styling */
 .program-block.is-scheduled {
@@ -215,11 +199,6 @@
    the base currently-playing row rule and epg-darken-current both paint
    accent borders on .current blocks, but the recording state is functional.
    (The v3 !important playing bridge is overridden in ModernV3.css.) */
-.guide-channel-row.currently-playing .program-block.current.is-recording,
-.epg-darken-current .program-block.current.is-recording {
-  background: var(--prog-rec-bg, rgba(204, 34, 34, 0.08));
-  border-color: var(--prog-rec-border-color, #c22);
-}
 
 /* Catch-up wins the left edge on the currently-playing row in every design —
    the v3 !important bridge lives in ModernV3.css; this covers v1/v2 where the

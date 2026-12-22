@@ -218,7 +218,7 @@ suite('clearSourceStatements', () => {
       expect(at(table), table).toBeGreaterThanOrEqual(0);
       expect(at(table), table).toBeLessThan(at('channels'));
     }
-    // DVR recordings go before the schedules they reference.
+    // Legacy recordings go before the schedules they reference.
     expect(at('dvr_recordings')).toBeLessThan(at('dvr_schedules'));
     // Every statement carries the source id as its only parameter.
     for (const statement of statements) {

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import changelogContent from '@root/CHANGELOG.md?raw';
 import { extractVersionChangelog } from '../utils/changelog';
-import type { Source } from '@ynotv/core';
+import type { Source } from '@solapuri/core';
 import { useEpgView, useSetEpgView, useSetEpgVisibleHours, useSetEpgClockFormat, useSetEpgShowDate, useUIStore, useIncludeAllChannelsToPlaylist, useSetIncludeAllChannelsToPlaylist, useEpgThreeColumn, useSetEpgThreeColumn, useEpgThreeColumnRowLayout, useSetEpgThreeColumnRowLayout } from '../stores/uiStore';
 import { SettingsSidebar, SETTINGS_TAB_LABEL_KEYS, type SettingsTabId } from './settings/SettingsSidebar';
 import { searchSettings, type SettingsSearchResult } from './settings/SettingsSearchIndex';
@@ -21,7 +21,6 @@ import { CacheTab } from './settings/CacheTab';
 import { AboutTab } from './settings/AboutTab';
 import { LiveTVTab } from './settings/LiveTVTab';
 import { SubtitlesTab, type SubtitleSettings } from './settings/SubtitlesTab';
-import { SimklTab } from './settings/SimklTab';
 import { ProxyTab } from './settings/ProxyTab';
 import { useModal } from './Modal';
 import { TmdbTab } from './settings/TmdbTab';
@@ -269,10 +268,6 @@ export function Settings({
   // Metadata + streaming-catalog settings — settings-store backed
   const tmdbApiKey = useSettingsStore((s) => s.tmdbApiKey);
   const setTmdbApiKey = useSettingsStore((s) => s.setTmdbApiKey);
-  const streamingCatalogsEnabled = useSettingsStore((s) => s.streamingCatalogsEnabled);
-  const setStreamingCatalogsEnabled = useSettingsStore((s) => s.setStreamingCatalogsEnabled);
-  const enabledStreamingServices = useSettingsStore((s) => s.enabledStreamingServices);
-  const setEnabledStreamingServices = useSettingsStore((s) => s.setEnabledStreamingServices);
   const posterDbApiKey = useSettingsStore((s) => s.posterDbApiKey);
   const setPosterDbApiKey = useSettingsStore((s) => s.setPosterDbApiKey);
   const rpdbBackdropsEnabled = useSettingsStore((s) => s.rpdbBackdropsEnabled);
@@ -298,7 +293,6 @@ export function Settings({
 
   // Debug state
   const [debugLoggingEnabled, setDebugLoggingEnabled] = useState(false);
-  const [addonTraceEnabled, setAddonTraceEnabled] = useState(false);
   const [supportModeEnabled, setSupportModeEnabled] = useState(false);
   const [logRetentionDays, setLogRetentionDays] = useState(7);
 
@@ -378,7 +372,6 @@ export function Settings({
   const [useScrollwheelSeek, setUseScrollwheelSeek] = useState(false);
   const [useScrollwheelSeekInvert, setUseScrollwheelSeekInvert] = useState(false);
   const [failoverGroupShowSource, setFailoverGroupShowSource] = useState(false);
-
   const subtitleSettings = useSettingsStore((s) => s.subtitleSettings);
   const setSubtitleSettings = useSettingsStore((s) => s.setSubtitleSettings);
   const logoCacheEnabled = useSettingsStore((s) => s.logoCacheEnabled);
@@ -576,9 +569,9 @@ export function Settings({
         }
       }
     };
-    window.addEventListener('ynotv:category-settings-changed', handleCategorySettingsChange);
+    window.addEventListener('solapuri:category-settings-changed', handleCategorySettingsChange);
     return () => {
-      window.removeEventListener('ynotv:category-settings-changed', handleCategorySettingsChange);
+      window.removeEventListener('solapuri:category-settings-changed', handleCategorySettingsChange);
     };
   }, []);
 
@@ -604,9 +597,9 @@ export function Settings({
         }
       }
     };
-    window.addEventListener('ynotv:vod-navigation-settings-changed', handleVodNavSettingsChange);
+    window.addEventListener('solapuri:vod-navigation-settings-changed', handleVodNavSettingsChange);
     return () => {
-      window.removeEventListener('ynotv:vod-navigation-settings-changed', handleVodNavSettingsChange);
+      window.removeEventListener('solapuri:vod-navigation-settings-changed', handleVodNavSettingsChange);
     };
   }, []);
 
@@ -618,9 +611,9 @@ export function Settings({
         setTransparentGuideHeight(customEvent.detail.height);
       }
     };
-    window.addEventListener('ynotv:transparent-guide-height-changed', handleTransparentGuideHeightChangeCustom);
+    window.addEventListener('solapuri:transparent-guide-height-changed', handleTransparentGuideHeightChangeCustom);
     return () => {
-      window.removeEventListener('ynotv:transparent-guide-height-changed', handleTransparentGuideHeightChangeCustom);
+      window.removeEventListener('solapuri:transparent-guide-height-changed', handleTransparentGuideHeightChangeCustom);
     };
   }, []);
 
@@ -858,7 +851,6 @@ export function Settings({
 
       // Load debug settings
       setDebugLoggingEnabled(settings.debugLoggingEnabled ?? false);
-      setAddonTraceEnabled(settings.addonSubtitleTraceEnabled ?? false);
       setSupportModeEnabled(settings.supportModeEnabled ?? false);
       setLogRetentionDays(settings.logRetentionDays ?? 7);
 
@@ -1145,7 +1137,7 @@ export function Settings({
   };
 
   // The retry toggles go through the zustand store's setRetrySettings so the
-  // store, the persisted settings, and the legacy ynotv:retry-settings-changed
+  // store, the persisted settings, and the legacy solapuri:retry-settings-changed
   // event all agree. Previously these wrote to the DB + dispatched the event
   // from local React state only — the store never saw the change, so at boot
   // (before async hydration) usePlayback read the store's seed defaults and a
@@ -1196,7 +1188,7 @@ export function Settings({
     if (window.storage) {
       await window.storage.updateSettings({ vodAutoPlayNextEpisode: enabled });
     }
-    window.dispatchEvent(new CustomEvent('ynotv:vod-settings-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:vod-settings-changed', {
       detail: { vodAutoPlayNextEpisode: enabled }
     }));
     if (onVodAutoPlayNextEpisodeChange) {
@@ -1209,7 +1201,7 @@ export function Settings({
     if (window.storage) {
       await window.storage.updateSettings({ vodShowSourceBadge: enabled });
     }
-    window.dispatchEvent(new CustomEvent('ynotv:vod-settings-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:vod-settings-changed', {
       detail: { vodShowSourceBadge: enabled }
     }));
     if (onVodShowSourceBadgeChange) {
@@ -1222,7 +1214,7 @@ export function Settings({
     if (window.storage) {
       await window.storage.updateSettings({ blurUnwatchedEpisodes: enabled });
     }
-    window.dispatchEvent(new CustomEvent('ynotv:vod-settings-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:vod-settings-changed', {
       detail: { blurUnwatchedEpisodes: enabled }
     }));
     if (onBlurUnwatchedEpisodesChange) {
@@ -1235,7 +1227,7 @@ export function Settings({
     if (window.storage) {
       await window.storage.updateSettings({ useScrollwheelSeek: enabled });
     }
-    window.dispatchEvent(new CustomEvent('ynotv:vod-settings-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:vod-settings-changed', {
       detail: { useScrollwheelSeek: enabled }
     }));
     if (onUseScrollwheelSeekChange) {
@@ -1248,7 +1240,7 @@ export function Settings({
     if (window.storage) {
       await window.storage.updateSettings({ useScrollwheelSeekInvert: enabled });
     }
-    window.dispatchEvent(new CustomEvent('ynotv:vod-settings-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:vod-settings-changed', {
       detail: { useScrollwheelSeekInvert: enabled }
     }));
     if (onUseScrollwheelSeekInvertChange) {
@@ -1261,7 +1253,7 @@ export function Settings({
     if (window.storage) {
       await window.storage.updateSettings({ failoverGroupShowSource: enabled });
     }
-    window.dispatchEvent(new CustomEvent('ynotv:livetv-settings-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:livetv-settings-changed', {
       detail: { failoverGroupShowSource: enabled }
     }));
     if (onFailoverGroupShowSourceChange) {
@@ -1827,7 +1819,7 @@ export function Settings({
     if (window.storage) {
       window.storage.debouncedUpdateSettings({ skipIntroTimerSeconds: seconds });
     }
-    window.dispatchEvent(new CustomEvent('ynotv:skip-intro-settings-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:skip-intro-settings-changed', {
       detail: { skipIntroTimerSeconds: seconds }
     }));
   };
@@ -1837,7 +1829,7 @@ export function Settings({
     if (window.storage) {
       await window.storage.updateSettings({ skipIntroAutoSkip: auto });
     }
-    window.dispatchEvent(new CustomEvent('ynotv:skip-intro-settings-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:skip-intro-settings-changed', {
       detail: { skipIntroAutoSkip: auto }
     }));
   };
@@ -2097,15 +2089,7 @@ export function Settings({
   };
 
   // Streaming-catalog setters persist through the store and dispatch
-  // `ynotv:streaming-catalogs-changed` for any remaining listeners.
-  const handleStreamingCatalogsEnabledChange = (enabled: boolean) => {
-    setStreamingCatalogsEnabled(enabled);
-  };
-
-  const handleEnabledStreamingServicesChange = (services: string[]) => {
-    setEnabledStreamingServices(services);
-  };
-
+  // `solapuri:streaming-catalogs-changed` for any remaining listeners.
   function renderTabContent() {
     switch (activeTab) {
       case 'sources':
@@ -2161,8 +2145,6 @@ export function Settings({
           <DebugTab
             debugLoggingEnabled={debugLoggingEnabled}
             onDebugLoggingChange={setDebugLoggingEnabled}
-            addonTraceEnabled={addonTraceEnabled}
-            onAddonTraceChange={setAddonTraceEnabled}
             logRetentionDays={logRetentionDays}
             onLogRetentionChange={(val) => {
               setLogRetentionDays(val);
@@ -2328,10 +2310,6 @@ export function Settings({
             onRpdbKeyValidChange={setPosterDbKeyValid}
             rpdbBackdropsEnabled={rpdbBackdropsEnabled}
             onRpdbBackdropsEnabledChange={setRpdbBackdropsEnabled}
-            streamingCatalogsEnabled={streamingCatalogsEnabled}
-            onStreamingCatalogsEnabledChange={handleStreamingCatalogsEnabledChange}
-            enabledStreamingServices={enabledStreamingServices}
-            onEnabledStreamingServicesChange={handleEnabledStreamingServicesChange}
           />
         );
       case 'cache':
@@ -2502,8 +2480,6 @@ export function Settings({
         );
       case 'about':
         return <AboutTab />;
-      case 'simkl':
-        return <SimklTab />;
       default:
         return null;
     }

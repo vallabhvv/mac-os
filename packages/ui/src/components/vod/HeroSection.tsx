@@ -141,9 +141,9 @@ export function HeroSection({
   const rating = !isNaN(parsedRating) && parsedRating > 0 ? parsedRating : null;
 
   const anyItem = currentItem as any;
-  const logoUrl = anyItem._cinemetaLogo || null;
-  const runtime = anyItem._cinemetaRuntime || null;
-  const releaseInfo = anyItem._cinemetaReleaseInfo || currentItem.year || null;
+  const logoUrl = anyItem._heroLogo || null;
+  const runtime = anyItem._heroRuntime || null;
+  const releaseInfo = anyItem._heroReleaseInfo || currentItem.year || null;
   const displayPlot = currentItem.plot;
   const genres = (currentItem.genre || '')
     .split(',')

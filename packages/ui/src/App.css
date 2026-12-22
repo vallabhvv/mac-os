@@ -37,14 +37,10 @@
   transition: opacity 0.2s;
 }
 
-/* Clear native macOS traffic lights (close/minimize/zoom) on left edge */
+/* Keep clear of the native macOS traffic lights on the left edge */
 .app.is-macos .title-bar {
   padding-left: 76px;
   padding-right: 12px;
-}
-
-.app.is-macos .window-controls {
-  display: none;
 }
 
 /* v1/v2 cover the titlebar with the page background on non-hero views so the
@@ -324,8 +320,6 @@ html[data-ui-version="v2"] .view-transition-container {
 }
 
 /* Title Bar Search History Dropdown */
-/* Controller/remote users get the dedicated controller search modal, so the
-   titlebar history dropdown is hidden while TV navigation is active. */
 body.tv-nav-active .title-bar-search-history {
   display: none !important;
 }
@@ -418,6 +412,8 @@ body.tv-nav-active .title-bar-search-history {
 .title-bar-right-indicators > *:last-child {
   margin-right: 8px;
 }
+
+/* Title Bar Recording Indicator */
 
 @keyframes fadeIn {
   from {
@@ -613,7 +609,6 @@ body.tv-nav-active .title-bar-search-history {
   cursor: pointer;
 }
 
-
 /* Resize grip for frameless window */
 .resize-grip {
   position: fixed;
@@ -699,237 +694,18 @@ body.tv-nav-active .title-bar-search-history {
   height: 24px;
 }
 
-/* ==========================================================================
-   LIVE SPORTS OVERLAY WIDGET (main screen)
-   ========================================================================== */
-.live-sports-overlay {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: calc(100% / var(--sports-scale, 1));
-  z-index: 70;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, var(--sports-bg-opacity, 0.7)) 0%,
-    rgba(0, 0, 0, calc(var(--sports-bg-opacity, 0.7) * 0.5)) 60%,
-    transparent 100%
-  );
-  padding: 36px 12px 18px;
-  pointer-events: none;
-  overflow: hidden;
-  transition: padding 0.3s ease, top 0.3s ease, opacity 0.3s ease;
-  transform-origin: top center;
-  transform: translateX(-50%) scale(var(--sports-scale, 1));
-}
-
-/* When controls are hidden, fit tightly to only the live sports overlay */
-.live-sports-overlay.controls-hidden {
-  top: 0;
-  padding: 6px 12px 14px;
-}
-
-.live-sports-track {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  mask-image: linear-gradient(to right, transparent, black 8px, black calc(100% - 8px), transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 8px, black calc(100% - 8px), transparent);
-}
-
-.live-sports-track.is-ticker {
-  overflow-x: visible;
-  width: max-content;
-  animation: marquee var(--marquee-duration, 30s) linear infinite;
-  /* Remove mask from the track itself, move it to the container if needed, but since container has overflow: hidden and it spans full width, it's fine. Wait, the overlay itself can have the mask. */
-}
-
-.live-sports-track.is-ticker:hover {
-  animation-play-state: paused;
-}
-
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(calc(-50% - 8px)); }
 }
 
-.live-sports-track::-webkit-scrollbar {
-  display: none;
-}
-
-.live-sports-score-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-radius: 8px;
-  padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  cursor: pointer;
-  pointer-events: auto;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.live-sports-score-item:hover {
-  background: rgba(0, 0, 0, 0.7);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.live-sports-score-league {
-  font-size: 9px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.6);
-  white-space: nowrap;
-}
-
-.live-sports-score-matchup {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.live-sports-score-block {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.live-sports-score-team {
-  font-size: 12px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
-  white-space: nowrap;
-}
-
-.live-sports-score-team.winning {
-  color: #fff;
-  font-weight: 700;
-}
-
-.live-sports-score-vs {
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.4);
-  text-transform: uppercase;
-}
-
 /* Tabular numerals + a fixed-width cell keep the card a constant width as
    scores tick up ("9" → "10"), so score updates don't shift the whole strip. */
-.live-sports-score-value {
-  font-size: 13px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
-  min-width: max(16px, 2ch);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.live-sports-score-value.winning {
-  color: #fff;
-}
-
-.live-sports-score-status {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--accent-primary, #ef4444);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
 
 /* Restore hidden matches area - positioned at right edge of overlay */
-.live-sports-restore-area {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 8px 16px 20px;
-  background: linear-gradient(to left, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.35) 60%, transparent 100%);
-  pointer-events: auto;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.live-sports-restore-area.visible {
-  opacity: 1;
-}
-
-.live-sports-restore-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px dashed rgba(255, 255, 255, 0.25);
-  border-radius: 8px;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 11px;
-  cursor: pointer;
-  padding: 6px 14px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-  user-select: none;
-}
-
-.live-sports-restore-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.4);
-  color: rgba(255, 255, 255, 0.9);
-}
 
 /* Context menu for hiding matches */
-.live-sports-context-menu {
-  position: fixed;
-  background: var(--bg-secondary, rgba(42, 42, 42, 0.95));
-  border: 1px solid var(--border-color, #444);
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  min-width: 180px;
-  padding: 6px 0;
-  z-index: 10001;
-  animation: contextMenuFadeIn 0.12s ease-out;
-  font-size: 0.85rem;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
 
-.live-sports-context-menu-item {
-  padding: 10px 16px;
-  cursor: pointer;
-  color: var(--text-primary, #e0e0e0);
-  transition: all 0.15s ease;
-  user-select: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.live-sports-context-menu-item:hover {
-  background: var(--accent-primary-transparent, rgba(164, 143, 216, 0.1));
-  color: var(--accent-primary, #A48FD8);
-}
-
-.live-sports-context-menu-item:active {
-  background: var(--accent-primary-transparent, rgba(164, 143, 216, 0.2));
-}
-
-.live-sports-context-menu-separator {
-  height: 1px;
-  background: var(--border-color, #444);
-  margin: 6px 8px;
-}
-
-/* ==========================================================================
-   Premium VOD & Stremio Loading Overlay
-   ========================================================================== */
 .vod-loading-overlay {
   position: fixed;
   top: 0;
@@ -1070,7 +846,6 @@ body.tv-nav-active .title-bar-search-history {
 .channel-manager-modal,
 .category-manager-modal,
 .fav-manager-modal,
-.dvr-modal,
 .modal-container {
   zoom: var(--app-zoom, 1);
 }
@@ -1106,12 +881,8 @@ html[data-custom-scrollbar="true"] .playlists-view::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .playlists-view *::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .local-tab-container::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .local-tab-container *::-webkit-scrollbar,
-html[data-custom-scrollbar="true"] .stremio-service-view::-webkit-scrollbar,
-html[data-custom-scrollbar="true"] .stremio-service-view *::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .streaming-service-view::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .streaming-service-view *::-webkit-scrollbar,
-html[data-custom-scrollbar="true"] .stremio-person-detail::-webkit-scrollbar,
-html[data-custom-scrollbar="true"] .stremio-person-detail *::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay *::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .h-category-strip__scroll::-webkit-scrollbar,
@@ -1137,10 +908,7 @@ html[data-custom-scrollbar="true"] .search-virtuoso *::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .series-detail::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .series-detail *::-webkit-scrollbar,
 html[data-custom-scrollbar="true"] .movie-detail::-webkit-scrollbar,
-html[data-custom-scrollbar="true"] .movie-detail *::-webkit-scrollbar,
-html[data-custom-scrollbar="true"] .stremio-detail::-webkit-scrollbar,
-html[data-custom-scrollbar="true"] .stremio-detail-left::-webkit-scrollbar,
-html[data-custom-scrollbar="true"] .stremio-detail-video-list::-webkit-scrollbar {
+html[data-custom-scrollbar="true"] .movie-detail *::-webkit-scrollbar {
   display: block !important;
   width: var(--app-scrollbar-width, 12px) !important;
 }
@@ -1161,12 +929,8 @@ html[data-custom-scrollbar="true"] .playlists-view::-webkit-scrollbar-track,
 html[data-custom-scrollbar="true"] .playlists-view *::-webkit-scrollbar-track,
 html[data-custom-scrollbar="true"] .local-tab-container::-webkit-scrollbar-track,
 html[data-custom-scrollbar="true"] .local-tab-container *::-webkit-scrollbar-track,
-html[data-custom-scrollbar="true"] .stremio-service-view::-webkit-scrollbar-track,
-html[data-custom-scrollbar="true"] .stremio-service-view *::-webkit-scrollbar-track,
 html[data-custom-scrollbar="true"] .streaming-service-view::-webkit-scrollbar-track,
 html[data-custom-scrollbar="true"] .streaming-service-view *::-webkit-scrollbar-track,
-html[data-custom-scrollbar="true"] .stremio-person-detail::-webkit-scrollbar-track,
-html[data-custom-scrollbar="true"] .stremio-person-detail *::-webkit-scrollbar-track,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay::-webkit-scrollbar-track,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay *::-webkit-scrollbar-track,
 html[data-custom-scrollbar="true"] .h-category-strip__scroll::-webkit-scrollbar-track,
@@ -1209,12 +973,8 @@ html[data-custom-scrollbar="true"] .playlists-view::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .playlists-view *::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .local-tab-container::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .local-tab-container *::-webkit-scrollbar-thumb,
-html[data-custom-scrollbar="true"] .stremio-service-view::-webkit-scrollbar-thumb,
-html[data-custom-scrollbar="true"] .stremio-service-view *::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .streaming-service-view::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .streaming-service-view *::-webkit-scrollbar-thumb,
-html[data-custom-scrollbar="true"] .stremio-person-detail::-webkit-scrollbar-thumb,
-html[data-custom-scrollbar="true"] .stremio-person-detail *::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay *::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .h-category-strip__scroll::-webkit-scrollbar-thumb,
@@ -1261,15 +1021,9 @@ html[data-custom-scrollbar="true"] .playlists-view:hover *::-webkit-scrollbar-th
 html[data-custom-scrollbar="true"] .local-tab-container:hover::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .local-tab-container *::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .local-tab-container:hover *::-webkit-scrollbar-thumb,
-html[data-custom-scrollbar="true"] .stremio-service-view:hover::-webkit-scrollbar-thumb,
-html[data-custom-scrollbar="true"] .stremio-service-view *::-webkit-scrollbar-thumb:hover,
-html[data-custom-scrollbar="true"] .stremio-service-view:hover *::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .streaming-service-view:hover::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .streaming-service-view *::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .streaming-service-view:hover *::-webkit-scrollbar-thumb,
-html[data-custom-scrollbar="true"] .stremio-person-detail:hover::-webkit-scrollbar-thumb,
-html[data-custom-scrollbar="true"] .stremio-person-detail *::-webkit-scrollbar-thumb:hover,
-html[data-custom-scrollbar="true"] .stremio-person-detail:hover *::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay:hover::-webkit-scrollbar-thumb,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay *::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay:hover *::-webkit-scrollbar-thumb,
@@ -1312,12 +1066,8 @@ html[data-custom-scrollbar="true"] .playlists-view::-webkit-scrollbar-thumb:hove
 html[data-custom-scrollbar="true"] .playlists-view *::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .local-tab-container::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .local-tab-container *::-webkit-scrollbar-thumb:hover,
-html[data-custom-scrollbar="true"] .stremio-service-view::-webkit-scrollbar-thumb:hover,
-html[data-custom-scrollbar="true"] .stremio-service-view *::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .streaming-service-view::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .streaming-service-view *::-webkit-scrollbar-thumb:hover,
-html[data-custom-scrollbar="true"] .stremio-person-detail::-webkit-scrollbar-thumb:hover,
-html[data-custom-scrollbar="true"] .stremio-person-detail *::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .vod-cast-detail-overlay *::-webkit-scrollbar-thumb:hover,
 html[data-custom-scrollbar="true"] .h-category-strip__scroll::-webkit-scrollbar-thumb:hover,
@@ -1342,8 +1092,6 @@ html[data-custom-scrollbar="true"] .movie-detail *::-webkit-scrollbar-thumb:hove
   background: var(--scrollbar-hover-color, var(--accent-primary, #A48FD8)) !important;
 }
 
-
-
 /* ─── Hide Horizontal Scrollbars on Carousels & Rows ─────────────────────────── */
 .carousel__scroll-container::-webkit-scrollbar,
 .carousel__scroll-container::-webkit-scrollbar:horizontal,
@@ -1353,10 +1101,6 @@ html[data-custom-scrollbar="true"] .movie-detail *::-webkit-scrollbar-thumb:hove
 .movie-detail__cast-row::-webkit-scrollbar:horizontal,
 .series-detail__cast-row::-webkit-scrollbar,
 .series-detail__cast-row::-webkit-scrollbar:horizontal,
-.stremio-carousel::-webkit-scrollbar,
-.stremio-carousel::-webkit-scrollbar:horizontal,
-.nuvio-carousel::-webkit-scrollbar,
-.nuvio-carousel::-webkit-scrollbar:horizontal,
 .streaming-service-view__items::-webkit-scrollbar,
 .streaming-service-view__items::-webkit-scrollbar:horizontal,
 html[data-custom-scrollbar="true"] .carousel__scroll-container::-webkit-scrollbar,
@@ -1377,5 +1121,4 @@ html[data-custom-scrollbar="true"] .series-detail__cast-row,
 html[data-custom-scrollbar="true"] .streaming-service-view__items {
   scrollbar-width: none !important;
 }
-
 

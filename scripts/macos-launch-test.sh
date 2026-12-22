@@ -1,0 +1,165 @@
+#!/bin/bash
+# Installs the app from its DMG, starts it with a saved playlist, plays a generated
+# test stream and checks it stays up. Screenshots and logs land in the evidence folder.
+# CI only: it replaces /Applications/Solapuri Streams.app and the app's saved data.
+#
+# Usage: macos-launch-test.sh <new.dmg> <evidence-dir> [previous-release.dmg]
+# With a previous release, it runs first so the new version starts on its data.
+set -uo pipefail
+
+NEW_DMG="${1:?new dmg}"
+OUT="${2:?evidence dir}"
+OLD_DMG="${3:-}"
+
+[ -n "${CI:-}" ] || { echo "Refusing to run outside CI: it wipes the app's data." >&2; exit 1; }
+
+APP="/Applications/Solapuri Streams.app"
+ID="solapuristreams.iptv18.top"
+DATA="$HOME/Library/Application Support/$ID"
+LOGS="$HOME/Library/Logs/$ID"
+CRASHES="$HOME/Library/Logs/DiagnosticReports"
+PORT=8099
+FAILED=0
+
+mkdir -p "$OUT" "$CRASHES"
+OUT="$(cd "$OUT" && pwd)"
+WORK="$(mktemp -d)"
+trap 'kill $(jobs -p) 2>/dev/null' EXIT
+
+pass() { echo "PASS  $1" | tee -a "$OUT/result.txt"; }
+fail() { echo "FAIL  $1" | tee -a "$OUT/result.txt"; FAILED=1; }
+note() { echo "note  $1" | tee -a "$OUT/result.txt"; }
+check() { local name="$1"; shift; if "$@" >/dev/null 2>&1; then pass "$name"; else fail "$name"; fi; }
+shot() { screencapture -x "$OUT/$1.png" || note "screenshot $1 failed"; }
+
+main_exe() { /usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Contents/Info.plist"; }
+app_pid() { pgrep -f "$APP/Contents/MacOS/$(main_exe)" | head -1; }
+window_count() { osascript -e "tell application \"System Events\" to count windows of (first process whose unix id is $(app_pid))" 2>&1; }
+ui() { osascript -e "tell application \"System Events\" to tell (first process whose unix id is $(app_pid)) to $1" 2>&1; }
+
+install_dmg() {
+  local mnt="$WORK/mnt"
+  mkdir -p "$mnt"
+  hdiutil attach "$1" -nobrowse -readonly -mountpoint "$mnt" >/dev/null || return 1
+  rm -rf "$APP"
+  cp -R "$mnt/Solapuri Streams.app" /Applications/
+  hdiutil detach "$mnt" >/dev/null
+}
+
+quit_app() {
+  osascript -e "tell application id \"$ID\" to quit" >/dev/null 2>&1
+  for _ in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(app_pid)" ] && return 0; sleep 1; done
+  pkill -9 -f "$APP/Contents/MacOS/" || true
+  return 1
+}
+
+sw_vers | tee "$OUT/result.txt"
+
+# --- test stream, made with the app's own ffmpeg ---------------------------------
+install_dmg "$NEW_DMG" || { fail "install from the DMG"; exit 1; }
+pass "install from the DMG"
+MACOS="$APP/Contents/MacOS"
+check "code signature is intact" codesign --verify --deep --strict "$APP"
+check "bundled ffmpeg runs" "$MACOS/ffmpeg" -version
+check "bundled yt-dlp runs" "$MACOS/yt-dlp" --version
+check "bundled mpv runs" "$MACOS/mpv" --version
+
+mkdir -p "$WORK/www"
+"$MACOS/ffmpeg" -v error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440 \
+  -t 180 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -f mpegts "$WORK/www/test.ts" \
+  || fail "ffmpeg makes the test stream"
+printf '#EXTM3U\n#EXTINF:-1 group-title="Test",Test Channel\nhttp://127.0.0.1:%s/test.ts\n' "$PORT" > "$WORK/www/list.m3u"
+python3 -u -m http.server "$PORT" --bind 127.0.0.1 --directory "$WORK/www" > "$OUT/http.log" 2>&1 &
+sleep 2
+check "bundled mpv plays the stream" "$MACOS/mpv" --no-config --vo=null --ao=null --frames=50 "http://127.0.0.1:$PORT/test.ts"
+: > "$OUT/http.log"
+
+# Newest macOS each bundled file needs: the app cannot run on anything older.
+for f in "$MACOS"/* "$APP/Contents/Frameworks"/*.dylib; do
+  printf '%s %s\n' "$(vtool -show-build "$f" 2>/dev/null | awk '/minos|version [0-9]/{print $2; exit}')" "$(basename "$f")"
+done | sort -V > "$OUT/minimum-macos.txt"
+note "highest minimum macOS in the bundle: $(tail -1 "$OUT/minimum-macos.txt")"
+
+# --- saved data: one playlist, reopen the last channel ---------------------------
+rm -rf "$DATA" "$LOGS"
+mkdir -p "$DATA"
+cat > "$DATA/.settings.dat" <<JSON
+{
+  "sources": [{"id": "ci", "name": "CI playlist", "type": "m3u", "url": "http://127.0.0.1:$PORT/list.m3u", "enabled": true}],
+  "settings": {
+    "rememberLastChannels": true,
+    "reopenLastOnStartup": true,
+    "minimizeToTray": true,
+    "savedLayoutState": {
+      "layout": "main",
+      "mainChannel": {"channelName": "Test Channel", "channelUrl": "http://127.0.0.1:$PORT/test.ts", "sourceName": "ci"},
+      "slots": []
+    }
+  }
+}
+JSON
+
+# --- previous release first, so the new one upgrades real data --------------------
+if [ -n "$OLD_DMG" ]; then
+  if install_dmg "$OLD_DMG"; then
+    open "$APP"
+    sleep 25
+    if [ -n "$(app_pid)" ]; then note "previous release starts here"; else note "previous release does NOT start here"; fi
+    shot "0-previous-release"
+    quit_app || true
+    cp -R "$LOGS" "$OUT/logs-previous" 2>/dev/null || true
+    rm -rf "$LOGS"
+  fi
+  install_dmg "$NEW_DMG" || fail "install over the previous release"
+  : > "$OUT/http.log"
+fi
+find "$CRASHES" -type f -delete
+
+# --- the new version --------------------------------------------------------------
+open "$APP" || fail "open the app"
+sleep 30
+shot "1-started"
+if [ -n "$(app_pid)" ]; then pass "app is running after 30 s"; else fail "app is running after 30 s"; fi
+note "windows on screen: $(window_count)"
+
+LOG="$(find "$LOGS" -name '*.log' 2>/dev/null | head -1)"
+has_log() { grep -q "$1" "$LOG"; }
+check "database opened" has_log "Database ready"
+check "video engine started" has_log "libmpv initialized successfully"
+check "video surface attached to the window" has_log "macOS render installed OK"
+check "playlist was loaded" grep -q "GET /list.m3u" "$OUT/http.log"
+check "saved channel started playing" grep -q "GET /test.ts" "$OUT/http.log"
+
+# Window behaviour (needs Accessibility, which CI images grant; otherwise just noted).
+note "resize: $(ui 'set size of window 1 to {900, 600}')"
+sleep 4
+shot "2-resized"
+note "full screen: $(ui 'set value of attribute "AXFullScreen" of window 1 to true')"
+sleep 6
+shot "3-full-screen"
+note "leave full screen: $(ui 'set value of attribute "AXFullScreen" of window 1 to false')"
+sleep 6
+note "close button: $(ui 'click (first button of window 1 whose subrole is "AXCloseButton")')"
+sleep 3
+note "windows after closing to the menu bar: $(window_count)"
+if [ -n "$(app_pid)" ]; then pass "app stays running when closed to the menu bar"; else fail "app stays running when closed to the menu bar"; fi
+open "$APP"
+sleep 4
+note "windows after a Dock click: $(window_count)"
+shot "4-reopened"
+
+if [ -n "$(app_pid)" ]; then pass "app is still running at the end"; else fail "app is still running at the end"; fi
+if quit_app; then pass "app quits cleanly"; else fail "app quits cleanly"; fi
+
+sleep 5
+cp -R "$LOGS" "$OUT/logs" 2>/dev/null || true
+if ls "$CRASHES" | grep -qi solapuri; then
+  cp "$CRASHES"/*olapuri* "$OUT/"
+  fail "no crash reports"
+else
+  pass "no crash reports"
+fi
+
+echo "=== app log ==="
+[ -n "$LOG" ] && tail -80 "$LOG"
+exit "$FAILED"

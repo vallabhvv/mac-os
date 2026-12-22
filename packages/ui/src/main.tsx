@@ -1,3 +1,6 @@
+// Must be the first import: moves storage keys from the v1.0.0 prefix before
+// any other module reads them.
+import './services/legacyKeys';
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';

@@ -76,14 +76,8 @@ export function dispatchAppEvent(name: string, detail: Record<string, any>) {
 }
 
 /* ---------------------------------------------------------------------------
-   Simkl / category-visibility settings (service-shaped partials).
+   Category-visibility settings (service-shaped partials).
    --------------------------------------------------------------------------- */
-
-export interface SimklSettings {
-  simklEnabled: boolean;
-  simklAccessToken: string | null;
-  simklScrobbleEnabled: boolean;
-}
 
 export interface CategorySettings {
   showAllChannels: boolean;
@@ -296,12 +290,6 @@ export interface SettingsState {
   autoBackupDirectory: string;
   setAutoBackupSettings: (partial: Partial<AutoBackupSettings>) => void;
 
-  // Streaming catalogs (TMDB-powered Netflix-style rows)
-  streamingCatalogsEnabled: boolean;
-  setStreamingCatalogsEnabled: (enabled: boolean) => void;
-  enabledStreamingServices: string[];
-  setEnabledStreamingServices: (services: string[]) => void;
-
   // VOD trailer preferences (per-session pick persists app-wide)
   trailerSource: TrailerSource;
   setTrailerSource: (source: TrailerSource) => void;
@@ -329,12 +317,6 @@ export interface SettingsState {
   setMovieGenresEnabled: (genres: number[]) => void;
   seriesGenresEnabled: number[];
   setSeriesGenresEnabled: (genres: number[]) => void;
-
-  // Simkl integration
-  simklEnabled: boolean;
-  simklAccessToken: string | null;
-  simklScrobbleEnabled: boolean;
-  setSimklSettings: (partial: Partial<SimklSettings>) => void;
 
   // TV calendar auto-sync
   tvCalendarAutoSync: boolean;
@@ -1346,19 +1328,19 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   setCatchupStartPadding: (padding) => {
     set({ catchupStartPadding: padding });
     persistSettings({ catchupStartPadding: padding }, true);
-    dispatchAppEvent('ynotv:catchup-settings-changed', { catchupStartPadding: padding });
+    dispatchAppEvent('solapuri:catchup-settings-changed', { catchupStartPadding: padding });
   },
   catchupEndPadding: 0,
   setCatchupEndPadding: (padding) => {
     set({ catchupEndPadding: padding });
     persistSettings({ catchupEndPadding: padding }, true);
-    dispatchAppEvent('ynotv:catchup-settings-changed', { catchupEndPadding: padding });
+    dispatchAppEvent('solapuri:catchup-settings-changed', { catchupEndPadding: padding });
   },
   catchupContinuePlaying: false,
   setCatchupContinuePlaying: (continuePlaying) => {
     set({ catchupContinuePlaying: continuePlaying });
     persistSettings({ catchupContinuePlaying: continuePlaying });
-    dispatchAppEvent('ynotv:catchup-settings-changed', { catchupContinuePlaying: continuePlaying });
+    dispatchAppEvent('solapuri:catchup-settings-changed', { catchupContinuePlaying: continuePlaying });
   },
 
   // VOD
@@ -1366,31 +1348,31 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   setVodAutoPlayNextEpisode: (enabled) => {
     set({ vodAutoPlayNextEpisode: enabled });
     persistSettings({ vodAutoPlayNextEpisode: enabled });
-    dispatchAppEvent('ynotv:vod-settings-changed', { vodAutoPlayNextEpisode: enabled });
+    dispatchAppEvent('solapuri:vod-settings-changed', { vodAutoPlayNextEpisode: enabled });
   },
   vodShowSourceBadge: false,
   setVodShowSourceBadge: (enabled) => {
     set({ vodShowSourceBadge: enabled });
     persistSettings({ vodShowSourceBadge: enabled });
-    dispatchAppEvent('ynotv:vod-settings-changed', { vodShowSourceBadge: enabled });
+    dispatchAppEvent('solapuri:vod-settings-changed', { vodShowSourceBadge: enabled });
   },
   blurUnwatchedEpisodes: false,
   setBlurUnwatchedEpisodes: (enabled) => {
     set({ blurUnwatchedEpisodes: enabled });
     persistSettings({ blurUnwatchedEpisodes: enabled });
-    dispatchAppEvent('ynotv:vod-settings-changed', { blurUnwatchedEpisodes: enabled });
+    dispatchAppEvent('solapuri:vod-settings-changed', { blurUnwatchedEpisodes: enabled });
   },
   useScrollwheelSeek: false,
   setUseScrollwheelSeek: (enabled) => {
     set({ useScrollwheelSeek: enabled });
     persistSettings({ useScrollwheelSeek: enabled });
-    dispatchAppEvent('ynotv:vod-settings-changed', { useScrollwheelSeek: enabled });
+    dispatchAppEvent('solapuri:vod-settings-changed', { useScrollwheelSeek: enabled });
   },
   useScrollwheelSeekInvert: false,
   setUseScrollwheelSeekInvert: (enabled) => {
     set({ useScrollwheelSeekInvert: enabled });
     persistSettings({ useScrollwheelSeekInvert: enabled });
-    dispatchAppEvent('ynotv:vod-settings-changed', { useScrollwheelSeekInvert: enabled });
+    dispatchAppEvent('solapuri:vod-settings-changed', { useScrollwheelSeekInvert: enabled });
   },
   // Stalker (MAC portal) VOD lazy-load preferences: how many pages are
   // fetched in parallel when a VOD category is opened (default 4), and how
@@ -1419,31 +1401,31 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   setFailoverGroupShowSource: (enabled) => {
     set({ failoverGroupShowSource: enabled });
     persistSettings({ failoverGroupShowSource: enabled });
-    dispatchAppEvent('ynotv:livetv-settings-changed', { failoverGroupShowSource: enabled });
+    dispatchAppEvent('solapuri:livetv-settings-changed', { failoverGroupShowSource: enabled });
   },
   failoverAlwaysPlayPrimary: false,
   setFailoverAlwaysPlayPrimary: (enabled) => {
     set({ failoverAlwaysPlayPrimary: enabled });
     persistSettings({ failoverAlwaysPlayPrimary: enabled });
-    dispatchAppEvent('ynotv:livetv-settings-changed', { failoverAlwaysPlayPrimary: enabled });
+    dispatchAppEvent('solapuri:livetv-settings-changed', { failoverAlwaysPlayPrimary: enabled });
   },
   failoverKeepView: false,
   setFailoverKeepView: (enabled) => {
     set({ failoverKeepView: enabled });
     persistSettings({ failoverKeepView: enabled });
-    dispatchAppEvent('ynotv:livetv-settings-changed', { failoverKeepView: enabled });
+    dispatchAppEvent('solapuri:livetv-settings-changed', { failoverKeepView: enabled });
   },
   showFailoverLiveTvWidget: true,
   setShowFailoverLiveTvWidget: (enabled) => {
     set({ showFailoverLiveTvWidget: enabled });
     persistSettings({ showFailoverLiveTvWidget: enabled });
-    dispatchAppEvent('ynotv:livetv-settings-changed', { showFailoverLiveTvWidget: enabled });
+    dispatchAppEvent('solapuri:livetv-settings-changed', { showFailoverLiveTvWidget: enabled });
   },
   showFailoverMediaBarWidget: true,
   setShowFailoverMediaBarWidget: (enabled) => {
     set({ showFailoverMediaBarWidget: enabled });
     persistSettings({ showFailoverMediaBarWidget: enabled });
-    dispatchAppEvent('ynotv:livetv-settings-changed', { showFailoverMediaBarWidget: enabled });
+    dispatchAppEvent('solapuri:livetv-settings-changed', { showFailoverMediaBarWidget: enabled });
   },
 
   // Custom scrollbar
@@ -1480,21 +1462,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     persistSettings({ globalEpgLinks: links });
   },
 
-  // Streaming catalogs — setters dispatch the legacy event so any remaining
-  // listener (or future code) still gets notified.
-  streamingCatalogsEnabled: true,
-  setStreamingCatalogsEnabled: (enabled) => {
-    set({ streamingCatalogsEnabled: enabled });
-    persistSettings({ streamingCatalogsEnabled: enabled });
-    dispatchAppEvent('ynotv:streaming-catalogs-changed', {});
-  },
-  enabledStreamingServices: ['netflix', 'disney', 'hulu', 'prime', 'apple', 'max', 'paramount', 'peacock'],
-  setEnabledStreamingServices: (services) => {
-    set({ enabledStreamingServices: services });
-    persistSettings({ enabledStreamingServices: services });
-    dispatchAppEvent('ynotv:streaming-catalogs-changed', {});
-  },
-
   // VOD trailer preferences
   trailerSource: 'source',
   setTrailerSource: (source) => {
@@ -1507,13 +1474,13 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     persistSettings({ trailerPlayerMode: mode });
   },
 
-  // Metadata APIs — setTmdbApiKey dispatches the legacy event so Nuvio-sync
-  // listeners and other consumers still get notified.
+  // Metadata APIs — setTmdbApiKey dispatches an event so listeners
+  // (VOD metadata, artwork) refresh when the key changes.
   tmdbApiKey: '',
   setTmdbApiKey: (key) => {
     set({ tmdbApiKey: key });
     persistSettings({ tmdbApiKey: key });
-    dispatchAppEvent('ynotv:tmdb-key-changed', {});
+    dispatchAppEvent('solapuri:tmdb-key-changed', {});
   },
   tmdbLanguage: cachedSettings?.tmdbLanguage ?? 'en-US',
   setTmdbLanguage: (language) => {
@@ -1555,19 +1522,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     persistSettings({ seriesGenresEnabled: genres });
   },
 
-  // Simkl integration
-  simklEnabled: false,
-  simklAccessToken: null,
-  simklScrobbleEnabled: false,
-  setSimklSettings: (partial) => {
-    const patch: Record<string, any> = {};
-    if (partial.simklEnabled !== undefined) patch.simklEnabled = partial.simklEnabled;
-    if (partial.simklAccessToken !== undefined) patch.simklAccessToken = partial.simklAccessToken;
-    if (partial.simklScrobbleEnabled !== undefined) patch.simklScrobbleEnabled = partial.simklScrobbleEnabled;
-    set(patch);
-    persistSettings(patch);
-  },
-
   // TV calendar auto-sync
   tvCalendarAutoSync: true,
   setTvCalendarAutoSync: (enabled) => {
@@ -1599,7 +1553,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     set(patch);
     persistSettings(patch);
     if (Object.keys(patch).length > 0) {
-      dispatchAppEvent('ynotv:category-settings-changed', patch);
+      dispatchAppEvent('solapuri:category-settings-changed', patch);
     }
   },
   collapseSourceCategoriesOnStartup: true,
@@ -1624,7 +1578,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     set(patch);
     persistSettings(patch);
     if (Object.keys(patch).length > 0) {
-      dispatchAppEvent('ynotv:vod-navigation-settings-changed', patch);
+      dispatchAppEvent('solapuri:vod-navigation-settings-changed', patch);
     }
   },
 
@@ -1645,7 +1599,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     set(patch);
     persistSettings(patch, true); // debounced — the old Settings writers used debouncedUpdateSettings
     if (Object.keys(patch).length > 0) {
-      dispatchAppEvent('ynotv:retry-settings-changed', patch);
+      dispatchAppEvent('solapuri:retry-settings-changed', patch);
     }
   },
 
@@ -1671,7 +1625,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     if (partial.directory !== undefined) patch.autoBackupDirectory = partial.directory;
     set(patch);
     persistSettings(patch);
-    dispatchAppEvent('ynotv:auto-backup-settings-changed', {});
+    dispatchAppEvent('solapuri:auto-backup-settings-changed', {});
   },
 
   // EPG cosmetic classes (load-time only — hydrated from settings, no setters)

@@ -365,6 +365,7 @@ export const ChannelRow = memo(function ChannelRow({
             }
 
             const clampedProgram = progEndMs !== originalEndMs ? { ...program, end: new Date(progEndMs) } : program;
+
             const isCatchupAvailable = Boolean(channel.tv_archive) || channel.tv_archive === 1;
 
             return (

@@ -2,8 +2,8 @@
  * categorySortRules.ts
  *
  * Canonical ordering rules for the LiveTV sidebar (CategoryStrip), extracted
- * verbatim from its inline sort blocks so the phone-remote companion tree can
- * reuse them and provably produce the same order. Keep this module free of
+ * verbatim from its inline sort blocks so other views can reuse them and
+ * provably produce the same order. Keep this module free of
  * React/DOM/tauri dependencies so it runs under vitest.
  */
 

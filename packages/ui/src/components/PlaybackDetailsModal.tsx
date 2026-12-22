@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { StremioMeta, StremioVideo } from '../types/stremio';
+import type { MediaMeta } from '../types/mediaMeta';
 import type { VodPlayInfo } from '../types/media';
-import { useLazyStremioCast, type StremioCastMember } from '../hooks/useLazyStremioCast';
-import { useLazyStremioRecommendations, type RecommendationItem } from '../hooks/useLazyStremioRecommendations';
+import { useLazyTmdbCast, type CastMember } from '../hooks/useLazyTmdbCast';
+import { useLazyTmdbRecommendations, type RecommendationItem } from '../hooks/useLazyTmdbRecommendations';
 import { useActiveTmdbToken } from '../hooks/useTmdbLists';
 import { useMovie, useSeriesById, useSeriesDetails } from '../hooks/useVod';
 import { useLazySeriesExtras } from '../hooks/useLazySeriesExtras';
@@ -14,7 +14,6 @@ export interface PlaybackDetailsModalProps {
   open: boolean;
   onClose: () => void;
   playbackSourceView?: 'movies' | 'series' | null;
-  stremioMeta?: StremioMeta | null;
   vodInfo?: VodPlayInfo | null;
   onOpenAppDetails?: () => void;
   onPlayVodInfo?: (info: VodPlayInfo) => void;
@@ -273,7 +272,6 @@ function VodEpisodesSection({
 export function PlaybackDetailsModal({
   open,
   onClose,
-  stremioMeta,
   vodInfo,
   onOpenAppDetails,
   onPlayVodInfo,
@@ -287,10 +285,8 @@ export function PlaybackDetailsModal({
   // If the caller didn't provide a usable backdrop (some playback entry points
   // only carry a raw provider path), look the item up and lazy-fetch a real
   // backdrop from TMDB/TVMaze so the banner always has a chance to load.
-  const explicitBackdrop = vodInfo?.backdropUrl || null;
-  const needsLazyBackdrop =
-    !stremioMeta?.background &&
-    !(explicitBackdrop && /^https?:\/\//i.test(explicitBackdrop));
+  const explicitBackdrop = vodInfo?.backdropUrl;
+  const needsLazyBackdrop = !(explicitBackdrop && /^https?:\/\//i.test(explicitBackdrop));
   const { series: vodSeriesForBackdrop } = useSeriesById(
     needsLazyBackdrop && vodInfo?.type === 'series' && vodInfo?.seriesId ? vodInfo.seriesId : null
   );
@@ -327,35 +323,29 @@ export function PlaybackDetailsModal({
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [open, view, onClose]);
 
-  // Derived metadata from StremioMeta or VodPlayInfo
-  const title = stremioMeta?.name || vodInfo?.title || t('unknownTitle');
-  const poster = stremioMeta?.poster || vodInfo?.posterUrl || null;
+  // Derived metadata from VodPlayInfo
+  const title = vodInfo?.title || t('unknownTitle');
+  const poster = vodInfo?.posterUrl || null;
   // A raw relative path (e.g. a provider backdrop_path passed without an
   // absolute base) would render as a broken image — prefer the lazy-fetched
   // URL in that case. Last resort: the poster/cover so the banner isn't empty.
   const backdrop =
-    stremioMeta?.background ||
     (explicitBackdrop && /^https?:\/\//i.test(explicitBackdrop) ? explicitBackdrop : null) ||
     lazyBackdropUrl ||
     vodSeriesForBackdrop?.cover ||
     vodMovieForBackdrop?.stream_icon ||
     explicitBackdrop ||
     null;
-  const overview =
-    stremioMeta?.description ||
-    vodInfo?.plot ||
-    '';
-  const year = stremioMeta?.year || vodInfo?.year || '';
-  const imdbRating = stremioMeta?.imdbRating || null;
-  const genres = stremioMeta?.genres || [];
+  const overview = vodInfo?.plot || '';
+  const year = vodInfo?.year || '';
+  const imdbRating: string | null = null;
+  const genres: string[] = [];
   const isSeries =
-    stremioMeta?.type === 'series' ||
     vodInfo?.type === 'series' ||
     Boolean(vodInfo?.seriesId && vodInfo.seriesId.length > 0);
 
-  // Construct StremioMeta object for cast/rec hooks if using VodPlayInfo
-  const metaForHooks: StremioMeta | null = useMemo(() => {
-    if (stremioMeta) return stremioMeta;
+  // Metadata object for the TMDB cast/recommendation hooks
+  const metaForHooks: MediaMeta | null = useMemo(() => {
     if (vodInfo) {
       return {
         id: vodInfo.imdbId || vodInfo.mediaId || vodInfo.title,
@@ -368,10 +358,10 @@ export function PlaybackDetailsModal({
       };
     }
     return null;
-  }, [stremioMeta, vodInfo]);
+  }, [vodInfo]);
 
-  const { cast } = useLazyStremioCast(metaForHooks, tmdbToken);
-  const { items: recommendations } = useLazyStremioRecommendations(metaForHooks, tmdbToken);
+  const { cast } = useLazyTmdbCast(metaForHooks, tmdbToken);
+  const { items: recommendations } = useLazyTmdbRecommendations(metaForHooks, tmdbToken);
 
   if (!open) return null;
 
@@ -576,7 +566,7 @@ export function PlaybackDetailsModal({
               {/* Cast Section */}
               {cast && cast.length > 0 && (
                 <RailWithControls title={t('cast')}>
-                  {cast.slice(0, 24).map((c: StremioCastMember) => (
+                  {cast.slice(0, 24).map((c: CastMember) => (
                     <div key={c.id} className="playback-details-cast-card">
                       <div className="playback-details-cast-photo-wrap">
                         {c.photo ? (

@@ -360,7 +360,6 @@
     margin-top: 2px;
     /* Create new stacking context so content scrolls under sticky header */
 
-
 }
 
 .vertical-sidebar__item.nested {

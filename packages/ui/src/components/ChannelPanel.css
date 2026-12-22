@@ -37,7 +37,6 @@
   padding-left: var(--category-strip-content-width, 240px);
 }
 
-
 /* Current Time Indicator - Vertical line with dot */
 .guide-current-time-indicator {
   position: absolute;
@@ -529,9 +528,6 @@
   display: flex;
   align-items: center;
 }
-
-
-
 
 .guide-top-section.alternate-view .guide-info-pane {
   position: relative;
@@ -1371,7 +1367,6 @@
   color: var(--guide-row-current-name-hover-color, inherit);
 }
 
-
 /* Left accent glow bar on the currently playing channel (v2/v3 via tokens) */
 .guide-channel-row.currently-playing::before {
   content: var(--guide-row-current-bar-content, none);
@@ -1439,12 +1434,6 @@ html.epg-highlight-border-current .guide-channel-row.currently-playing::after {
 }
 
 /* Recording indicator at top right of channel box */
-.channel-recording-indicator {
-  position: absolute;
-  top: 4px;
-  right: 8px;
-  z-index: 5;
-}
 
 /* Metadata badge container at bottom right of channel box */
 .channel-row-metadata {
@@ -1688,7 +1677,6 @@ html.epg-rectangle-logos .logo-placeholder {
   color: var(--guide-name-hover-color, inherit);
 }
 
-
 @keyframes scroll-text {
   0% {
     transform: translateX(0);
@@ -1818,9 +1806,6 @@ html.epg-disable-channel-fade .guide-channels {
   font-size: 0.9em;
 }
 
-/* Scroll to Top button (Nuvio-style) for the virtualized search results.
-   Anchored to the bottom-right of the results area; appears once the active
-   tab's scroller is scrolled down. */
 .guide-scroll-top {
   position: absolute;
   bottom: 24px;
@@ -2299,15 +2284,6 @@ html.epg-disable-channel-fade .guide-channels {
 }
 
 /* Recording indicator for search results */
-.search-program-slot.is-recording {
-  background: linear-gradient(145deg, rgba(239, 68, 68, 0.18) 0%, rgba(239, 68, 68, 0.05) 100%);
-  border-color: rgba(239, 68, 68, 0.5);
-}
-
-.search-program-slot.is-recording:hover {
-  background: linear-gradient(145deg, rgba(239, 68, 68, 0.24) 0%, rgba(239, 68, 68, 0.08) 100%);
-  border-color: rgba(239, 68, 68, 0.7);
-}
 
 .search-program-slot.is-scheduled {
   background: rgba(255, 255, 255, 0.04);
@@ -2849,10 +2825,7 @@ html.epg-disable-channel-fade .guide-channels {
   .guide-channel-number {
     font-size: 0.7rem !important;
   }
-  .channel-recording-indicator {
-    width: 6px;
-    height: 6px;
-  }
+  
 
   /* Program Block cell details */
   .program-block {
@@ -3692,8 +3665,6 @@ html[data-theme]:has(.guide-transparent-mode) .category-strip {
   color: var(--accent-primary, #A48FD8);
 }
 
-/* Program schedule list (3-column style: times + title + description) with a
-   Nuvio-style glowing scrollbar that lights up when hovered */
 .guide-alt-schedule {
   flex: 1;
   min-height: 0;

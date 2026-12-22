@@ -80,7 +80,8 @@ export function MetadataBadge({
     const epgMetadataBadgeFhdLabels = useSettingsStore((s) => s.epgMetadataBadgeFhdLabels) ?? false;
     const epgMetadataBadgeSound = useSettingsStore((s) => s.epgMetadataBadgeSound) ?? true;
     // Average bitrate badges are configurable per location (EPG, channel info
-    // overlay, search results, failover) so users can enable them only where needed.
+    // overlay, search results, failover) so users can
+    // enable them only where needed.
     const locationVideoBitrate = useSettingsStore((s) =>
         location === 'overlay' ? (s.epgMetadataBadgeBitrateOverlay ?? false)
         : location === 'search' ? (s.epgMetadataBadgeBitrateSearch ?? false)
@@ -100,6 +101,10 @@ export function MetadataBadge({
     const effectiveShowVideoBitrate = showVideoBitrate ?? showBitrate ?? locationVideoBitrate;
     const effectiveShowAudioBitrate = showAudioBitrate ?? locationAudioBitrate;
 
+    // Narrow channel lists (failover groups, watch dropdown) render the badge
+    // as a single inline row so it fits on one line under the channel name —
+    // no need for the two-line split the EPG grid uses. Surfaces opt in via the
+    // singleLine prop.
     const useSingleLine = singleLine ?? false;
 
     // Load metadata on mount and when streamId or refreshKey changes (bypassing in-memory cache when refreshed)

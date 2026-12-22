@@ -30,6 +30,7 @@ import { SubtitleDiagnosticsModal } from './SubtitleDiagnosticsModal';
 import { cleanTitleForSearch } from '../utils/cleanTitle';
 import { db } from '../db';
 import { fetchVodProviderTmdbId } from '../db/sync';
+import type { VodPlayInfo } from '../types/media';
 import './SubtitleControlModal.css';
 
 interface Track {
@@ -157,11 +158,13 @@ function getTrackLanguage(track: Track): string {
 }
 
 function parseExternalTrack(
-  filePath: string
+  filePath: string,
+  trackTitle?: string,
+  trackLang?: string
 ): { label: string; origin: string } {
   const parts = filePath.split(/[/\\]/);
   const base = parts[parts.length - 1];
-
+  
   if (base.startsWith('subsource__')) {
     const subParts = base.split('__');
     if (subParts.length >= 4) {
@@ -1198,8 +1201,15 @@ export function SubtitleControlModal({
 
   const allSubTracks = tracks.filter(t => t.type === 'sub');
 
+  // Languages the user can pick: the ones a track already exists for, plus
+  // every language the add-ons offer. The add-on half matters — a translation
+  // add-on can carry a language the release itself has no track for (Arabic on
+  // an English-only file), and the add-on rows are filtered by this selection,
+  // so without it those tracks could not be reached at all.
   const availableLangs = Array.from(
-    new Set(allSubTracks.map(t => getTrackLanguage(t)).filter(Boolean))
+    new Set([
+      ...allSubTracks.map(t => getTrackLanguage(t)),
+    ].filter(Boolean))
   ).map(code => ({
     code: code,
     label: LANG_LABELS[code] || code.toUpperCase(),
@@ -1214,7 +1224,7 @@ export function SubtitleControlModal({
 
   // Filter subtitle tracks for Column 2 based on selected language.
   // When subtitles are "off" list every loaded track. App-downloaded external
-  // tracks (opensubtitles__/subsource__) are ALWAYS shown so a
+  // tracks (opensubtitles__/subsource__...) are ALWAYS shown so a
   // downloaded subtitle never disappears from the list just because the active
   // language filter (e.g. the default language) differs from its own language.
   const filteredSubTracks = searchLang === 'off'
@@ -1352,7 +1362,7 @@ export function SubtitleControlModal({
                 </button>
                 {filteredSubTracks.map((track) => {
                   const info = track.external && track['external-filename']
-                    ? parseExternalTrack(track['external-filename'])
+                    ? parseExternalTrack(track['external-filename'], track.title, track.lang)
                     : { label: track.title || t('trackLabel', { id: track.id }), origin: t('embedded') };
                   
                   return (

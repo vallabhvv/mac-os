@@ -84,8 +84,11 @@ export interface SubtitleAutoSelectPlan {
 /**
  * Decide what the settling poll does with subtitles this tick.
  *
- * With no intent a track-count change re-arms auto-select for the whole settling
- * window. With an intent the rule stands down: the user's choice is what plays.
+ * With no intent this is exactly the pre-existing behaviour: a track-count
+ * change re-arms auto-select for the whole settling window.
+ *
+ * With an intent this rule stands down: the user's choice is what plays, so
+ * there is nothing to re-evaluate.
  */
 export function planSubtitleAutoSelect(signals: SubtitleAutoSelectSignals): SubtitleAutoSelectPlan {
   if (signals.intent !== null) {

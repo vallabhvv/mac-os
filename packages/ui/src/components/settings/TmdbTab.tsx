@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { validateAccessToken } from '../../services/tmdb';
 import { validateRpdbApiKey, getRpdbTier, rpdbSupportsBackdrops } from '../../services/rpdb';
-import { SERVICES, type StreamingService } from '../../constants/streamingProviders';
 import { useSettingsStore } from '../../stores/settingsStore';
 import './PlaybackTab.css'; // Reuse existing tab styles
 
@@ -64,10 +63,6 @@ interface TmdbTabProps {
   onRpdbKeyValidChange: (valid: boolean | null) => void;
   rpdbBackdropsEnabled: boolean;
   onRpdbBackdropsEnabledChange: (enabled: boolean) => void;
-  streamingCatalogsEnabled: boolean;
-  onStreamingCatalogsEnabledChange: (enabled: boolean) => void;
-  enabledStreamingServices: string[];
-  onEnabledStreamingServicesChange: (services: string[]) => void;
 }
 
 export function TmdbTab({
@@ -82,10 +77,6 @@ export function TmdbTab({
   onRpdbKeyValidChange,
   rpdbBackdropsEnabled,
   onRpdbBackdropsEnabledChange,
-  streamingCatalogsEnabled,
-  onStreamingCatalogsEnabledChange,
-  enabledStreamingServices,
-  onEnabledStreamingServicesChange,
 }: TmdbTabProps) {
   useTranslation();
   const tmdbLanguage = useSettingsStore((s) => s.tmdbLanguage);
@@ -114,7 +105,7 @@ export function TmdbTab({
     onApiKeyValidChange(isValid);
 
     if (isValid) {
-      // Store setter persists and dispatches `ynotv:tmdb-key-changed`.
+      // Store setter persists and dispatches `solapuri:tmdb-key-changed`.
       useSettingsStore.getState().setTmdbApiKey(tmdbApiKey);
     }
 
@@ -268,128 +259,6 @@ export function TmdbTab({
             <p className="form-hint" style={{ marginTop: '-8px' }}>
               {i18n.t('settings:tmdb.languageHint')}
             </p>
-
-            {/* Streaming Catalogs Section */}
-            <div className={`streaming-catalogs-section ${tmdbKeyValid !== true ? 'disabled' : ''}`} style={{ marginTop: '2rem' }}>
-              <div className="section-header" style={{ marginBottom: '12px' }}>
-                <h4 style={{ margin: 0, textTransform: 'uppercase', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.05em' }}>
-                  {i18n.t('settings:tmdb.catalogsTitle')}
-                </h4>
-              </div>
-
-              <div className="timeshift-settings" style={{ marginTop: 0 }}>
-                <div className="timeshift-toggle-row" style={{ padding: '8px 0', borderBottom: 'none' }}>
-                  <div className="timeshift-toggle-info">
-                    <span className="timeshift-toggle-label" style={{ color: tmdbKeyValid === true ? 'var(--text-primary)' : 'var(--text-muted)' }}>{i18n.t('settings:tmdb.enableStremioCatalogs')}</span>
-                    <span className="timeshift-toggle-sub">{i18n.t('settings:tmdb.enableStremioCatalogsSub')}</span>
-                  </div>
-                  <label className="toggle-switch" style={{ opacity: tmdbKeyValid === true ? 1 : 0.5, cursor: tmdbKeyValid === true ? 'pointer' : 'not-allowed' }}>
-                    <input
-                      type="checkbox"
-                      checked={streamingCatalogsEnabled}
-                      disabled={tmdbKeyValid !== true}
-                      onChange={(e) => onStreamingCatalogsEnabledChange(e.target.checked)}
-                    />
-                    <span className="toggle-slider" />
-                  </label>
-                </div>
-              </div>
-
-              {/* Streaming providers checkboxes grid */}
-              {(() => {
-                const catalogsEnabled = streamingCatalogsEnabled;
-                return (
-                  <div 
-                    className="streaming-providers-grid" 
-                    style={{ 
-                      display: 'grid', 
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', 
-                      gap: '10px', 
-                      marginTop: '1.2rem',
-                      opacity: (catalogsEnabled && tmdbKeyValid === true) ? 1 : 0.5,
-                      pointerEvents: (catalogsEnabled && tmdbKeyValid === true) ? 'auto' : 'none',
-                      transition: 'opacity 0.2s ease',
-                    }}
-                  >
-                    {Object.keys(SERVICES).map((svcKey) => {
-                      const svc = SERVICES[svcKey as StreamingService];
-                      const isEnabled = enabledStreamingServices.includes(svcKey);
-                      return (
-                        <label 
-                          key={svcKey}
-                          className={`streaming-provider-card ${isEnabled ? 'checked' : ''}`}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                            padding: '8px 12px',
-                            background: '#000000',
-                            border: isEnabled ? '1px solid var(--accent-primary)' : '1px solid var(--surface-border)',
-                            borderRadius: '8px',
-                            cursor: (catalogsEnabled && tmdbKeyValid === true) ? 'pointer' : 'default',
-                            transition: 'all 0.2s ease',
-                        userSelect: 'none',
-                      }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isEnabled}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            onEnabledStreamingServicesChange([...enabledStreamingServices, svcKey]);
-                          } else {
-                            onEnabledStreamingServicesChange(enabledStreamingServices.filter(k => k !== svcKey));
-                          }
-                        }}
-                        style={{ display: 'none' }}
-                      />
-                      {/* Custom SVG Checkbox indicator */}
-                      <div 
-                        className="custom-checkbox-indicator"
-                        style={{
-                          width: '16px',
-                          height: '16px',
-                          borderRadius: '4px',
-                          border: isEnabled ? '1px solid #A48FD8' : '1px solid var(--surface-border)',
-                          background: isEnabled ? '#A48FD8' : 'transparent',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        {isEnabled && (
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="3" style={{ width: '12px', height: '12px' }}>
-                            <path d="M20 6L9 17l-5-5" />
-                          </svg>
-                        )}
-                      </div>
-                      {/* Logo Image */}
-                      <img 
-                        src={svc.logo} 
-                        alt={svc.name} 
-                        style={{ 
-                          height: svc.logoHeightHome ? `${svc.logoHeightHome * 0.75}px` : '18px', 
-                          width: 'auto',
-                          filter: 'brightness(0) invert(1)',
-                          opacity: isEnabled ? 1 : 0.4,
-                          transition: 'opacity 0.2s'
-                        }} 
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-            );
-          })()}
-
-              {tmdbKeyValid !== true && (
-                <p className="form-hint" style={{ color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                  {i18n.t('settings:tmdb.requiresToken')}
-                </p>
-              )}
-            </div>
 
             <p className="settings-disclaimer" style={{ marginTop: '2rem' }}>
               {i18n.t('settings:tmdb.disclaimer')}

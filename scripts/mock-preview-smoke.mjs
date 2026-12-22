@@ -186,20 +186,14 @@ async function bootAndVerify(page) {
       cioBox: cs.getPropertyValue('--cio-box-width').trim(),
       widgetScale: cs.getPropertyValue('--widget-scale').trim(),
       widgetOpacity: cs.getPropertyValue('--widget-bg-opacity').trim(),
-      sportsScale: cs.getPropertyValue('--sports-scale').trim(),
-      sportsOpacity: cs.getPropertyValue('--sports-bg-opacity').trim(),
-      stremioBadge: cs.getPropertyValue('--stremio-badge-scale').trim(),
-      nuvioBadge: cs.getPropertyValue('--nuvio-badge-scale').trim(),
       hasEpgDarken: document.documentElement.classList.contains('epg-darken-current'),
       hasEpgHighlight: document.documentElement.classList.contains('epg-highlight-border-current'),
       hasEpgBoldNames: document.documentElement.classList.contains('epg-bold-channel-names'),
     };
   })()`);
-  check('Applier owns CIO/widget/sports vars + EPG classes at boot',
+  check('Applier owns CIO/widget vars + EPG classes at boot',
     applierOwned.cioFont === '16px' && applierOwned.cioLogo === '42px' && applierOwned.cioBox === '380px'
       && applierOwned.widgetScale === '1' && applierOwned.widgetOpacity === '0.55'
-      && applierOwned.sportsScale === '1' && applierOwned.sportsOpacity === '0.7'
-      && applierOwned.stremioBadge === '1' && applierOwned.nuvioBadge === '1'
       && applierOwned.hasEpgDarken === false && applierOwned.hasEpgHighlight === false && applierOwned.hasEpgBoldNames === false,
     JSON.stringify(applierOwned));
 
@@ -214,27 +208,22 @@ async function bootAndVerify(page) {
     s.setUiScale(110);
     s.setAllowLanSources(true);
     s.setModernUiEnabled('v2');
-    s.setStremioBadgeSize(150);
-    s.setNuvioBadgeSize(80);
     const after = mod.useSettingsStore.getState();
     const cs = getComputedStyle(document.documentElement);
     await new Promise(r => setTimeout(r, 400)); // let the applier react + debounced writes flush
     const cs2 = getComputedStyle(document.documentElement);
     return {
-      state: { ch: after.channelFontSize, cat: after.categoryFontSize, scale: after.uiScale, lan: after.allowLanSources, design: after.modernUiEnabled, stremio: after.stremioBadgeSize, nuvio: after.nuvioBadgeSize },
-      vars: { ch: cs2.getPropertyValue('--channel-font-size').trim(), cat: cs2.getPropertyValue('--category-font-size').trim(), zoom: cs2.getPropertyValue('--app-zoom').trim(), stremio: cs2.getPropertyValue('--stremio-badge-scale').trim(), nuvio: cs2.getPropertyValue('--nuvio-badge-scale').trim() },
+      state: { ch: after.channelFontSize, cat: after.categoryFontSize, scale: after.uiScale, lan: after.allowLanSources, design: after.modernUiEnabled },
+      vars: { ch: cs2.getPropertyValue('--channel-font-size').trim(), cat: cs2.getPropertyValue('--category-font-size').trim(), zoom: cs2.getPropertyValue('--app-zoom').trim() },
       uiVersion: document.documentElement.getAttribute('data-ui-version'),
       persisted: (await window.__TAURI_INTERNALS__.invoke('plugin:store|get', { key: 'settings' }))[0],
     };
   })()`);
   check('New CSS-var setters persist + applier applies them',
     cssVars.state.ch === 14 && cssVars.state.cat === 15 && cssVars.state.scale === 110 && cssVars.state.lan === true && cssVars.state.design === 'v2'
-      && cssVars.state.stremio === 150 && cssVars.state.nuvio === 80
       && cssVars.vars.ch === '14px' && cssVars.vars.cat === '15px' && cssVars.vars.zoom === '1.1'
-      && cssVars.vars.stremio === '1.5' && cssVars.vars.nuvio === '0.8'
       && cssVars.uiVersion === 'v2'
-      && cssVars.persisted?.channelFontSize === 14 && cssVars.persisted?.allowLanSources === true
-      && cssVars.persisted?.stremioBadgeSize === 150 && cssVars.persisted?.nuvioBadgeSize === 80,
+      && cssVars.persisted?.channelFontSize === 14 && cssVars.persisted?.allowLanSources === true,
     JSON.stringify({ state: cssVars.state, vars: cssVars.vars, uiVersion: cssVars.uiVersion }));
 
   // Dismiss the What's New onboarding modal if present (it blocks clicks).
@@ -252,7 +241,6 @@ async function exerciseSetters(page) {
     s.setSeparateDownloadFolders(false);
     s.setSubtitleSettings({ defaultSize: 42 });
     s.setGlobalEpgLinks([{ id: 'smoke-link', name: 'Smoke EPG', url: 'http://example.com/epg.xml', sourceIds: ['mock-source'], saveEntireEpg: false }]);
-    s.setTraktSettings({ traktEnabled: true, traktAccessToken: 'smoke-token' });
     s.setCategorySettings({ showAllChannels: true, favoritesMode: 'both' });
     s.setTvCalendarAutoSync(false);
     await new Promise(r => setTimeout(r, 600)); // flush the write queue
@@ -265,7 +253,6 @@ async function exerciseSetters(page) {
       storeSeparateFolders: after.separateDownloadFolders,
       persistedSeparateFolders: persisted.separateDownloadFolders,
       persistedSubtitleSize: persisted.subtitleSettings?.defaultSize,
-      persistedTraktToken: persisted.traktAccessToken,
       persistedFavoritesMode: persisted.favoritesMode,
       persistedTvCalendar: persisted.tvCalendarAutoSync,
       storeEpgLinks: after.globalEpgLinks.length,
@@ -274,31 +261,10 @@ async function exerciseSetters(page) {
   check('Downloads path setter persists', r.storeDownloadsPath === 'C:\\MockDownloads' && r.persistedDownloadsPath === 'C:\\MockDownloads', JSON.stringify(r));
   check('Separate download folders setter persists', r.storeSeparateFolders === false && r.persistedSeparateFolders === false, JSON.stringify(r));
   check('Subtitle setter persists', r.persistedSubtitleSize === 42);
-  check('Trakt setter persists', r.persistedTraktToken === 'smoke-token');
   check('Category setter persists', r.persistedFavoritesMode === 'both');
   check('TV calendar setter persists', r.persistedTvCalendar === false);
   check('Global EPG links set in store', r.storeEpgLinks === 1);
 
-  // Regression: the scrobbler's logout passes undefined to CLEAR catalog/list
-  // fields — the setter must map that to defaults, not skip the key.
-  const cleared = await page.evaluate(`(async () => {
-    const mod = await import('/src/stores/settingsStore.ts');
-    const s = mod.useSettingsStore.getState();
-    s.setTraktSettings({
-      traktEnabled: false, traktAccessToken: null,
-      traktCatalogsEnabled: undefined, traktCatalogOrder: undefined, traktEnabledLists: undefined,
-    });
-    const after = mod.useSettingsStore.getState();
-    return {
-      catalogs: JSON.stringify(after.traktCatalogsEnabled),
-      order: JSON.stringify(after.traktCatalogOrder),
-      lists: JSON.stringify(after.traktEnabledLists),
-      token: after.traktAccessToken,
-    };
-  })()`);
-  check('Trakt logout clears catalogs/lists (undefined → defaults)',
-    cleared.catalogs === '{}' && cleared.order === '[]' && cleared.lists === '[]' && (cleared.token === null || cleared.token === undefined),
-    JSON.stringify(cleared));
 }
 
 async function verifySourcesTab(page) {

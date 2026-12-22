@@ -1,4 +1,4 @@
-import { XtreamClient, StalkerClient } from '@ynotv/local-adapter';
+import { XtreamClient, StalkerClient } from '@solapuri/local-adapter';
 import type { StoredChannel } from '../db';
 import type { VodPlayInfo } from '../types/media';
 
@@ -99,7 +99,7 @@ export async function fetchProviderConnectionInfo(
   const streamTitle = resolveStreamTitle(channel, vodInfo, catchupInfo);
 
   // Handle special virtual sources
-  if (sourceId === 'local') {
+  if (sourceId === 'local' || sourceId === 'download') {
     return {
       sourceId,
       sourceName: 'Local Storage',

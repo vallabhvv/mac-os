@@ -888,7 +888,7 @@
   pointer-events: none;
 }
 
-/* Jellyfin chapter markers (item DTO Chapters) on the VOD seek bar */
+
 .npb-chapter-marker {
   position: absolute;
   top: -2px;
@@ -1258,28 +1258,12 @@ html.modern-ui-v3 .now-playing-bar.clean-design::after,
   transform: scale(1.08);
 }
 
-/* Clean DVR button */
-.npb-clean-dvr-btn {
-  background: transparent !important;
-  border: none !important;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.75rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  cursor: pointer;
-  padding: 2px 4px;
-  transition: color 0.15s ease;
-}
 
-.npb-clean-dvr-btn:hover {
-  color: #ffffff;
-}
 
-.npb-clean-dvr-dash {
-  font-weight: 400;
-}
+
+
+
+
 
 /* Volume range slider in clean mode */
 .npb-clean-volume-slider {

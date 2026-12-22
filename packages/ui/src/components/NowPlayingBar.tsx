@@ -9,6 +9,10 @@ import { normalizeBoolean } from '../utils/db-helpers';
 import { FavoriteButton } from './FavoriteButton';
 import { useSettingsStore } from '../stores/settingsStore';
 import { MetadataBadge } from './MetadataBadge';
+import { db } from '../db';
+import { StalkerClient } from '@solapuri/local-adapter';
+import { useModal } from './Modal';
+import { translateNativeError } from '../i18n';
 import { type AspectRatioMode, getAspectRatioLabel, Bridge } from '../services/tauri-bridge';
 import type { VisualizerMode } from './AudioVisualizer';
 import { useActivePlaylistStore, isActivePlaylistItem } from '../stores/activePlaylistStore';
@@ -175,6 +179,7 @@ export function NowPlayingBar({
   const [scrubMode, setScrubMode] = useState<'timeshift' | 'epgcatchup'>('timeshift');
   const canControl = mpvReady && channel !== null;
   const currentProgram = useCurrentProgram(channel?.stream_id ?? null);
+  const { showSuccess, showError, showConfirmThree, showPrompt, ModalComponent } = useModal();
 
   // Active playlist context: only reported when the currently playing video is
   // actually the playlist's current item (a stale session can't show here).
@@ -186,7 +191,8 @@ export function NowPlayingBar({
     isActivePlaylistItem(vodInfo, items[currentIndex]);
   const nextUpItem = isPlaylistActive && currentIndex < items.length - 1 ? items[currentIndex + 1] : null;
 
-  // Prev/next navigation: the app's own playlist queue wins, then the existing channel/episode navigation.
+  // Prev/next navigation: the app's own playlist queue wins, then the existing
+  // channel/episode navigation.
   const isQueueNav = isPlaylistActive;
   const showPrevNav = isPlaylistActive
     ? !!onPlaylistPreviousItem
@@ -549,6 +555,8 @@ export function NowPlayingBar({
   const vodProgress = duration > 0 ? (position / duration) * 100 : 0;
   const vodRemaining = duration - position;
 
+  const chapterMarkers: { name?: string; secs: number; pct: number }[] = [];
+
   return (
     <div
       className={`now-playing-bar ${isClean ? 'clean-design' : ''} ${visible ? 'visible' : 'hidden'}`}
@@ -595,6 +603,14 @@ export function NowPlayingBar({
                     className="npb-clean-scrubber-handle"
                     style={{ left: `${isVod || isCatchup ? vodProgress : (timeshiftState ? Math.max(0, Math.min(100, ((timeshiftState.timePos - timeshiftState.cacheStart) / timeshiftState.cachedDuration) * 100)) : progress)}%` }}
                   />
+                  {chapterMarkers.map((c, i) => (
+                    <div
+                      key={`ch${i}`}
+                      className="npb-chapter-marker"
+                      style={{ left: `${c.pct}%` }}
+                      title={`${c.name || 'Chapter'} · ${formatTime(c.secs)}`}
+                    />
+                  ))}
                   {isHovering && !isDragging && (
                     <div
                       className="npb-time-tooltip"
@@ -621,7 +637,7 @@ export function NowPlayingBar({
 
             {/* Bottom Row: Controls (Left, Center, Right) */}
             <div className="npb-clean-controls-row">
-              {/* Left Group: Volume, DVR, & LIVE status */}
+              {/* Left Group: Volume & LIVE status */}
               <div className="npb-clean-left">
                 <button
                   className="npb-clean-btn"
@@ -770,7 +786,7 @@ export function NowPlayingBar({
                   </div>
                 )}
 
-                {channel && channel.stream_id !== 'vod' && !channel.stream_id?.startsWith('recording_') && (
+                {channel && channel.stream_id !== 'vod' && (
                   <FavoriteButton
                     streamId={channel.stream_id}
                     isFavorite={normalizeBoolean(channel.is_favorite)}
@@ -1066,6 +1082,14 @@ export function NowPlayingBar({
                       className={`npb-scrubber-handle ${isDragging ? 'dragging' : ''}`}
                       style={{ left: `${vodProgress}%` }}
                     />
+                    {chapterMarkers.map((c, i) => (
+                      <div
+                        key={`ch${i}`}
+                        className="npb-chapter-marker"
+                        style={{ left: `${c.pct}%` }}
+                        title={`${c.name || 'Chapter'} · ${formatTime(c.secs)}`}
+                      />
+                    ))}
                     {isHovering && !isDragging && (
                       <div
                         className="npb-time-tooltip"
@@ -1543,6 +1567,9 @@ export function NowPlayingBar({
           </button>
         </div>
       )}
+
+      {/* Themed Modal */}
+      <ModalComponent />
     </div>
   );
 }

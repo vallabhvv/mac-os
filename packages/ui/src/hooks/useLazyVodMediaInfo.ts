@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import type { StoredMovie } from '../db';
-import { XtreamClient } from '@ynotv/local-adapter';
+import { XtreamClient } from '@solapuri/local-adapter';
 import { resolveSourceUserAgent } from '../db/sync';
 import {
   type VodMediaInfo,

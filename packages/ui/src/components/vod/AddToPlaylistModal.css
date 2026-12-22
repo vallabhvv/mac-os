@@ -293,7 +293,6 @@
   font-size: 0.9rem;
 }
 
-/* Nuvio-homepage-style themed scrollbars for the modal's scrollable regions */
 .add-to-playlist-modal__body,
 .add-to-playlist-list,
 .add-to-playlist-episodes-list {
@@ -326,8 +325,6 @@
   background: var(--scrollbar-hover-color, var(--accent-primary, rgba(164, 143, 216, 0.5)));
 }
 
-/* Light up the scrollbar when hovering anywhere over the scrollable region
-   (Nuvio-homepage behavior) instead of only when hovering the thumb itself */
 .add-to-playlist-modal__body:hover,
 .add-to-playlist-list:hover,
 .add-to-playlist-episodes-list:hover {

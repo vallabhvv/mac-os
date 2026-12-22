@@ -281,30 +281,24 @@ pub fn update_windows_shortcuts(png_bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
+/// Change the Dock icon of the running app (macOS windows have no icon of their own).
 #[cfg(target_os = "macos")]
-fn update_macos_dock_icon(app: &AppHandle, icon_bytes: &[u8]) {
-    let bytes = icon_bytes.to_vec();
+fn update_macos_dock_icon(app: &AppHandle, icon_bytes: &'static [u8]) {
     let _ = app.run_on_main_thread(move || unsafe {
         use objc2::rc::Retained;
         use objc2::runtime::AnyObject;
         use objc2::{class, msg_send};
 
         let ns_app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
-        if ns_app.is_null() {
-            return;
-        }
         let ns_data: *mut AnyObject = msg_send![
             class!(NSData),
-            dataWithBytes: bytes.as_ptr() as *const std::ffi::c_void,
-            length: bytes.len()
+            dataWithBytes: icon_bytes.as_ptr() as *const std::ffi::c_void,
+            length: icon_bytes.len()
         ];
-        if ns_data.is_null() {
-            return;
-        }
-        let alloc_img: *mut AnyObject = msg_send![class!(NSImage), alloc];
-        let raw_img: *mut AnyObject = msg_send![alloc_img, initWithData: ns_data];
-        if let Some(ns_image) = Retained::from_raw(raw_img) {
-            let _: () = msg_send![ns_app, setApplicationIconImage: &*ns_image];
+        let image: *mut AnyObject = msg_send![class!(NSImage), alloc];
+        let image: *mut AnyObject = msg_send![image, initWithData: ns_data];
+        if let Some(image) = Retained::from_raw(image) {
+            let _: () = msg_send![ns_app, setApplicationIconImage: &*image];
         }
     });
 }
@@ -331,16 +325,14 @@ pub fn apply_icon(app: &AppHandle, icon_id: &str) -> Result<(), String> {
         }
     }
 
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "macos")]
+    update_macos_dock_icon(app, icon_bytes);
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
         for (_, win) in app.webview_windows() {
             let _ = win.set_icon(image.clone());
         }
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-        update_macos_dock_icon(app, icon_bytes);
     }
 
     Ok(())

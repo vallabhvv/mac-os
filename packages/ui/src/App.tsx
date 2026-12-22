@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 
 // Auto-sync check interval: 10 minutes
 const AUTO_SYNC_CHECK_INTERVAL_MS = 10 * 60 * 1000;
-const isMacOS = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 
 let hasStartupAutoSyncTriggered = false;
 import { invoke } from '@tauri-apps/api/core';
@@ -27,6 +26,7 @@ import { CategoryStrip } from './components/CategoryStrip';
 import { ChannelPanel } from './components/ChannelPanel';
 import { MoviesPage } from './components/MoviesPage';
 import { SeriesPage } from './components/SeriesPage';
+import { DownloadsPage } from './components/DownloadsPage';
 import { TVCalendarPage } from './components/TVCalendarPage';
 import { RecentChannelsWidget } from './components/RecentChannelsWidget';
 import { FavoritesWidget } from './components/FavoritesWidget';
@@ -104,10 +104,10 @@ import './styles/ModernThemeBase.css'; // Modern UI shared base (fonts, keyframe
 // so each UI design version only downloads the CSS it needs.
 import { useTimeshift } from './hooks/useTimeshift';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { focusFirstInteractive, applyTvFocus, tryRestoreFocus, hasFocusMemory, focusViewOnOpen } from './services/spatialNavigation';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { UpdateModal } from './components/UpdateModal';
 import { registerUpdateModal } from './services/updater';
+import { isMacOS } from './utils/platform';
 import { WhatsNewModal } from './components/WhatsNewModal/WhatsNewModal';
 import { getVersion } from '@tauri-apps/api/app';
 import changelogContent from '@root/CHANGELOG.md?raw';
@@ -117,12 +117,12 @@ import { useMpvListeners } from './hooks/useMpvListeners';
 import { AdvancedSearchModal, type AdvancedSearchConfig } from './components/AdvancedSearchModal';
 import { ChannelProbeModal } from './components/ChannelProbeModal';
 import { useUIStore } from './stores/uiStore';
-import { scrobbler } from './services/scrobbler';
+import { toSubSourceLang, fromSubSourceLang } from './services/subsource';
 import { SkipIntroButton } from './components/SkipIntroButton';
 import { useSkipIntro } from './hooks/useSkipIntro';
 import { BackButtonOverlay } from './components/BackButtonOverlay';
 import { PlaybackDetailsModal } from './components/PlaybackDetailsModal';
-import type { RecommendationItem } from './hooks/useLazyStremioRecommendations';
+import type { RecommendationItem } from './hooks/useLazyTmdbRecommendations';
 import { initUiDesign } from './utils/uiDesign';
 
 // Apply the persisted UI design (v1/v2/v3) before first paint — best effort
@@ -150,7 +150,7 @@ function sortByChannelNumThenName(a: StoredChannel, b: StoredChannel): number {
 
 // Resolve the ordered channel list + current index for ch up/down navigation.
 // Prefers the in-memory list for the active category; when the playing channel
-// isn't in it (tuned via phone remote, sports, or search), falls back to the
+// isn't in it (tuned via search or the watchlist), falls back to the
 // channel's own category from the DB, then to all channels of its source.
 // resolvedCategoryId is set when the fallback resolved a category, so the
 // caller can sync the guide to it. Returns index -1 when the channel can't be
@@ -418,7 +418,7 @@ function App() {
     })();
   }, []);
 
-  // Load player mode defaults from storage
+  // Load popout / VOD player modes from storage
   useEffect(() => {
     if (!layoutSettingsLoaded) return;
     const loadPlayerModes = async () => {
@@ -502,7 +502,7 @@ function App() {
 
   const [audioVisualizerMode, setAudioVisualizerMode] = useState<VisualizerMode>(() => {
     try {
-      return (localStorage.getItem('ynotv_audio_visualizer_mode') as VisualizerMode) || 'spectrum';
+      return (localStorage.getItem('solapuri_audio_visualizer_mode') as VisualizerMode) || 'spectrum';
     } catch {
       return 'spectrum';
     }
@@ -511,7 +511,7 @@ function App() {
   const handleSetAudioVisualizerMode = useCallback((mode: VisualizerMode) => {
     setAudioVisualizerMode(mode);
     try {
-      localStorage.setItem('ynotv_audio_visualizer_mode', mode);
+      localStorage.setItem('solapuri_audio_visualizer_mode', mode);
     } catch {}
   }, []);
 
@@ -619,6 +619,7 @@ function App() {
     handleCatchupSeek,
     handlePlayVod,
     patchVodInfo,
+    handlePlayDownload,
     handleStop: handleStopRaw,
     handleSeek,
     handleTogglePlay,
@@ -779,7 +780,7 @@ function App() {
   }, []);
 
   // Playback source view state to know where to go back when stopped
-  const [playbackSourceView, setPlaybackSourceView] = useState<'movies' | 'series' | null>(null);
+  const [playbackSourceView, setPlaybackSourceView] = useState<'movies' | 'series' | 'downloads' | null>(null);
   const [showPlaybackDetailsModal, setShowPlaybackDetailsModal] = useState(false);
   const isPopoutModeLoadedRef = useRef(false);
 
@@ -835,9 +836,10 @@ function App() {
       return;
     }
 
+    const isDownload = channel.stream_id === 'download';
     const isLocalFile = channel.direct_url?.startsWith('file://') || (!channel.direct_url?.startsWith('http://') && !channel.direct_url?.startsWith('https://'));
 
-    if (isLocalFile) {
+    if (isDownload || isLocalFile) {
       alert(i18n.t('cast:cannotCastLocalFile'));
       return;
     }
@@ -1110,7 +1112,7 @@ function cleanEpisodeName(
 }
 
   const currentProgram = useCurrentProgram(
-    currentChannel && currentChannel.stream_id !== 'vod'
+    currentChannel && currentChannel.stream_id !== 'vod' && currentChannel.stream_id !== 'download'
       ? currentChannel.stream_id
       : null
   );
@@ -1118,12 +1120,14 @@ function cleanEpisodeName(
   const activeTmdbToken = useActiveTmdbToken();
   useAutoLocalSync(activeTmdbToken);
 
+  const failoverKeepViewSetting = useSettingsStore((s) => s.failoverKeepView);
+
   // ==========================================================================
   // PiP (Picture-in-Picture) Mode
   // ==========================================================================
   const [pipAspectRatio, setPipAspectRatio] = useState<AspectRatioMode>(() => {
     try {
-      const v = localStorage.getItem('ynotv_pip_aspect_ratio');
+      const v = localStorage.getItem('solapuri_pip_aspect_ratio');
       return (v as AspectRatioMode) || 'fit';
     } catch { return 'fit'; }
   });
@@ -1161,8 +1165,7 @@ function cleanEpisodeName(
     }
   }, [handleMouseMove, pipMode, showPipControls, popoutIsOpen]);
 
-  const failoverKeepViewSetting = useSettingsStore((s) => s.failoverKeepView);
-  const { ModalComponent } = useModal();
+  const { showConfirm, ModalComponent, isOpen: isConfirmModalOpen } = useModal();
 
   const setActiveView = useCallback((newView: any) => {
     const nextView = typeof newView === 'function' ? newView(activeView) : newView;
@@ -1193,12 +1196,13 @@ function cleanEpisodeName(
   const connInfoShortcutKey = formatShortcutKey(rawConnShortcut);
 
   // Wrap handleStop to restore the source page if stopped from a media context.
-  const handleStop = useCallback(async (returnView?: 'movies' | 'series') => {
+  const handleStop = useCallback(async (returnView?: 'movies' | 'series' | 'downloads') => {
     // Prop wired via onBack/onStop/onClick hands React the click event as the
-    // first argument. Only a known view name may be a destination.
+    // first argument. Only a known view name may be a destination: a stray
+    // event used to become the activeView (`active-view-[object MouseEvent]`),
+    // which matched no view and left the app on a black screen after stop.
     const dest =
-      returnView === 'movies' ||
-      returnView === 'series'
+      returnView === 'movies' || returnView === 'series' || returnView === 'downloads'
         ? returnView
         : undefined;
 
@@ -1236,7 +1240,7 @@ function cleanEpisodeName(
     }
 
     // 3. Handle other active views that have onClose / exit logic
-    if (activeView === 'calendar') {
+    if (activeView === 'downloads' || activeView === 'calendar') {
       setActiveView('none');
       return;
     }
@@ -1311,7 +1315,7 @@ function cleanEpisodeName(
       // instead of adjusting volume.
       if (
         useScrollwheelSeek &&
-        (vodInfo != null || currentChannel?.stream_id === 'vod' || currentChannel?.stream_id?.startsWith('recording_'))
+        (vodInfo != null || currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download')
       ) {
         e.preventDefault();
         // e.deltaY < 0 = wheel up, e.deltaY > 0 = wheel down. By default wheel
@@ -1350,18 +1354,6 @@ function cleanEpisodeName(
     };
   }, [activeView, setVolume, handleMouseMove, useScrollwheelSeek, useScrollwheelSeekInvert, currentChannel, vodInfo, position, duration, handleSeek]);
 
-  // Remote/gamepad directional input counts as activity, exactly like a mouse
-  // move: it reveals the auto-hidden titlebar and hero overlay and resets the
-  // auto-hide timer. The event is emitted by the spatial navigation engine on
-  // every dispatched directional action.
-  useEffect(() => {
-    const onSpatialActivity = () => handleMouseMovePip();
-    window.addEventListener('ynotv:spatial-activity', onSpatialActivity);
-    return () => {
-      window.removeEventListener('ynotv:spatial-activity', onSpatialActivity);
-    };
-  }, [handleMouseMovePip]);
-
   // ==========================================================================
   // Aspect Ratio — tracked separately for the hero screen
   // ==========================================================================
@@ -1397,7 +1389,7 @@ function cleanEpisodeName(
   // Persist & apply PiP aspect ratio
   const handleSetPipAspectRatio = useCallback(async (mode: AspectRatioMode) => {
     setPipAspectRatio(mode);
-    try { localStorage.setItem('ynotv_pip_aspect_ratio', mode); } catch {}
+    try { localStorage.setItem('solapuri_pip_aspect_ratio', mode); } catch {}
     if (mpvReady && pipMode) {
       await applyAspectRatio(mode).catch(() => {});
     }
@@ -1443,7 +1435,7 @@ function cleanEpisodeName(
   // Channel Info Overlay
   // ==========================================================================
   // The overlay follows the titlebar/nowplaying bar visibility (showControls).
-  // Exception: it flashes briefly on keyboard channel up/down outside guide/sports.
+  // Exception: it flashes briefly on keyboard channel up/down outside the guide.
   const [channelChangeFlash, setChannelChangeFlash] = useState(false);
   const channelChangeFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transparentGuideFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1500,11 +1492,11 @@ function cleanEpisodeName(
 
   // Starting a search used to force the category sidebar open so the filtered category
   // list was on screen. With auto-hide on that sidebar is supposed to stay out of the way
-  // until the user reaches for the left edge, so a search (typing, history, remote or the
+  // until the user reaches for the left edge, so a search (typing, history or the
   // search modals) must not slide it out over the guide — only the hover handle opens it.
   // When auto-hide is off, the classic persistent sidebar still opens exactly as before.
-  // Reads the setting imperatively so the listener-style call site (the phone remote's
-  // search input) can't capture a stale value from its empty-dep effect.
+  // Reads the setting imperatively so callers with empty-dep effects can't
+  // capture a stale value.
   const revealCategoriesForSearch = useCallback(() => {
     if (!useSettingsStore.getState().categorySidebarAutohide) setCategoriesOpen(true);
   }, [setCategoriesOpen]);
@@ -1523,7 +1515,7 @@ function cleanEpisodeName(
   const [previewVideoRect, setPreviewVideoRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
 
   useEffect(() => {
-    if (activeView === 'guide' || activeView === 'movies' || activeView === 'series' || activeView === 'calendar') {
+    if (activeView === 'guide' || activeView === 'movies' || activeView === 'series' || activeView === 'downloads' || activeView === 'calendar') {
       const schemes = ['scheme-apple', 'scheme-sunset', 'scheme-aurora', 'scheme-forest'];
       const chosen = schemes[Math.floor(Math.random() * schemes.length)];
       setRandomScheme(chosen);
@@ -1553,8 +1545,8 @@ function cleanEpisodeName(
 
   // On Windows, mpv's embedded window follows the parent via a
   // WM_WINDOWPOSCHANGED hook and re-fits itself to the FULL parent on
-  // activation (clicking another program, then clicking back). The LiveTV and
-  // sports previews re-assert their rects from their own focus listeners; this
+  // activation (clicking another program, then clicking back). The LiveTV
+  // preview re-asserts its rect from its own focus listener; this
   // one covers the hero page and its multiview cell layouts.
   useEffect(() => {
     let unlisten: (() => void) | null = null;
@@ -1623,7 +1615,7 @@ function cleanEpisodeName(
     // In multiview the main channel is confined to a grid cell — the overlay
     // would float over unrelated cells, so it's suppressed entirely.
     if (multiviewLayout !== 'main') return false;
-    const isVod = currentChannel.stream_id === 'vod';
+    const isVod = currentChannel.stream_id === 'vod' || currentChannel.stream_id === 'download';
     if (isVod) return false;
     // Don't show when in LiveTV guide (unless transparent guide is active and triggered by zapping)
     if (activeView === 'guide' && (!guideTransparent || !isTransparentGuideZapActive)) return false;
@@ -2136,22 +2128,14 @@ function cleanEpisodeName(
   }, [handlePlayChannelWrapper]);
 
   // ==========================================================================
-  // Local Library Playback Handler (listens for ynotv:local-play events)
+  // Stable refs for window-event handlers
   // ==========================================================================
   const handlePlayVodWrapperRef = useRef(handlePlayVodWrapper);
   useEffect(() => { handlePlayVodWrapperRef.current = handlePlayVodWrapper; }, [handlePlayVodWrapper]);
   const setActiveViewRef = useRef(setActiveView);
   useEffect(() => { setActiveViewRef.current = setActiveView; }, [setActiveView]);
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const playInfo = (e as CustomEvent<import('./types/media').VodPlayInfo>).detail;
-      if (!playInfo?.url) return;
-      handlePlayVodWrapperRef.current?.(playInfo, () => setActiveViewRef.current?.('none'));
-    };
-    window.addEventListener('ynotv:local-play', handler);
-    return () => window.removeEventListener('ynotv:local-play', handler);
-  }, []);
+  const autoSelectSubtitleRef = useRef(autoSelectSubtitle);
+  useEffect(() => { autoSelectSubtitleRef.current = autoSelectSubtitle; }, [autoSelectSubtitle]);
 
   // ==========================================================================
   // Direct URL Playback Handler (used by Trailer button etc.)
@@ -2177,8 +2161,8 @@ function cleanEpisodeName(
         logoUrl,
       }, undefined, targetMode);
     };
-    window.addEventListener('ynotv:play-url', handler);
-    return () => window.removeEventListener('ynotv:play-url', handler);
+    window.addEventListener('solapuri:play-url', handler);
+    return () => window.removeEventListener('solapuri:play-url', handler);
   }, []);
 
   // ==========================================================================
@@ -2199,8 +2183,8 @@ function cleanEpisodeName(
         setActiveViewRef.current?.('series');
       }
     };
-    window.addEventListener('ynotv:search-vod', searchHandler);
-    return () => window.removeEventListener('ynotv:search-vod', searchHandler);
+    window.addEventListener('solapuri:search-vod', searchHandler);
+    return () => window.removeEventListener('solapuri:search-vod', searchHandler);
   }, []);
 
   // Drop any pending end-of-stream signal when switching to a different stream,
@@ -2462,181 +2446,6 @@ function cleanEpisodeName(
     }
   }, [playPlaylistItemAt]);
 
-  const lastKnownProgressPercentRef = useRef(0);
-  const scrobblingMediaRef = useRef<any>(null);
-  const scrobbleTimerRef = useRef<any>(null);
-
-  // Update last known progress percent continuously
-  useEffect(() => {
-    if (duration > 0) {
-      lastKnownProgressPercentRef.current = (position / duration) * 100;
-    }
-  }, [position, duration]);
-
-  useEffect(() => {
-    if (!vodInfo) {
-      // Playback stopped/closed
-      if (scrobblingMediaRef.current) {
-        const finalPercent = lastKnownProgressPercentRef.current;
-        console.log('[Scrobbler] Playback ended, stopping scrobble at percent:', finalPercent);
-        scrobbler.stopScrobble(finalPercent).catch(console.error);
-        scrobblingMediaRef.current = null;
-      }
-      if (scrobbleTimerRef.current) {
-        clearInterval(scrobbleTimerRef.current);
-        scrobbleTimerRef.current = null;
-      }
-      return;
-    }
-
-    if (vodInfo?.source_id === 'trailer') {
-      if (scrobblingMediaRef.current) {
-        const finalPercent = lastKnownProgressPercentRef.current;
-        console.log('[Scrobbler] Playback ended, stopping scrobble at percent:', finalPercent);
-        scrobbler.stopScrobble(finalPercent).catch(console.error);
-        scrobblingMediaRef.current = null;
-      }
-      if (scrobbleTimerRef.current) {
-        clearInterval(scrobbleTimerRef.current);
-        scrobbleTimerRef.current = null;
-      }
-      return;
-    }
-
-    if (playing && duration > 0) {
-      // Playback active (either starting or resuming)
-      // Resolve media ids before scrobbling so we can prefer the exact TMDb id
-      // (now fetched from the provider via get_vod_info) when an IMDb id is absent.
-      (async () => {
-        const currentPercent = (position / duration) * 100;
-
-        // Determine media details
-        let title = vodInfo.title || 'Unknown Video';
-      let year = vodInfo.year;
-      let imdbId: string | undefined = undefined;
-      let tmdbId: number | undefined = vodInfo.tmdbId ? parseInt(String(vodInfo.tmdbId).replace(/[^0-9]/g, ''), 10) : undefined;
-      let type: 'movie' | 'series' = vodInfo.type === 'series' ? 'series' : 'movie';
-      let season: number | undefined = undefined;
-      let episode: number | undefined = undefined;
-
-      // Extract IMDb and episode metadata (Native VOD / Local Library)
-      if (vodInfo.imdbId && /tt\d{7,8}/i.test(vodInfo.imdbId)) {
-        imdbId = vodInfo.imdbId;
-      } else {
-        const match = vodInfo.mediaId?.match(/(tt\d{7,8})/i) || vodInfo.seriesId?.match(/(tt\d{7,8})/i);
-        if (match?.[1]) {
-          imdbId = match[1];
-        }
-      }
-        if (vodInfo.type === 'series') {
-          type = 'series';
-          season = vodInfo.seasonNum;
-          episode = vodInfo.episodeNum;
-        }
-
-      // Resolve the TMDb id for native VOD when the playback session didn't carry one.
-      // The provider's get_vod_info tmdb_id is an exact match and gets cached to DB
-      // on the detail page, so prefer the DB record, falling back to the provider.
-      if (!tmdbId) {
-        try {
-          if (type === 'movie' && vodInfo.mediaId && vodInfo.source_id) {
-            const movie = await db.vodMovies.get(vodInfo.mediaId);
-            if (movie?.tmdb_id) {
-              tmdbId = movie.tmdb_id;
-            } else {
-              const sourcesResult = await window.storage?.getSources();
-              const source = sourcesResult?.data?.find((s) => String(s.id) === String(vodInfo.source_id));
-              if (source) {
-                const providerTmdb = await fetchVodProviderTmdbId(source, vodInfo.mediaId);
-                if (providerTmdb) tmdbId = providerTmdb;
-              }
-            }
-          } else if (type === 'series' && vodInfo.seriesId) {
-            const series = await db.vodSeries.get(vodInfo.seriesId);
-            if (series?.tmdb_id) tmdbId = series.tmdb_id;
-          }
-        } catch (e) {
-          console.warn('[Scrobbler] Failed to resolve TMDb id:', e);
-        }
-      }
-
-      const mediaInfo = {
-        title,
-        year,
-        imdbId,
-        tmdbId,
-        type,
-        season,
-        episode,
-        sourceId: vodInfo.source_id,
-        progressPercent: currentPercent
-      };
-
-      // A vodInfo metadata patch (e.g. Jellyfin ProviderIds resolving after a
-      // cold handoff started playback) re-fires this effect for the same media.
-      // Enrich the active session with the newly resolved ids instead of
-      // sending a duplicate start, which Trakt/Simkl would reject (409) anyway.
-      const prevScrobble = scrobblingMediaRef.current;
-      const isIdEnrichment =
-        !!prevScrobble &&
-        !prevScrobble.imdbId &&
-        !prevScrobble.tmdbId &&
-        !!(imdbId || tmdbId) &&
-        prevScrobble.title === title &&
-        prevScrobble.type === type &&
-        prevScrobble.season === season &&
-        prevScrobble.episode === episode;
-      scrobblingMediaRef.current = mediaInfo;
-      if (isIdEnrichment) {
-        scrobbler.updateActiveMediaIds(imdbId, tmdbId);
-        console.log('[Scrobbler] Enriched active scrobble session with resolved ids:', mediaInfo);
-      } else {
-        console.log('[Scrobbler] Starting/Resuming scrobble session:', mediaInfo);
-        scrobbler.startScrobble(mediaInfo).catch(console.error);
-      }
-
-      // Clear any existing timer
-      if (scrobbleTimerRef.current) {
-        clearInterval(scrobbleTimerRef.current);
-      }
-
-      // Set up periodic 30-second progress updater
-      scrobbleTimerRef.current = setInterval(() => {
-        const progress = lastKnownProgressPercentRef.current;
-        console.log('[Scrobbler] 30s scrobble update interval firing at progress:', progress);
-        scrobbler.updateScrobble(progress).catch(console.error);
-      }, 30000);
-
-    })();
-
-    } else if (!playing && scrobblingMediaRef.current) {
-      // Playback paused, or the media ended naturally (e.g. autoplay advancing to
-      // the next episode). If it ran to completion, send a stop so Trakt/Simkl mark
-      // it watched instead of a pause (which only saves a resume point).
-      const completed = duration > 0 && (position >= duration - 5 || position / duration >= 0.9);
-      if (completed) {
-        const finalPercent = Math.min(100, (position / duration) * 100);
-        console.log('[Scrobbler] Playback completed, stopping scrobble at percent:', finalPercent);
-        scrobbler.stopScrobble(finalPercent).catch(console.error);
-      } else {
-        console.log('[Scrobbler] Playback paused, pausing scrobble...');
-        scrobbler.pauseScrobble().catch(console.error);
-      }
-      if (scrobbleTimerRef.current) {
-        clearInterval(scrobbleTimerRef.current);
-        scrobbleTimerRef.current = null;
-      }
-    }
-
-    return () => {
-      // Clean up timer on change of playback states
-      if (scrobbleTimerRef.current) {
-        clearInterval(scrobbleTimerRef.current);
-        scrobbleTimerRef.current = null;
-      }
-    };
-  }, [vodInfo, playing, duration]);
-
   // ==========================================================================
   // Skip Intro (IntroDB integration)
   // ==========================================================================
@@ -2812,10 +2621,6 @@ function cleanEpisodeName(
           const isCompleted = progress?.completed === 1 || 
             ((progress?.total_duration ?? 0) > 0 && ((progress?.progress_seconds ?? 0) / (progress?.total_duration ?? 1)) >= 0.95);
           const resumePosition = !isCompleted && progress?.progress_seconds && progress.progress_seconds > 10 ? progress.progress_seconds : 0;
-          const curDur = durationRef.current;
-          const curPos = positionRef.current;
-          const curPercent = curDur > 0 ? Math.min(100, (curPos / curDur) * 100) : lastKnownProgressPercentRef.current;
-          scrobbler.stopScrobble(curPercent).catch(console.error);
           void recordVodWatch(
             vodInfo.seriesId,
             'series',
@@ -2855,15 +2660,6 @@ function cleanEpisodeName(
             ((progress?.total_duration ?? 0) > 0 && ((progress?.progress_seconds ?? 0) / (progress?.total_duration ?? 1)) >= 0.95);
           const resumePosition = !isCompleted && progress?.progress_seconds && progress.progress_seconds > 10 ? progress.progress_seconds : 0;
 
-          // Stop scrobbling the current episode at its current progress so it is
-          // saved as resumable playback (or watched if already >=80%) on Trakt/Simkl
-          // before switching to the next episode.
-          const curDur = durationRef.current;
-          const curPos = positionRef.current;
-          const curPercent = curDur > 0 ? Math.min(100, (curPos / curDur) * 100) : lastKnownProgressPercentRef.current;
-          console.log('[Scrobbler] Skipping to next episode, stopping scrobble at percent:', curPercent);
-          scrobbler.stopScrobble(curPercent).catch(console.error);
-          
           // Record watch history
           void recordVodWatch(
             vodInfo.seriesId,
@@ -2940,7 +2736,7 @@ function cleanEpisodeName(
   // The channel the guide grid should highlight and scroll to. With
   // failoverKeepView, the row the user picked stays visually selected even
   // though the failover primary is the stream that's actually playing. Stricter
-  // than remoteViewChannel: only follows the anchor while it's still in the
+  // anchoring rule: only follows the anchor while it's still in the
   // current category, so switching categories falls back to the playing channel.
   const guideHighlightChannel = useMemo(() => {
     if (
@@ -2994,374 +2790,6 @@ function cleanEpisodeName(
     onTransparentGuideZapFlash: triggerTransparentGuideZapFlash,
     handleMouseBackNavigation,
   });
-
-  const remoteRefs = useRef({
-    activeView,
-    categoriesOpen,
-    categoriesHidden,
-    guideTransparent,
-    showSettingsPopup,
-    showSubtitleModal,
-    showAdvancedSearch,
-    showShortcutsOverlay,
-    currentChannel,
-    categoryId,
-    setCategoryId,
-    multiviewLayout,
-    volume,
-    muted,
-    setVolume,
-    handleVolumeChange,
-    handleTogglePlay,
-    handleToggleFullscreen,
-    handleToggleMute,
-    handleShowSubtitleModal,
-    handleSeek,
-    handleChannelUp,
-    handleChannelDown,
-    setActiveView,
-    setCategoriesOpen,
-    setGuideTransparent,
-    setShowSettingsPopup,
-    setShowSubtitleModal,
-    setShowAdvancedSearch,
-    setShowShortcutsOverlay,
-    setShowControls,
-    categoriesHiddenTransparent,
-  });
-  remoteRefs.current = {
-    activeView,
-    categoriesOpen,
-    categoriesHidden,
-    categoriesHiddenTransparent,
-    guideTransparent,
-    showSettingsPopup,
-    showSubtitleModal,
-    showAdvancedSearch,
-    showShortcutsOverlay,
-    currentChannel,
-    categoryId,
-    setCategoryId,
-    multiviewLayout,
-    volume,
-    muted,
-    setVolume,
-    handleVolumeChange,
-    handleTogglePlay,
-    handleToggleFullscreen,
-    handleToggleMute,
-    handleShowSubtitleModal,
-    handleSeek,
-    handleChannelUp,
-    handleChannelDown,
-    setActiveView,
-    setCategoriesOpen,
-    setGuideTransparent,
-    setShowSettingsPopup,
-    setShowSubtitleModal,
-    setShowAdvancedSearch,
-    setShowShortcutsOverlay,
-    setShowControls,
-  };
-
-  useEffect(() => {
-    const onNavView = (e: Event) => {
-      const { view } = (e as CustomEvent).detail || {};
-      const {
-        activeView: curView,
-        categoriesHidden: catHidden,
-        guideTransparent: isTrans,
-        showSettingsPopup: isSettingsPopup,
-        showSubtitleModal: isSubModal,
-        showAdvancedSearch: isAdvSearch,
-        showShortcutsOverlay: isShortOverlay,
-        currentChannel: curChan,
-        categoryId: curCatId,
-        setCategoryId: setCatId,
-        multiviewLayout: layout,
-        setActiveView: setView,
-        setCategoriesOpen: setCats,
-        setGuideTransparent: setTrans,
-        setShowSettingsPopup: setSettingsPopup,
-        setShowSubtitleModal: setSubModal,
-        setShowAdvancedSearch: setSearch,
-        setShowShortcutsOverlay: setShortOverlay,
-      } = remoteRefs.current;
-
-      if (!view) return;
-
-      switch (view) {
-        case 'livetv':
-          if (curView === 'guide') {
-            if (isTrans) {
-              setTrans(false);
-              setCats(!catHidden);
-            } else {
-              setView('none');
-              setCats(false);
-            }
-          } else {
-            setView('guide');
-            setCats(!catHidden);
-            if (!curCatId && curChan?.category_ids) {
-              const catIds = parseCategoryIds(curChan.category_ids);
-              if (catIds.length > 0) {
-                setCatId(catIds[0]);
-              }
-            }
-          }
-          {
-            const focusChannel = (attempts = 0) => {
-              // Restore the last browsing position for this view when possible.
-              if (tryRestoreFocus()) return;
-              // Only fall back to the currently-playing channel when there is
-              // no remembered position (otherwise memory would be clobbered).
-              if (!hasFocusMemory()) {
-                const playingChan =
-                  document.querySelector<HTMLElement>('.guide-channel-row.currently-playing .guide-channel-info') ||
-                  document.querySelector<HTMLElement>('.guide-channel-row.selected .guide-channel-info');
-                if (playingChan) {
-                  applyTvFocus(playingChan);
-                  return;
-                }
-              }
-              if (attempts < 12) {
-                setTimeout(() => focusChannel(attempts + 1), 70);
-              } else {
-                focusFirstInteractive();
-              }
-            };
-            setTimeout(() => focusChannel(), 60);
-          }
-          break;
-
-        case 'guide':
-          if (curView === 'guide') {
-            setView('none');
-            setCats(false);
-          } else {
-            setView('guide');
-            if (!curCatId && curChan?.category_ids) {
-              const catIds = parseCategoryIds(curChan.category_ids);
-              if (catIds.length > 0) {
-                setCatId(catIds[0]);
-              }
-            }
-          }
-          {
-            const focusChannel = (attempts = 0) => {
-              // Restore the last browsing position for this view when possible.
-              if (tryRestoreFocus()) return;
-              // Only fall back to the currently-playing channel when there is
-              // no remembered position (otherwise memory would be clobbered).
-              if (!hasFocusMemory()) {
-                const playingChan =
-                  document.querySelector<HTMLElement>('.guide-channel-row.currently-playing .guide-channel-info') ||
-                  document.querySelector<HTMLElement>('.guide-channel-row.selected .guide-channel-info');
-                if (playingChan) {
-                  applyTvFocus(playingChan);
-                  return;
-                }
-              }
-              if (attempts < 12) {
-                setTimeout(() => focusChannel(attempts + 1), 70);
-              } else {
-                focusFirstInteractive();
-              }
-            };
-            setTimeout(() => focusChannel(), 60);
-          }
-          break;
-
-        case 'movies':
-          setCats(false);
-          setView(curView === 'movies' ? 'none' : 'movies');
-          setTimeout(() => focusViewOnOpen(), 120);
-          break;
-
-        case 'series':
-          setCats(false);
-          setView(curView === 'series' ? 'none' : 'series');
-          setTimeout(() => focusViewOnOpen(), 120);
-          break;
-
-        case 'calendar':
-          setCats(false);
-          setView(curView === 'calendar' ? 'none' : 'calendar');
-          setTimeout(() => focusViewOnOpen(), 120);
-          break;
-
-        case 'settings':
-          setSettingsPopup(!isSettingsPopup);
-          setTimeout(() => focusViewOnOpen(), 120);
-          break;
-
-        case 'search':
-          setSearch((s) => !s);
-          setTimeout(() => focusViewOnOpen(), 120);
-          break;
-
-        case 'back':
-          // Safe hierarchical back navigation - never exits the window
-          if (isAdvSearch) {
-            setSearch(false);
-          } else if (isSubModal) {
-            setSubModal(false);
-          } else if (isShortOverlay) {
-            setShortOverlay(false);
-          } else if (isSettingsPopup) {
-            setSettingsPopup(false);
-          } else if (
-            curView === 'movies' ||
-            curView === 'series' ||
-            curView === 'calendar'
-          ) {
-            setView('none');
-            setCats(false);
-          } else if (curView === 'guide') {
-            if (isTrans) {
-              setTrans(false);
-              setCats(!catHidden);
-            } else {
-              setView('none');
-              setCats(false);
-            }
-          }
-          break;
-
-        case 'none':
-          setView('none');
-          setCats(false);
-          setSettingsPopup(false);
-          break;
-
-        default:
-          setView(view);
-          setTimeout(() => focusViewOnOpen(), 120);
-          break;
-      }
-    };
-
-    const onPlayPause = () => {
-      remoteRefs.current.handleTogglePlay?.();
-    };
-
-    const onSeek = (e: Event) => {
-      const { delta } = (e as CustomEvent).detail || {};
-      if (typeof delta === 'number') {
-        const cur = positionRef.current;
-        const dur = durationRef.current || 999999;
-        remoteRefs.current.handleSeek?.(Math.max(0, Math.min(dur, cur + delta)));
-      }
-    };
-
-    const onChannelStep = (e: Event) => {
-      const { step } = (e as CustomEvent).detail || {};
-      if (step > 0) {
-        remoteRefs.current.handleChannelDown?.();
-      } else {
-        remoteRefs.current.handleChannelUp?.();
-      }
-    };
-
-    const onFullscreen = () => {
-      remoteRefs.current.handleToggleFullscreen?.();
-    };
-
-    const onMute = () => {
-      remoteRefs.current.handleToggleMute?.();
-    };
-
-    const onSubtitles = () => {
-      remoteRefs.current.handleShowSubtitleModal?.();
-    };
-
-    const onSearch = () => {
-      remoteRefs.current.setShowAdvancedSearch?.(true);
-    };
-
-    const onToggleTransparentGuide = () => {
-      const {
-        activeView: curView,
-        guideTransparent: isTrans,
-        categoriesHiddenTransparent: catHiddenTrans,
-        setActiveView: setView,
-        setGuideTransparent: setTrans,
-        setCategoriesOpen: setCats,
-        setShowControls: setControls,
-      } = remoteRefs.current;
-      setControls?.(true);
-      if (curView === 'guide') {
-        if (isTrans) {
-          setView('none');
-          setCats(false);
-        } else {
-          setTrans(true);
-          setCats(!catHiddenTrans);
-        }
-      } else {
-        setTrans(true);
-        setView('guide');
-        setCats(!catHiddenTrans);
-      }
-      setTimeout(() => focusViewOnOpen(), 120);
-    };
-
-    const onToggleOverlay = () => {
-      remoteRefs.current.setShowControls?.((prev: boolean) => !prev);
-    };
-
-    const onVolumeStep = (e: Event) => {
-      const { delta } = (e as CustomEvent).detail || {};
-      if (typeof delta === 'number') {
-        const cur = remoteRefs.current.volume ?? 100;
-        const maxVol = useSettingsStore.getState().subtitleSettings?.audioMaxVolume || 100;
-        const target = Math.max(0, Math.min(maxVol, cur + delta));
-        remoteRefs.current.setVolume?.(target);
-        Bridge.setVolume(target).catch(console.error);
-        remoteRefs.current.setShowControls?.(true);
-      }
-    };
-
-    const onSetVolume = (e: Event) => {
-      const { volume } = (e as CustomEvent).detail || {};
-      if (typeof volume === 'number') {
-        const maxVol = useSettingsStore.getState().subtitleSettings?.audioMaxVolume || 100;
-        const target = Math.max(0, Math.min(maxVol, volume));
-        remoteRefs.current.setVolume?.(target);
-        Bridge.setVolume(target).catch(console.error);
-        remoteRefs.current.setShowControls?.(true);
-      }
-    };
-
-    window.addEventListener('ynotv:navigate-view', onNavView);
-    window.addEventListener('ynotv:gamepad-play-pause', onPlayPause);
-    window.addEventListener('ynotv:gamepad-seek', onSeek);
-    window.addEventListener('ynotv:gamepad-channel-step', onChannelStep);
-    window.addEventListener('ynotv:gamepad-toggle-fullscreen', onFullscreen);
-    window.addEventListener('ynotv:gamepad-toggle-mute', onMute);
-    window.addEventListener('ynotv:gamepad-volume-step', onVolumeStep);
-    window.addEventListener('ynotv:gamepad-set-volume', onSetVolume);
-    window.addEventListener('ynotv:gamepad-open-subtitles', onSubtitles);
-    window.addEventListener('ynotv:gamepad-open-search', onSearch);
-    window.addEventListener('ynotv:gamepad-toggle-transparent-guide', onToggleTransparentGuide);
-    window.addEventListener('ynotv:gamepad-toggle-overlay', onToggleOverlay);
-
-    return () => {
-      window.removeEventListener('ynotv:navigate-view', onNavView);
-      window.removeEventListener('ynotv:gamepad-play-pause', onPlayPause);
-      window.removeEventListener('ynotv:gamepad-seek', onSeek);
-      window.removeEventListener('ynotv:gamepad-channel-step', onChannelStep);
-      window.removeEventListener('ynotv:gamepad-toggle-fullscreen', onFullscreen);
-      window.removeEventListener('ynotv:gamepad-toggle-mute', onMute);
-      window.removeEventListener('ynotv:gamepad-volume-step', onVolumeStep);
-      window.removeEventListener('ynotv:gamepad-set-volume', onSetVolume);
-      window.removeEventListener('ynotv:gamepad-open-subtitles', onSubtitles);
-      window.removeEventListener('ynotv:gamepad-open-search', onSearch);
-      window.removeEventListener('ynotv:gamepad-toggle-transparent-guide', onToggleTransparentGuide);
-      window.removeEventListener('ynotv:gamepad-toggle-overlay', onToggleOverlay);
-    };
-  }, []);
 
   // ==========================================================================
   // Auto-Sync on Startup & Periodic Checking
@@ -3644,10 +3072,24 @@ function cleanEpisodeName(
   }, []);
 
   // ==========================================================================
+  // Database Initialization
+  // ==========================================================================
+  useEffect(() => {
+    const initDatabase = async () => {
+      try {
+        await invoke('init_database');
+      } catch (error) {
+        console.error('[App] Failed to initialize database:', error);
+      }
+    };
+    initDatabase();
+  }, []);
+
+  // ==========================================================================
   // App Icon Restoration
   // ==========================================================================
   useEffect(() => {
-    const savedIcon = localStorage.getItem('ynotv_app_icon') || 'midnight-4b';
+    const savedIcon = localStorage.getItem('solapuri_app_icon') || 'midnight-4b';
     invoke('set_app_icon', { iconId: savedIcon }).catch((err) => {
       console.error('[App] Failed to restore app icon:', err);
     });
@@ -3723,14 +3165,10 @@ function cleanEpisodeName(
       <PlaybackDetailsModal
         open={showPlaybackDetailsModal}
         onClose={() => setShowPlaybackDetailsModal(false)}
-        playbackSourceView={playbackSourceView}
+        playbackSourceView={playbackSourceView === 'movies' || playbackSourceView === 'series' ? playbackSourceView : null}
         vodInfo={vodInfo}
         onOpenAppDetails={async () => {
           setShowPlaybackDetailsModal(false);
-          if (vodInfo?.source_id === 'trailer') {
-            await handleStop();
-            return;
-          }
           // VOD series/movies: stop playback, then open the app's full detail
           // page for the item that was playing (not just the browse home).
           const store = useUIStore.getState();
@@ -3781,7 +3219,7 @@ function cleanEpisodeName(
           }
         }}
       />
-      {/* Premium VOD & Stremio Loading Overlay */}
+      {/* Premium VOD Loading Overlay */}
       {vodLoadingInfo && (
         <div className="vod-loading-overlay">
           {vodLoadingInfo.backdropUrl && (
@@ -3898,6 +3336,24 @@ function cleanEpisodeName(
                     <path d="M16 3l-4 4l-4 -4"></path>
                   </svg>
                   <span>{i18n.t('nav:items.series')}</span>
+                </button>
+              )}
+
+              {!navHiddenTabs.includes('downloads') && (
+                <button
+                  className={`segmented-btn ${activeView === 'downloads' ? 'active' : ''}`}
+                  onClick={() => {
+                    setCategoriesOpen(false);
+                    setActiveView(activeView === 'downloads' ? 'none' : 'downloads');
+                  }}
+                  title={i18n.t('nav:items.downloads')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>{i18n.t('nav:items.downloads')}</span>
                 </button>
               )}
             </div>
@@ -4074,6 +3530,7 @@ function cleanEpisodeName(
           </svg>
         </button>
 
+        {/* macOS uses the native traffic-light buttons */}
         {!isMacOS && (
           <div className="window-controls">
             <button onClick={handleMinimize} title={i18n.t('common:minimize')} aria-label={i18n.t('common:minimize')}>
@@ -4187,10 +3644,9 @@ function cleanEpisodeName(
             }
           }}
           onDoubleClick={() => {
-            const isVodStream = currentChannel?.stream_id === 'vod';
-            if (currentChannel && !isVodStream) {
+            const isVodOrRec = currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download';
+            if (currentChannel && !isVodOrRec) {
               setActiveView('guide');
-              Bridge.syncWindow();
             } else {
               handleToggleFullscreen();
             }
@@ -4207,7 +3663,7 @@ function cleanEpisodeName(
            Adding more widgets here is trivial — they automatically line up. */}
       {(recentOverlayWidget || favoritesOverlayWidget || whatsNextOverlayWidget || customGroupWidgetIds.length > 0) &&
         !pipMode &&
-        currentChannel?.stream_id !== 'vod' &&
+        !(currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download') &&
         multiviewLayout !== 'sbs' &&
         multiviewLayout !== 'bigbottom' &&
         multiviewLayout !== '2x2' && (
@@ -4241,7 +3697,7 @@ function cleanEpisodeName(
                     activeView={activeView}
                     onChannelClick={handlePlayChannelWrapper}
                     limit={10}
-                    isVod={currentChannel?.stream_id === 'vod'}
+                    isVod={Boolean(currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download')}
                     currentChannelId={currentChannel?.stream_id}
                     onMoveLeft={moveLeft}
                     onMoveRight={moveRight}
@@ -4255,7 +3711,7 @@ function cleanEpisodeName(
                     showControls={showControls}
                     activeView={activeView}
                     onChannelClick={handlePlayChannelWrapper}
-                    isVod={currentChannel?.stream_id === 'vod'}
+                    isVod={Boolean(currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download')}
                     currentChannelId={currentChannel?.stream_id}
                     onMoveLeft={moveLeft}
                     onMoveRight={moveRight}
@@ -4269,7 +3725,7 @@ function cleanEpisodeName(
                     channel={currentChannel}
                     showControls={showControls}
                     activeView={activeView}
-                    isVod={currentChannel?.stream_id === 'vod'}
+                    isVod={Boolean(currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download')}
                     onMoveLeft={moveLeft}
                     onMoveRight={moveRight}
                   />
@@ -4284,7 +3740,7 @@ function cleanEpisodeName(
                     showControls={showControls}
                     activeView={activeView}
                     onChannelClick={handlePlayChannelWrapper}
-                    isVod={currentChannel?.stream_id === 'vod'}
+                    isVod={Boolean(currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download')}
                     currentChannelId={currentChannel?.stream_id}
                     onMoveLeft={moveLeft}
                     onMoveRight={moveRight}
@@ -4381,7 +3837,7 @@ function cleanEpisodeName(
         mpvReady={mpvReady}
         position={position}
         duration={duration}
-        isVod={currentChannel?.stream_id === 'vod'}
+        isVod={currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download'}
         vodInfo={vodInfo}
         isCatchup={isCatchup}
         catchupInfo={catchupInfo}
@@ -4455,7 +3911,7 @@ function cleanEpisodeName(
             volume={volume}
             position={position}
             duration={duration}
-            isVod={currentChannel?.stream_id === 'vod'}
+            isVod={currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download'}
             timeshiftState={timeshiftState}
             aspectRatio={pipAspectRatio}
             onTogglePlay={handleTogglePlay}
@@ -4499,6 +3955,9 @@ function cleanEpisodeName(
       {/* Multiview Layout */}
       {multiviewLayout !== 'main' && (
         <MultiviewLayout
+          // The layout grids hide themselves whenever activeView !== 'none', so
+          // this gate only controls whether the slot CELLS keep streaming; they
+          // stay alive behind the Guide (like the main player) instead of stopping.
           hidden={activeView !== 'none' && activeView !== 'guide'}
           layout={multiviewLayout}
           slots={multiviewSlots}
@@ -4525,7 +3984,7 @@ function cleanEpisodeName(
       )}
 
       {/* Track Selection Modals */}
-      {currentChannel?.stream_id === 'vod' ? (
+      {currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download' ? (
         <SubtitleControlModal
           isOpen={showSubtitleModal}
           onClose={() => {
@@ -4628,12 +4087,8 @@ function cleanEpisodeName(
       {(() => {
         const isPreviewView = activeView === 'guide';
         const isPageOverlayView = activeView !== 'guide' && activeView !== 'none';
-        // The guide and Sports hub are frosted-glass surfaces in v3 (fully
-        // transparent in OLED), so they need the liquid-glass backdrop behind
-        // them to stay opaque. The guide previously only got the backdrop when
-        // no channel was playing or a preview rect had been reported — coming
-        // here from Sports while a channel played left nothing painted behind
-        // the hub and the fullscreen MPV video showed straight through the page.
+        // The guide is a frosted-glass surface in v3 (fully transparent in
+        // OLED), so it needs the liquid-glass backdrop behind it to stay opaque.
         const shouldRenderGlassBg = liveTvDesign === 'v3' && (
           isPageOverlayView ||
           (isPreviewView && !guideTransparent) ||
@@ -4750,7 +4205,6 @@ function cleanEpisodeName(
         onClose={() => {
           setActiveView('none');
           setCategoriesOpen(false);
-          Bridge.syncWindow();
         }}
         error={error}
         isSearchMode={isSearchMode}
@@ -4793,7 +4247,7 @@ function cleanEpisodeName(
         position={position}
         muted={muted}
         volume={volume}
-        isVod={currentChannel?.stream_id === 'vod'}
+        isVod={currentChannel?.stream_id === 'vod' || currentChannel?.stream_id === 'download'}
         vodInfo={vodInfo}
         isCatchup={isCatchup}
         catchupInfo={catchupInfo}
@@ -4950,6 +4404,17 @@ function cleanEpisodeName(
           onPlay={(info, targetMode) => {
             setPlaybackSourceView('series');
             handlePlayVodWrapper(info, () => setActiveView('none'), targetMode);
+          }}
+          onClose={() => setActiveView('none')}
+        />
+      </TransitionView>
+
+      {/* Downloads */}
+      <TransitionView visible={activeView === 'downloads'}>
+        <DownloadsPage
+          onPlay={(file) => {
+            setPlaybackSourceView('downloads');
+            handlePlayDownload(file, () => setActiveView('none'));
           }}
           onClose={() => setActiveView('none')}
         />

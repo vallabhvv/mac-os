@@ -4,9 +4,8 @@
  * Two things are pinned here:
  *
  *  1. With no intent, the poll behaves exactly as it did before this feature —
- *     a track-count change re-arms auto-select inside the settling window, and
- *     a Jellyfin item re-claims a lost selection there.
- *  2. With an intent, neither rule fires: the user's choice is authoritative
+ *     a track-count change re-arms auto-select inside the settling window.
+ *  2. With an intent, it does not fire: the user's choice is authoritative
  *     (the "subtitles come back on after I chose Off" regression).
  */
 

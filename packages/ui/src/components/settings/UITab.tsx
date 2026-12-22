@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
+import { isMacOS } from '../../utils/platform';
 import './SourcesTab.css'; // Import shared tooltip styles
 
 interface UITabProps {
@@ -321,9 +322,8 @@ export function UITab({ settings, onSettingsChange }: UITabProps) {
                 </label>
               </div>
 
-              {/* Launch on Windows startup (Windows Registry HKCU only) */}
-              {!(typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent)) && (
-              <>
+              {/* Launch on Windows startup (writes a Windows registry entry) */}
+              {!isMacOS && <>
               <div className="timeshift-toggle-row">
                 <div className="timeshift-toggle-info">
                   <span className="timeshift-toggle-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -391,8 +391,7 @@ export function UITab({ settings, onSettingsChange }: UITabProps) {
                   <span className="toggle-slider" />
                 </label>
               </div>
-              </>
-              )}
+              </>}
 
               {/* Override Scrollbar Width */}
               <div className="timeshift-toggle-row">

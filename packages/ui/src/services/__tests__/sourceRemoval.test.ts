@@ -204,27 +204,27 @@ describe('forgetDeletedSource', () => {
 
   it('removes the sidebar pins that lead with the deleted playlist id', async () => {
     localStorage.setItem(
-      'ynotv:pinnedCategories',
+      'solapuri:pinnedCategories',
       JSON.stringify(['source-a:cat-1', 'source-b:cat-2', 'source-a:cat-3'])
     );
-    localStorage.setItem('ynotv:pinnedFolders', JSON.stringify(['source-a:folder-1']));
+    localStorage.setItem('solapuri:pinnedFolders', JSON.stringify(['source-a:folder-1']));
 
     const report = await forgetDeletedSource('source-a');
 
-    expect(report.pinnedLists).toEqual(['ynotv:pinnedCategories', 'ynotv:pinnedFolders']);
-    expect(JSON.parse(localStorage.getItem('ynotv:pinnedCategories')!)).toEqual(['source-b:cat-2']);
-    expect(JSON.parse(localStorage.getItem('ynotv:pinnedFolders')!)).toEqual([]);
+    expect(report.pinnedLists).toEqual(['solapuri:pinnedCategories', 'solapuri:pinnedFolders']);
+    expect(JSON.parse(localStorage.getItem('solapuri:pinnedCategories')!)).toEqual(['source-b:cat-2']);
+    expect(JSON.parse(localStorage.getItem('solapuri:pinnedFolders')!)).toEqual([]);
   });
 
   it('leaves pins of other playlists and unparseable values alone', async () => {
-    localStorage.setItem('ynotv:pinnedCategories', JSON.stringify(['source-b:cat-2']));
-    localStorage.setItem('ynotv:pinnedFolders', 'not json');
+    localStorage.setItem('solapuri:pinnedCategories', JSON.stringify(['source-b:cat-2']));
+    localStorage.setItem('solapuri:pinnedFolders', 'not json');
 
     const report = await forgetDeletedSource('source-a');
 
     expect(report.pinnedLists).toEqual([]);
-    expect(JSON.parse(localStorage.getItem('ynotv:pinnedCategories')!)).toEqual(['source-b:cat-2']);
-    expect(localStorage.getItem('ynotv:pinnedFolders')).toBe('not json');
+    expect(JSON.parse(localStorage.getItem('solapuri:pinnedCategories')!)).toEqual(['source-b:cat-2']);
+    expect(localStorage.getItem('solapuri:pinnedFolders')).toBe('not json');
   });
 
   it('clears the Stalker short-EPG cache and reports how many entries it held', async () => {

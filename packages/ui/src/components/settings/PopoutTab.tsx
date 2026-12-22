@@ -4,8 +4,7 @@ import * as dialog from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import './PlaybackTab.css';
-
-const isMacOS = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent);
+import { isMacOS } from '../../utils/platform';
 
 interface PopoutTabProps {
   popoutStopMain: boolean;
@@ -93,15 +92,15 @@ export function PopoutTab({
             <label style={{ color: 'var(--text-primary)', fontSize: '0.95rem' }}>
               {i18n.t('settings:playback.playerPathLabel')}
             </label>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '4px' }}>
+            {!isMacOS && <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '4px' }}>
               {i18n.t('settings:playback.playerPathHint')}
-            </span>
+            </span>}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <input
                 type="text"
                 value={externalPlayerPath}
                 onChange={(e) => onExternalPlayerPathChange(e.target.value)}
-                placeholder={isMacOS ? '/Applications/IINA.app' : 'C:\\Program Files\\mpv\\mpv.exe'}
+                placeholder={isMacOS ? '/Applications/VLC.app' : 'C:\\Program Files\\mpv\\mpv.exe'}
                 className="query-input"
                 style={{ flex: 1 }}
               />
@@ -110,7 +109,9 @@ export function PopoutTab({
                 onClick={async () => {
                   const selected = await dialog.open({
                     multiple: false,
-                    filters: isMacOS ? undefined : [{ name: 'Executable', extensions: ['exe', 'cmd', 'bat'] }]
+                    filters: isMacOS
+                      ? [{ name: 'Application', extensions: ['app'] }]
+                      : [{ name: 'Executable', extensions: ['exe', 'cmd', 'bat'] }]
                   });
                   if (selected) {
                     onExternalPlayerPathChange(selected as string);

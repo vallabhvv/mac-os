@@ -78,7 +78,7 @@ pub fn install(mpv_ctx: NonNull<mpv_handle>, ns_window_ptr: i64, edr: bool) -> R
             .take()
     };
     if let Some(stale) = stale {
-        log::info!("[ynotv::mpv_mac] replacing stale embed on the main thread");
+        log::info!("[mpv_mac] replacing stale embed on the main thread");
         teardown_embed(stale);
     }
 
@@ -90,58 +90,37 @@ pub fn install(mpv_ctx: NonNull<mpv_handle>, ns_window_ptr: i64, edr: bool) -> R
             .ok_or_else(|| "NSWindow has no contentView".to_string())?;
         let bounds = content_view.bounds();
         log::info!(
-            "[ynotv::mpv_mac] contentView bounds: {}x{}",
+            "[mpv_mac] contentView bounds: {}x{}",
             bounds.size.width, bounds.size.height
         );
 
-        let make_pf = |float: bool| -> Option<Retained<NSOpenGLPixelFormat>> {
-            let attrs: [u32; 15] = if float {
-                [
-                    NSOPENGLPFA_OPENGL_PROFILE,
-                    NSOPENGL_PROFILE_VERSION_3_2_CORE,
-                    NSOPENGLPFA_DOUBLEBUFFER,
-                    1,
-                    NSOPENGLPFA_ACCELERATED,
-                    1,
-                    NSOPENGLPFA_NO_RECOVERY,
-                    1,
-                    NSOPENGLPFA_COLOR_FLOAT,
-                    1,
-                    NSOPENGLPFA_COLOR_SIZE,
-                    64,
-                    NSOPENGLPFA_DEPTH_SIZE,
-                    16,
-                    0,
-                ]
+        let make_pf = |float: bool, hardware: bool| -> Option<Retained<NSOpenGLPixelFormat>> {
+            let mut attrs: Vec<u32> = vec![
+                NSOPENGLPFA_OPENGL_PROFILE,
+                NSOPENGL_PROFILE_VERSION_3_2_CORE,
+                NSOPENGLPFA_DOUBLEBUFFER,
+            ];
+            if hardware {
+                attrs.extend([NSOPENGLPFA_ACCELERATED, NSOPENGLPFA_NO_RECOVERY]);
+            }
+            if float {
+                attrs.extend([NSOPENGLPFA_COLOR_FLOAT, NSOPENGLPFA_COLOR_SIZE, 64]);
             } else {
-                [
-                    NSOPENGLPFA_OPENGL_PROFILE,
-                    NSOPENGL_PROFILE_VERSION_3_2_CORE,
-                    NSOPENGLPFA_DOUBLEBUFFER,
-                    1,
-                    NSOPENGLPFA_ACCELERATED,
-                    1,
-                    NSOPENGLPFA_NO_RECOVERY,
-                    1,
-                    NSOPENGLPFA_COLOR_SIZE,
-                    24,
-                    NSOPENGLPFA_DEPTH_SIZE,
-                    16,
-                    0,
-                    0,
-                    0,
-                ]
-            };
+                attrs.extend([NSOPENGLPFA_COLOR_SIZE, 24]);
+            }
+            attrs.extend([NSOPENGLPFA_DEPTH_SIZE, 16, 0]);
             let pf_alloc = NSOpenGLPixelFormat::alloc();
             msg_send![pf_alloc, initWithAttributes: attrs.as_ptr()]
         };
 
-        let pf = if edr {
-            make_pf(true).or_else(|| make_pf(false))
-        } else {
-            make_pf(false)
-        }
-        .ok_or_else(|| "NSOpenGLPixelFormat init failed".to_string())?;
+        let pf = if edr { make_pf(true, true) } else { None }
+            .or_else(|| make_pf(false, true))
+            .or_else(|| {
+                // Virtual Macs have no GPU renderer: slower video beats none.
+                log::warn!("[mpv_mac] no accelerated OpenGL, using the software renderer");
+                make_pf(false, false)
+            })
+            .ok_or_else(|| "NSOpenGLPixelFormat init failed".to_string())?;
 
         let view_alloc = NSOpenGLView::alloc(mtm);
         let view: Option<Retained<NSOpenGLView>> = msg_send![
@@ -227,14 +206,14 @@ pub fn install(mpv_ctx: NonNull<mpv_handle>, ns_window_ptr: i64, edr: bool) -> R
             render: Mutex::new(render),
         });
 
-        log::info!("[ynotv::mpv_mac] installed native OpenGL embed successfully");
+        log::info!("[mpv_mac] installed native OpenGL embed successfully");
     }
     Ok(())
 }
 
 pub fn set_hdr_active(active: bool, _bt2020: bool) {
     if MainThreadMarker::new().is_none() {
-        log::warn!("[ynotv::mpv_mac] ignored HDR update off the main thread");
+        log::warn!("[mpv_mac] ignored HDR update off the main thread");
         return;
     }
     let Ok(guard) = slot().lock() else {
@@ -297,7 +276,17 @@ pub fn resize_to(css: MpvGeometry) -> Result<(), String> {
             },
         };
         view_as_view.setFrame(frame);
-        let mask: usize = 0;
+        // Full-window video must keep following the window (resize, full screen);
+        // a preview/multiview cell is repositioned by the frontend instead.
+        let full = css.css_left == 0.0
+            && css.css_top == 0.0
+            && css.css_width == css.css_view_w
+            && css.css_height == css.css_view_h;
+        let mask: usize = if full {
+            NS_VIEW_AUTORESIZE_WIDTH | NS_VIEW_AUTORESIZE_HEIGHT
+        } else {
+            0
+        };
         let _: () = msg_send![view_as_view, setAutoresizingMask: mask];
         if let Some(gl_ctx) = embed.view.openGLContext() {
             let _: () = msg_send![&*gl_ctx, update];
@@ -341,7 +330,7 @@ pub fn render_now() -> Result<(), String> {
         let packed = ((w as u64) << 32) | (h as u32 as u64);
         if LAST_SURFACE.swap(packed, Ordering::Relaxed) != packed {
             log::info!(
-                "[ynotv::mpv_mac] render surface {}x{} px (bounds {}x{} pt)",
+                "[mpv_mac] render surface {}x{} px (bounds {}x{} pt)",
                 w, h, bounds.size.width as i32, bounds.size.height as i32
             );
         }
@@ -370,7 +359,7 @@ pub fn uninstall() -> Result<(), String> {
         return Ok(());
     };
     teardown_embed(embed);
-    log::info!("[ynotv::mpv_mac] uninstalled");
+    log::info!("[mpv_mac] uninstalled");
     Ok(())
 }
 

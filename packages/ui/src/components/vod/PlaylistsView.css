@@ -1,5 +1,4 @@
-/* Playlists View Container — its own scroll region so long playlists scroll
-   with a visible themed scrollbar (same style as the nuvio homepage) */
+
 .playlists-view {
   padding: 24px 32px;
   color: #fff;

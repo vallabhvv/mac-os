@@ -500,7 +500,7 @@ async fn try_spawn_mpv<R: Runtime>(app: &AppHandle<R>, state: &tauri::State<'_, 
             // reports the same strings for the same failures.
             let parse_and_emit = |line_str: &str, app_handle: &tauri::AppHandle<R>| {
                 if let Some(error_msg) = crate::mpv_error_parse::http_error_message(line_str) {
-                    // Record the status in ynoTV.log too: the frontend may be
+                    // Record the status in the app log too: the frontend may be
                     // suppressing the event, and the raw line names the component
                     // that failed (ffmpeg vs the ytdl hook).
                     log::warn!(
@@ -971,7 +971,7 @@ pub async fn add_subtitle_file<R: Runtime>(
     title: Option<String>,
     lang: Option<String>,
 ) -> Result<String, String> {
-    // Jellyfin subtitle URLs end in `?api_key=...`, which mpv's runtime sub-add
+    // Remote subtitle URLs can end in `?api_key=...`, which mpv's runtime sub-add
     // can't identify (unknown format). Download them to a local temp file first.
     let resolved = crate::mpv_core::resolve_external_subtitle(&file_path).await;
     let state = app.state::<MpvState>();
@@ -1019,8 +1019,8 @@ pub async fn remove_subtitle_file<R: Runtime>(app: &AppHandle<R>, file_path: Str
                         return send_command_internal(&state, "sub-remove", vec![json!(id)])
                             .await
                             .map(|_| {
-                                // Free the temp file for downloaded Jellyfin subs.
-                                if crate::mpv_core::is_jellyfin_subtitle_temp(&file_path) {
+                                // Free the temp file for downloaded remote subtitles.
+                                if crate::mpv_core::is_downloaded_subtitle_temp(&file_path) {
                                     let _ = std::fs::remove_file(&file_path);
                                 }
                             });

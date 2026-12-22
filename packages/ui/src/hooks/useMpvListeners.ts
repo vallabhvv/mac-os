@@ -59,7 +59,7 @@ export function useMpvListeners(options: UseMpvListenersOptions = {}) {
 
     const getInitialVolume = () => {
         try {
-            const saved = localStorage.getItem('ynotv_volume');
+            const saved = localStorage.getItem('solapuri_volume');
             if (saved !== null) {
                 const parsed = parseInt(saved, 10);
                 if (!isNaN(parsed) && parsed >= 0 && parsed <= 100) {
@@ -93,7 +93,7 @@ export function useMpvListeners(options: UseMpvListenersOptions = {}) {
         setVolumeState(prev => {
             const nextVol = typeof action === 'function' ? action(prev) : action;
             try {
-                localStorage.setItem('ynotv_volume', String(nextVol));
+                localStorage.setItem('solapuri_volume', String(nextVol));
                 if ((window as any).storage?.updateSettings) {
                     (window as any).storage.updateSettings({ savedVolume: nextVol }).catch(() => {});
                 }

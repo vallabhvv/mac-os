@@ -12,7 +12,7 @@
  * existing detail page, media-info probe and stream resolver work on a result unchanged.
  */
 
-import { StalkerClient, type StalkerSearchEndpoint, type StalkerSearchMatchKind } from '@ynotv/local-adapter';
+import { StalkerClient, type StalkerSearchEndpoint, type StalkerSearchMatchKind } from '@solapuri/local-adapter';
 import { db, type StoredMovie, type StoredSeries } from '../db';
 import { storeStalkerServerSearchHits } from '../db/sync';
 

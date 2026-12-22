@@ -1,4 +1,4 @@
-//! Unified libmpv player core for ynotv
+//! Unified libmpv player core for Solapuri Streams
 //! Supporting in-process playback on macOS (via AppKit OpenGL) and Windows (via HWND wid / D3D11)
 
 use std::collections::{HashMap, VecDeque};
@@ -319,7 +319,7 @@ pub async fn init_mpv_with_params<R: Runtime>(
 
     let mpv = Mpv::with_initializer(move |init| {
         if let Err(e) = apply_common_options(&init, &custom_params_clone, embed_hwnd) {
-            log::error!("[ynotv::mpv_core] pre-init error: {}", e);
+            log::error!("[mpv_core] pre-init error: {}", e);
             if let Ok(mut g) = init_err_cap.lock() {
                 *g = Some(e);
             }
@@ -353,13 +353,13 @@ pub async fn init_mpv_with_params<R: Runtime>(
             let _ = tx.send(res);
         });
         match rx.recv_timeout(Duration::from_millis(3000)) {
-            Ok(Ok(())) => log::info!("[ynotv::mpv_core] macOS render installed OK"),
+            Ok(Ok(())) => log::info!("[mpv_core] macOS render installed OK"),
             Ok(Err(e)) => {
-                log::error!("[ynotv::mpv_core] macOS render install failed: {}", e);
+                log::error!("[mpv_core] macOS render install failed: {}", e);
                 return Err(format!("mac render install: {}", e));
             }
             Err(e) => {
-                log::error!("[ynotv::mpv_core] macOS render install timeout: {:?}", e);
+                log::error!("[mpv_core] macOS render install timeout: {:?}", e);
                 return Err("mac render install timeout".into());
             }
         }
@@ -391,7 +391,7 @@ pub async fn init_mpv_with_params<R: Runtime>(
 
     let _ = app.emit("mpv-ready", true);
 
-    log::info!("[ynotv::mpv_core] libmpv initialized successfully");
+    log::info!("[mpv_core] libmpv initialized successfully");
     Ok(())
 }
 
@@ -541,7 +541,7 @@ fn spawn_log_capture<R: Runtime>(
                         // its EndFile event carries a reason but no error text.
                         if let Some(error_msg) = crate::mpv_error_parse::http_error_message(text) {
                             if current_http_error.as_deref() != Some(error_msg.as_str()) {
-                                // Record the status in ynoTV.log too: the frontend may
+                                // Record the status in the app log too: the frontend may
                                 // be suppressing the event, and the raw line names the
                                 // component that failed (ffmpeg vs the ytdl hook).
                                 log::warn!(
@@ -665,12 +665,10 @@ pub async fn get_log<R: Runtime>(app: &AppHandle<R>, tail: usize) -> Result<Valu
     }))
 }
 
-/// Return the raw tail of the in-memory libmpv log ring buffer for support bundles.
+/// Last `max_lines` lines of the in-memory libmpv log, for the support bundle.
 #[cfg_attr(target_os = "windows", allow(dead_code))]
-pub fn get_raw_log_tail<R: Runtime>(app: &AppHandle<R>, max_lines: usize) -> String {
-    let Some(state) = app.try_state::<MpvCoreState>() else {
-        return String::new();
-    };
+pub fn log_tail<R: Runtime>(app: &AppHandle<R>, max_lines: usize) -> String {
+    let state = app.state::<MpvCoreState>();
     let Ok(buf) = state.log_lines.lock() else {
         return String::new();
     };
@@ -687,7 +685,7 @@ pub async fn load_file<R: Runtime>(app: &AppHandle<R>, url: String) -> Result<()
     let mpv = match mpv {
         Some(m) => m,
         None => {
-            log::info!("[ynotv::mpv_core] MPV not initialized on load_file, auto-initializing with stored settings...");
+            log::info!("[mpv_core] MPV not initialized on load_file, auto-initializing with stored settings...");
             let params = crate::get_mpv_params_from_store(app).await;
             let safe_params = crate::sanitize_mpv_args(params);
             init_mpv_with_params(app.clone(), safe_params).await?;
@@ -855,7 +853,7 @@ pub async fn set_subtitle_track<R: Runtime>(app: &AppHandle<R>, id: i64) -> Resu
     Ok(())
 }
 
-/// Jellyfin serves subtitles from `/Videos/.../Subtitles/.../Stream.vtt?api_key=...`.
+/// Some servers serve subtitles from `/.../Subtitles/.../Stream.vtt?api_key=...`.
 /// The HTTP URL itself is valid (the server returns real WebVTT), but mpv's
 /// runtime `sub-add` cannot detect the format when the URL ends in a query
 /// string — its ffmpeg probe misfires on the `?api_key=` suffix (startup
@@ -897,7 +895,7 @@ pub async fn resolve_external_subtitle(file_path: &str) -> String {
         Err(_) => return file_path.to_string(),
     };
 
-    let dir = std::env::temp_dir().join("ynotv-jellyfin-subs");
+    let dir = std::env::temp_dir().join("solapuri-remote-subs");
     if std::fs::create_dir_all(&dir).is_err() {
         return file_path.to_string();
     }
@@ -932,7 +930,7 @@ pub async fn resolve_external_subtitle(file_path: &str) -> String {
 
 /// Normalize a downloaded subtitle so mpv's demuxer actually parses it.
 ///
-/// Jellyfin serves external SRT tracks as WebVTT with a UTF-8 BOM, CRLF line
+/// Some servers serve external SRT tracks as WebVTT with a UTF-8 BOM, CRLF line
 /// endings, a `Region:` block and `region:...` cue settings. mpv's webvtt
 /// demuxer silently drops every cue that carries a `region:` setting (verified
 /// against the bundled mpv: a file with `region:subtitle line:90%` cues yields
@@ -988,9 +986,9 @@ pub fn normalize_subtitle_bytes(bytes: &[u8]) -> Vec<u8> {
     out.into_bytes()
 }
 
-/// True when the path is one of our downloaded Jellyfin subtitle temp files.
-pub fn is_jellyfin_subtitle_temp(path: &str) -> bool {
-    path.to_ascii_lowercase().contains("ynotv-jellyfin-subs")
+/// True when the path is one of our downloaded remote-subtitle temp files.
+pub fn is_downloaded_subtitle_temp(path: &str) -> bool {
+    path.to_ascii_lowercase().contains("solapuri-remote-subs")
 }
 
 pub async fn add_subtitle_file<R: Runtime>(
@@ -1083,8 +1081,8 @@ pub async fn remove_subtitle_file<R: Runtime>(
                             .command("sub-remove", &[&id.to_string()])
                             .map_err(|e| format!("sub-remove error: {:?}", e))
                             .map(|_| {
-                                // Free the temp file for downloaded Jellyfin subs.
-                                if is_jellyfin_subtitle_temp(&file_path) {
+                                // Free the temp file for downloaded remote subtitles.
+                                if is_downloaded_subtitle_temp(&file_path) {
                                     let _ = std::fs::remove_file(&file_path);
                                 }
                             });

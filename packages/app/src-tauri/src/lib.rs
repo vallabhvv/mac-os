@@ -159,23 +159,21 @@ fn set_pip_aspect_lock(window: tauri::WebviewWindow, ratio: Option<f64>) -> Resu
     #[cfg(target_os = "macos")]
     {
         let ns_win_addr = window.ns_window().map_err(|e| e.to_string())? as usize;
-        let aspect = ratio.filter(|value| value.is_finite() && *value > 0.0);
+        let ratio = ratio.filter(|value| value.is_finite() && *value > 0.0);
         window
-            .run_on_main_thread(move || {
-                if ns_win_addr == 0 {
-                    return;
-                }
-                unsafe {
-                    let ns_win = ns_win_addr as *mut objc2::runtime::AnyObject;
-                    let size = match aspect {
-                        Some(r) => objc2_foundation::NSSize::new(r, 1.0),
-                        None => objc2_foundation::NSSize::new(0.0, 0.0),
-                    };
-                    let _: () = objc2::msg_send![ns_win, setContentAspectRatio: size];
+            .run_on_main_thread(move || unsafe {
+                let ns_win = ns_win_addr as *mut objc2::runtime::AnyObject;
+                match ratio {
+                    Some(r) => {
+                        let _: () = objc2::msg_send![ns_win, setContentAspectRatio: objc2_foundation::NSSize::new(r, 1.0)];
+                    }
+                    // Setting resize increments is AppKit's documented way to drop an aspect lock.
+                    None => {
+                        let _: () = objc2::msg_send![ns_win, setContentResizeIncrements: objc2_foundation::NSSize::new(1.0, 1.0)];
+                    }
                 }
             })
-            .map_err(|e| e.to_string())?;
-        Ok(())
+            .map_err(|e| e.to_string())
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
@@ -258,10 +256,6 @@ mod resize_coalescing {
     }
 }
 
-// macOS-specific imports for window configuration
-#[cfg(target_os = "macos")]
-use tauri::TitleBarStyle;
-
 // Platform-specific MPV modules
 mod mpv_core;
 mod mpv_error_parse;
@@ -306,9 +300,12 @@ pub(crate) async fn get_player_engine<R: Runtime>(app: &AppHandle<R>) -> PlayerE
     }
 }
 
-// SQLite Database & FFmpeg resolver module
-mod dvr;
-use dvr::DvrState;
+// App database (SQLite) module
+mod storage;
+use storage::DbState;
+
+// FFmpeg locator (bundled sidecar / PATH)
+mod ffmpeg_locate;
 
 // System tray + minimize-to-tray support (desktop only)
 #[cfg(desktop)]
@@ -340,7 +337,6 @@ use cast::{
 
 mod local_lib;
 mod icon_switcher;
-
 #[tauri::command]
 fn set_audio_visualizer_active(app: AppHandle, active: bool) {
     #[cfg(windows)]
@@ -713,7 +709,6 @@ pub(crate) async fn get_mpv_params_from_store<R: Runtime>(app: &AppHandle<R>) ->
             //     cannot: it only covers the engine instance that is already
             //     running, and every respawn drops back to warn.
             let support_mode_env = std::env::var("SOLAPURI_SUPPORT_MODE")
-                .or_else(|_| std::env::var("YNOTV_SUPPORT_MODE"))
                 .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
                 .unwrap_or(false);
             let support_mode = get_value("supportModeEnabled")
@@ -1846,7 +1841,7 @@ fn newest_app_log(log_dir: &std::path::Path) -> Option<std::path::PathBuf> {
     for entry in std::fs::read_dir(log_dir).ok()?.flatten() {
         let path = entry.path();
         let name = path.file_name()?.to_string_lossy().to_lowercase();
-        if (!name.starts_with("solapuristreams") && !name.starts_with("ynotv")) || !name.ends_with(".log") {
+        if !name.starts_with("solapuristreams") || !name.ends_with(".log") {
             continue;
         }
         let Ok(modified) = entry.metadata().and_then(|m| m.modified()) else {
@@ -1900,18 +1895,10 @@ async fn get_support_bundle<R: Runtime>(
             spawn_args,
         )
     };
-    #[cfg(target_os = "macos")]
-    let (mpv_log_path, mpv_log, previous_mpv_log_path, previous_mpv_log, spawn_args) = (
-        Some("libmpv (in-process)".to_string()),
-        mpv_core::get_raw_log_tail(&app, max_lines),
-        None::<String>,
-        String::new(),
-        Vec::<String>::new(),
-    );
-    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    #[cfg(not(target_os = "windows"))]
     let (mpv_log_path, mpv_log, previous_mpv_log_path, previous_mpv_log, spawn_args) = (
         None::<String>,
-        String::new(),
+        mpv_core::log_tail(&app, max_lines),
         None::<String>,
         String::new(),
         Vec::<String>::new(),
@@ -2470,25 +2457,41 @@ async fn popout_seek<R: Runtime>(app: AppHandle<R>, seconds: f64) -> Result<(), 
     Ok(())
 }
 
+// ============================================================================
+// Database readiness
+// ============================================================================
+
+/// Wait for the app database to be ready and start its background tasks.
+///
+/// Database state is managed asynchronously after setup (so the main thread is
+/// never blocked opening a large database), so wait briefly for it to be ready
+/// rather than failing the frontend's startup call with "state not managed".
+#[tauri::command]
+async fn init_database(app: AppHandle) -> Result<(), String> {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let state = loop {
+        if let Some(state) = app.try_state::<DbState>() {
+            break state.inner().clone();
+        }
+        if std::time::Instant::now() >= deadline {
+            return Err("Database failed to initialize in time".to_string());
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    };
+
+    state.start_background_tasks().await
+        .map_err(|e| format!("Failed to start database tasks: {}", e))?;
+
+    let _ = app.emit("database:ready", true);
+    Ok(())
+}
 /// Open log folder in system file explorer
 #[tauri::command]
-async fn open_log_folder() -> Result<(), String> {
+async fn open_log_folder(app: AppHandle) -> Result<(), String> {
     use std::process::Command;
-    
-    // Get the LOCAL app data directory (not roaming)
-    // Tauri appLogDir uses local data directory on Windows
-    let app_data_dir = if cfg!(target_os = "windows") {
-        dirs::cache_dir()  // On Windows, cache_dir is actually LocalAppData
-            .ok_or("Failed to get local data directory")?
-            .join("solapuristreams.iptv18.top")
-            .join("logs")
-    } else {
-        dirs::data_dir()
-            .ok_or("Failed to get data directory")?
-            .join("solapuristreams.iptv18.top")
-            .join("logs")
-    };
-    
+
+    // The folder the log plugin writes to (~/Library/Logs/<id> on macOS)
+    let app_data_dir = app.path().app_log_dir().map_err(|e| e.to_string())?;
     // Create directory if it doesn't exist
     std::fs::create_dir_all(&app_data_dir)
         .map_err(|e| format!("Failed to create logs directory: {}", e))?;
@@ -2561,7 +2564,7 @@ async fn open_file_location(file_path: String) -> Result<(), String> {
 /// Bulk upsert channels - optimized for sync operations
 #[tauri::command]
 async fn bulk_upsert_channels(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     channels: Vec<db_bulk_ops::BulkChannel>,
 ) -> Result<db_bulk_ops::BulkResult, String> {
     debug!("[bulk_upsert_channels] Called with {} channels", channels.len());
@@ -2575,7 +2578,7 @@ async fn bulk_upsert_channels(
 /// Bulk upsert categories - optimized for sync operations
 #[tauri::command]
 async fn bulk_upsert_categories(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     categories: Vec<db_bulk_ops::BulkCategory>,
 ) -> Result<db_bulk_ops::BulkResult, String> {
     db_bulk_ops::bulk_upsert_categories(&state.db, categories)
@@ -2585,7 +2588,7 @@ async fn bulk_upsert_categories(
 /// Bulk replace EPG programs for a source
 #[tauri::command]
 async fn bulk_replace_programs(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     source_id: String,
     programs: Vec<db_bulk_ops::BulkProgram>,
 ) -> Result<db_bulk_ops::BulkResult, String> {
@@ -2596,7 +2599,7 @@ async fn bulk_replace_programs(
 /// Bulk upsert VOD movies
 #[tauri::command]
 async fn bulk_upsert_movies(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     movies: Vec<db_bulk_ops::BulkMovie>,
 ) -> Result<db_bulk_ops::BulkResult, String> {
     db_bulk_ops::bulk_upsert_movies(&state.db, movies)
@@ -2606,7 +2609,7 @@ async fn bulk_upsert_movies(
 /// Bulk upsert VOD series
 #[tauri::command]
 async fn bulk_upsert_series(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     series: Vec<db_bulk_ops::BulkSeries>,
 ) -> Result<db_bulk_ops::BulkResult, String> {
     db_bulk_ops::bulk_upsert_series(&state.db, series)
@@ -2616,7 +2619,7 @@ async fn bulk_upsert_series(
 /// Bulk delete channels
 #[tauri::command]
 async fn bulk_delete_channels(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     stream_ids: Vec<String>,
 ) -> Result<usize, String> {
     db_bulk_ops::bulk_delete_channels(&state.db, stream_ids)
@@ -2626,7 +2629,7 @@ async fn bulk_delete_channels(
 /// Bulk delete categories
 #[tauri::command]
 async fn bulk_delete_categories(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     category_ids: Vec<String>,
 ) -> Result<usize, String> {
     db_bulk_ops::bulk_delete_categories(&state.db, category_ids)
@@ -2638,7 +2641,7 @@ async fn bulk_delete_categories(
 /// previously re-sent every batch as a separate SQL statement round-trip.
 #[tauri::command]
 async fn bulk_insert(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     request: db_bulk_ops::BulkInsertRequest,
 ) -> Result<db_bulk_ops::BulkResult, String> {
     db_bulk_ops::bulk_insert_generic(&state.db, request)
@@ -2648,7 +2651,7 @@ async fn bulk_insert(
 /// Update source metadata
 #[tauri::command]
 async fn update_source_meta(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     meta: db_bulk_ops::SourceMetaUpdate,
 ) -> Result<(), String> {
     debug!("[update_source_meta] Called for source_id: {}", meta.source_id);
@@ -2662,7 +2665,7 @@ async fn update_source_meta(
 /// Bulk upsert channel metadata (resolution, fps, audio layout, quality label)
 #[tauri::command]
 async fn bulk_upsert_channel_metadata(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     items: Vec<db_bulk_ops::BulkChannelMetadata>,
 ) -> Result<db_bulk_ops::BulkResult, String> {
     db_bulk_ops::bulk_upsert_channel_metadata(&state.db, items)
@@ -2671,8 +2674,8 @@ async fn bulk_upsert_channel_metadata(
 
 /// Health check - verifies backend systems are ready
 #[tauri::command]
-async fn health_check(_state: tauri::State<'_, DvrState>) -> Result<bool, String> {
-    debug!("[health_check] DVR state is active");
+async fn health_check(_state: tauri::State<'_, DbState>) -> Result<bool, String> {
+    debug!("[health_check] database state is active");
     Ok(true)
 }
 
@@ -2680,7 +2683,7 @@ async fn health_check(_state: tauri::State<'_, DvrState>) -> Result<bool, String
 #[tauri::command]
 async fn stream_parse_epg(
     app: AppHandle,
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     source_id: String,
     source_name: String,
     epg_url: String,
@@ -2699,7 +2702,7 @@ async fn stream_parse_epg(
 #[tauri::command]
 async fn parse_epg_file(
     app: AppHandle,
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     source_id: String,
     file_path: String,
     channel_mappings: Vec<epg_streaming::ChannelMapping>,
@@ -2716,7 +2719,7 @@ async fn parse_epg_file(
 #[tauri::command]
 async fn stream_parse_epg_multi(
     app: AppHandle,
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     epg_url: String,
     sources: Vec<epg_streaming::EpgSourceRef>,
     user_agent: Option<String>,
@@ -2741,7 +2744,7 @@ async fn stream_parse_epg_multi(
 /// Drop the `programs` secondary indexes before a bulk EPG load (sync-all).
 /// Rebuild them afterwards with `epg_bulk_load_finish`.
 #[tauri::command]
-async fn epg_bulk_load_start(state: tauri::State<'_, DvrState>) -> Result<(), String> {
+async fn epg_bulk_load_start(state: tauri::State<'_, DbState>) -> Result<(), String> {
     let db = state.db.clone();
     tauri::async_runtime::spawn_blocking(move || epg_streaming::drop_programs_indexes(&db))
         .await
@@ -2758,7 +2761,7 @@ async fn epg_bulk_load_start(state: tauri::State<'_, DvrState>) -> Result<(), St
 /// start recreates the indexes (packages/ui/src/db/index.ts), so a missing
 /// rebuild is self-healing rather than data loss.
 #[tauri::command]
-async fn epg_bulk_load_finish(state: tauri::State<'_, DvrState>) -> Result<(), String> {
+async fn epg_bulk_load_finish(state: tauri::State<'_, DbState>) -> Result<(), String> {
     let db = state.db.clone();
     std::thread::Builder::new()
         .name("epg-index-rebuild".to_string())
@@ -2790,7 +2793,7 @@ async fn epg_timing_run_end(
 #[tauri::command]
 async fn cache_entire_epg_db(
     app: AppHandle,
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     epg_url: String,
     epg_link_id: String,
     user_agent: Option<String>,
@@ -2881,7 +2884,7 @@ async fn search_tvmaze(query: String) -> Result<Vec<tvmaze::TvMazeShowResult>, S
 
 #[tauri::command]
 async fn add_tv_favorite(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     tvmaze_id: i64,
     show_name: String,
     show_image: Option<String>,
@@ -2926,7 +2929,7 @@ async fn add_tv_favorite(
 
 #[tauri::command]
 async fn remove_tv_favorite(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     tvmaze_id: i64,
 ) -> Result<(), String> {
     state.db.tvmaze_remove_favorite(tvmaze_id).map_err(|e| e.to_string())
@@ -2934,14 +2937,14 @@ async fn remove_tv_favorite(
 
 #[tauri::command]
 async fn get_tracked_shows(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
 ) -> Result<Vec<tvmaze::TrackedShow>, String> {
     state.db.tvmaze_get_favorites().map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 async fn get_calendar_episodes(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     month: String,
 ) -> Result<Vec<tvmaze::CalendarEpisode>, String> {
     state.db.tvmaze_get_calendar_episodes(&month).map_err(|e| e.to_string())
@@ -2975,7 +2978,7 @@ struct SyncResult {
 
 #[tauri::command]
 async fn sync_tvmaze_shows(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
 ) -> Result<SyncResult, String> {
     let shows = state.db.tvmaze_get_running_shows().map_err(|e| e.to_string())?;
     let mut count = 0u32;
@@ -3057,7 +3060,7 @@ async fn sync_tvmaze_shows(
 /// Called when user enables auto-add for a show
 #[tauri::command]
 async fn add_show_episodes_to_watchlist(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     tvmaze_id: i64,
 ) -> Result<Vec<AutoAddEpisode>, String> {
     debug!("[TVMaze Command] add_show_episodes_to_watchlist called for id={}", tvmaze_id);
@@ -3158,7 +3161,7 @@ async fn add_show_episodes_to_watchlist(
 /// Clear tracking for a show's episodes (called when user clears watchlist entries)
 #[tauri::command]
 async fn clear_show_watchlist_tracking(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     tvmaze_id: i64,
 ) -> Result<usize, String> {
     debug!("[TVMaze Command] clear_show_watchlist_tracking called for id={}", tvmaze_id);
@@ -3180,7 +3183,7 @@ async fn get_show_details_with_episodes(tvmaze_id: i64) -> Result<ShowDetailsWit
 
 #[tauri::command]
 async fn set_show_channel(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     tvmaze_id: i64,
     channel_id: Option<String>,
 ) -> Result<(), String> {
@@ -3212,7 +3215,7 @@ async fn set_show_channel(
 
 #[tauri::command]
 async fn update_show_watchlist_settings(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     tvmaze_id: i64,
     auto_add_to_watchlist: bool,
     watchlist_reminder_enabled: bool,
@@ -3233,7 +3236,7 @@ async fn update_show_watchlist_settings(
 
 #[tauri::command]
 async fn get_show_watchlist_settings(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     tvmaze_id: i64,
 ) -> Result<serde_json::Value, String> {
     debug!("[TVMaze Command] get_show_watchlist_settings called for id={}", tvmaze_id);
@@ -3630,7 +3633,7 @@ async fn post_process_mkv(
 ) -> Result<(), String> {
     use tokio::process::Command;
 
-    let ffmpeg_path = crate::dvr::find_ffmpeg(&app_handle)
+    let ffmpeg_path = crate::ffmpeg_locate::find_ffmpeg(&app_handle)
         .map_err(|e| format!("FFmpeg not found: {}", e))?;
 
     let parent_dir = temp_ts_path.parent().ok_or("Invalid temp file path")?;
@@ -4134,7 +4137,7 @@ async fn do_download(
             cmd.arg("--hls-use-mpegts");
             cmd.arg("--no-check-formats");
             cmd.arg("--ignore-errors");
-            if let Ok(ffmpeg_path) = crate::dvr::find_ffmpeg(&app_handle) {
+            if let Ok(ffmpeg_path) = crate::ffmpeg_locate::find_ffmpeg(&app_handle) {
                 if let Some(parent) = ffmpeg_path.parent() {
                     cmd.arg("--ffmpeg-location").arg(parent);
                 } else {
@@ -4246,7 +4249,7 @@ async fn do_download(
         }
 
         // Fallback to FFmpeg if yt-dlp is not available
-        let ffmpeg_path = match crate::dvr::find_ffmpeg(&app_handle) {
+        let ffmpeg_path = match crate::ffmpeg_locate::find_ffmpeg(&app_handle) {
             Ok(p) => p,
             Err(e) => return Err(DownloadError::Failed(format!("FFmpeg not found: {}", e))),
         };
@@ -4572,25 +4575,28 @@ async fn open_external_url(url: String) -> Result<(), String> {
     tauri_plugin_opener::open_url(&url, None::<&str>).map_err(|e| e.to_string())
 }
 
-/// Build a platform-aware command for launching an external media player.
-/// On macOS, `.app` application bundles are launched via `open -a`.
-fn build_external_player_command(player_path: &str, args: &[String]) -> std::process::Command {
+/// Command that starts an external player. macOS players are `.app` bundles
+/// (folders), so the executable inside the bundle is started directly: that keeps
+/// a PID we can stop when "reuse player" replaces the stream.
+fn external_player_command(player_path: &str) -> std::process::Command {
     #[cfg(target_os = "macos")]
     {
-        if player_path.ends_with(".app") || std::path::Path::new(player_path).is_dir() {
-            let mut cmd = std::process::Command::new("open");
-            cmd.arg("-a").arg(player_path);
-            if args.len() == 1 {
-                cmd.arg(&args[0]);
-            } else if !args.is_empty() {
-                cmd.arg("--args").args(args);
+        let bundle = std::path::Path::new(player_path.trim_end_matches('/'));
+        if bundle.extension().is_some_and(|e| e == "app") {
+            // "mpv.app" holds Contents/MacOS/mpv, "VLC.app" Contents/MacOS/VLC, ...
+            if let Some(exe) = bundle
+                .file_stem()
+                .map(|name| bundle.join("Contents/MacOS").join(name))
+                .filter(|exe| exe.is_file())
+            {
+                return std::process::Command::new(exe);
             }
+            let mut cmd = std::process::Command::new("open");
+            cmd.arg("-a").arg(bundle);
             return cmd;
         }
     }
-    let mut cmd = std::process::Command::new(player_path);
-    cmd.args(args);
-    cmd
+    std::process::Command::new(player_path)
 }
 
 #[tauri::command]
@@ -4599,7 +4605,8 @@ async fn spawn_external_player(player_path: String, url: String) -> Result<(), S
         "[ExternalPlayer] Spawning: {} with URL: {}",
         player_path, url
     );
-    let child = build_external_player_command(&player_path, &[url])
+    let child = external_player_command(&player_path)
+        .arg(&url)
         .spawn()
         .map_err(|e| {
             format!(
@@ -4674,7 +4681,8 @@ async fn spawn_external_player_reuse(
     }
 
     // Spawn new instance
-    let child = build_external_player_command(&player_path, &[url])
+    let child = external_player_command(&player_path)
+        .arg(&url)
         .spawn()
         .map_err(|e| {
             format!(
@@ -4697,7 +4705,8 @@ async fn spawn_external_player_with_args(
         "[ExternalPlayer] Spawning: {} with args: {:?}",
         player_path, args
     );
-    let child = build_external_player_command(&player_path, &args)
+    let child = external_player_command(&player_path)
+        .args(&args)
         .spawn()
         .map_err(|e| {
             format!(
@@ -5216,7 +5225,7 @@ pub fn run() {
             app.manage(MpvState::new());
 
             // Show the main window immediately and restore its saved position
-            // BEFORE any potentially slow initialization (DVR database open /
+            // BEFORE any potentially slow initialization (database open /
             // WAL recovery) runs. The window is transparent, so until React
             // paints it has no visible content - making it visible early means
             // a slow startup shows the boot splash instead of "no window".
@@ -5253,21 +5262,11 @@ pub fn run() {
                 resize_coalescing::install(windows::Win32::Foundation::HWND(hwnd.0))?;
             }
 
-            // Configure macOS window for proper dragging with transparent titlebar
-            #[cfg(target_os = "macos")]
-            {
-                if let Some(window) = app.get_window("main") {
-                    let _ = window.set_title_bar_style(TitleBarStyle::Overlay);
-                    info!("[macOS] Window configured with Overlay title bar style");
-                }
-            }
-
-            // Initialize DVR system in the background instead of blocking the
-            // main thread with block_on. Opening the SQLite database (and
-            // recovering a large WAL after a force-close) can take a while on a
-            // big app.db; doing it off the main thread lets the window paint
-            // and the frontend load immediately. State is managed once ready -
-            // commands that need DVR wait for it (see init_dvr).
+            // Open the app database in the background instead of blocking the
+            // main thread with block_on. Opening SQLite (and recovering a large
+            // WAL after a force-close) can take a while on a big database; doing
+            // it off the main thread lets the window paint and the frontend load
+            // immediately. Commands that need it wait for it (see init_database).
             let app_handle = app.handle().clone();
 
             // Run log cleanup based on user settings
@@ -5313,19 +5312,17 @@ pub fn run() {
             });
 
             // For now, disable verbose logging by default (sqlx logs are too noisy)
-            dvr::init_logging(false);
+            storage::init_logging(false);
 
             tauri::async_runtime::spawn(async move {
-                info!("[DVR Setup] Starting DVR initialization...");
-                match DvrState::new(app_handle.clone()).await {
-                    Ok(dvr_state) => {
-                        info!("[DVR Setup] System initialized successfully, managing state...");
-                        app_handle.manage(dvr_state);
-                        info!("[DVR Setup] State managed successfully");
+                info!("[DB Setup] Opening app database...");
+                match DbState::new(app_handle.clone()).await {
+                    Ok(db_state) => {
+                        app_handle.manage(db_state);
+                        info!("[DB Setup] Database ready");
                     }
                     Err(e) => {
-                        error!("[DB Setup] WARNING: Failed to initialize SQLite state: {}", e);
-                        error!("[DB Setup] Bulk sync operations may be affected.");
+                        error!("[DB Setup] Failed to open app database: {}", e);
                     }
                 }
             });
@@ -5368,6 +5365,10 @@ pub fn run() {
                     }
                 });
             }
+
+            // Note: Window size is applied by the frontend after settings are loaded
+            // to ensure the user-defined startupWidth/startupHeight from Settings -> UI is respected
+            // (window position was already restored at the top of setup)
 
             Ok(())
         })
@@ -5551,6 +5552,8 @@ pub fn run() {
             epg_bulk_load_finish,
             epg_timing_run_end,
             cache_entire_epg_db,
+            // Database readiness
+            init_database,
             open_file_location,
             open_log_folder,
             // Tray / minimize-to-tray commands
@@ -5608,6 +5611,7 @@ pub fn run() {
             // Local folder scanner & path checks
             local_lib::scan_local_folder,
             local_lib::check_path_exists,
+            // Audio visualizer
             set_audio_visualizer_active,
             // App icon switcher
             icon_switcher::set_app_icon
@@ -5620,19 +5624,22 @@ pub fn run() {
                 RunEvent::ExitRequested { api, .. } => {
                     handle_exit_requested(app_handle, api);
                 }
+                // Dock icon clicked while the window is hidden (minimize to tray)
+                #[cfg(target_os = "macos")]
+                RunEvent::Reopen { .. } => tray::show_main_window(app_handle),
                 _ => {}
             }
         });
 }
 
-/// Flush the SQLite WAL back into ynotv.db on a clean close/exit.
+/// Flush the SQLite WAL back into the app database on a clean close/exit.
 ///
 /// Without this, a large database that was force-closed mid-sync leaves a
 /// multi-GB WAL that must be recovered on the next launch, blocking the first
 /// queries and leaving the (transparent) window blank during startup.
 fn checkpoint_databases(app: &tauri::AppHandle) {
-    if let Some(dvr) = app.try_state::<DvrState>() {
-        if let Err(e) = dvr.db.checkpoint() {
+    if let Some(state) = app.try_state::<DbState>() {
+        if let Err(e) = state.db.checkpoint() {
             warn!("[DB] WAL checkpoint on close failed: {}", e);
         }
     }
@@ -5644,9 +5651,9 @@ fn checkpoint_databases(app: &tauri::AppHandle) {
 
 #[derive(Debug, Serialize)]
 struct DbHealth {
-    /// Size of ynotv.db in bytes (0 if it doesn't exist yet).
+    /// Size of the database file in bytes (0 if it doesn't exist yet).
     db_size: u64,
-    /// Size of ynotv.db-wal in bytes (0 if absent).
+    /// Size of the database WAL file in bytes (0 if absent).
     wal_size: u64,
     /// Whether the database can be opened quickly. False if it fails or times
     /// out (e.g. it is mid-recovery of a huge WAL).
@@ -5724,7 +5731,8 @@ async fn db_health(app: AppHandle) -> DbHealth {
     }
 }
 
-/// Flush the SQLite WAL back into ynotv.db before exiting.
+/// Flush the SQLite WAL back into the main DB before exiting so the next
+/// launch doesn't have to recover a large WAL (which blocked startup).
 fn handle_exit_requested(app_handle: &tauri::AppHandle, _api: tauri::ExitRequestApi) {
     checkpoint_databases(app_handle);
 }
@@ -5841,7 +5849,7 @@ mod support_bundle_tests {
 
     #[test]
     fn masks_unix_profile_paths_but_not_url_segments() {
-        let input = "config /home/alice/.config/ynotv/mpv.log and /Users/bob/Library/Logs/ynotv.log\nGET http://example.com/users/123/profile -> 200";
+        let input = "config /home/alice/.config/solapuristreams/mpv.log and /Users/bob/Library/Logs/solapuristreams.log\nGET http://example.com/users/123/profile -> 200";
         let out = redact_support_text(input);
         assert!(!out.contains("alice"), "linux user leaked: {}", out);
         assert!(!out.contains("bob"), "mac user leaked: {}", out);

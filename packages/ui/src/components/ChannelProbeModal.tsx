@@ -18,7 +18,7 @@ import {
 import { resolvePlayUrl } from '../services/stream-resolver';
 import { reorderFailoverGroupChannels } from '../services/failover-groups';
 import { useSettingsStore } from '../stores/settingsStore';
-import type { Source } from '@ynotv/core';
+import type { Source } from '@solapuri/core';
 import { useTranslation } from 'react-i18next';
 import './ChannelProbeModal.css';
 
@@ -74,8 +74,8 @@ export function ChannelProbeModal({
   const [selectedSourceIds, setSelectedSourceIds] = useState<string[]>([]);
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('enabled');
-  // Membership-based scope defines the channel set directly from failover-group
-  // tables, so the source & category filters don't apply.
+  // The membership-based scope defines the channel set directly from the
+  // failover-group tables, so the source & category filters don't apply.
   const isMembershipMode = scopeFilter === 'failover';
 
   // Failover sub-filter (only applies to the 'failover' scope): 'all' probes
@@ -95,13 +95,13 @@ export function ChannelProbeModal({
   const [maxRetries, setMaxRetries] = useState<number>(3);
   const [autoSaveBadges, setAutoSaveBadges] = useState<boolean>(true);
   const [measureBitrate, setMeasureBitrate] = useState<boolean>(() =>
-    localStorage.getItem('ynotv:probeMeasureBitrate') === 'true'
+    localStorage.getItem('solapuri:probeMeasureBitrate') === 'true'
   );
   const [ffmpegStatus, setFfmpegStatus] = useState<FfmpegStatus | null>(null);
 
   // Persist the "Measure Bitrate" toggle so it survives relaunches
   useEffect(() => {
-    localStorage.setItem('ynotv:probeMeasureBitrate', String(measureBitrate));
+    localStorage.setItem('solapuri:probeMeasureBitrate', String(measureBitrate));
   }, [measureBitrate]);
 
   // Scan state
@@ -150,9 +150,9 @@ export function ChannelProbeModal({
     quality: string;
   }
 
-  /** One group (failover group or team) in the sort preview. */
+  /** One failover group in the sort preview. */
   interface SortPreviewGroup {
-    key: string; // group_id (failover) or `${league_id}\u0000${team_id}` (sports)
+    key: string; // failover group_id
     label: string; // display name
     channels: SortPreviewChannel[];
   }
@@ -780,19 +780,19 @@ export function ChannelProbeModal({
     });
   }, [results, t]);
 
-  // Sort failover-group members / sports team links by probed quality so the
+  // Sort failover-group members by probed quality so the
   // best channel (highest resolution by default, or highest bitrate) becomes
   // primary. The mode is user-selectable and persists across relaunches.
   const [sortMode, setSortMode] = useState<'resolution' | 'bitrate'>(() => {
     try {
-      return localStorage.getItem('ynotv:probeSortMode') === 'bitrate' ? 'bitrate' : 'resolution';
+      return localStorage.getItem('solapuri:probeSortMode') === 'bitrate' ? 'bitrate' : 'resolution';
     } catch {
       return 'resolution';
     }
   });
   useEffect(() => {
     try {
-      localStorage.setItem('ynotv:probeSortMode', sortMode);
+      localStorage.setItem('solapuri:probeSortMode', sortMode);
     } catch {
       /* ignore */
     }
@@ -2178,9 +2178,7 @@ export function ChannelProbeModal({
                       onClick={handleSortGroupsByQuality}
                       disabled={sortingGroups}
                     >
-                      {sortDone
-                        ? t('sortedByQuality')
-                        : t('sortFailoverGroups')}
+                      {sortDone ? t('sortedByQuality') : t('sortFailoverGroups')}
                     </button>
                   </>
                 )}

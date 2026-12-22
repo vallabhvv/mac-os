@@ -81,7 +81,7 @@ pub fn setup<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<()> {
         .on_menu_event(|app_handle, event| match event.id().as_ref() {
             "show" => show_main_window(app_handle),
             // Do NOT touch `minimize_to_tray` here. The exit can be cancelled by the
-            // DVR exit-guard dialog ("Keep open"), which would leave the flag cleared
+            // exit dialog ("Keep open"), which would leave the flag cleared
             // against the user's setting. The flag is only mutated via set_minimize_to_tray.
             "quit" => {
                 // Persist the window geometry before exiting: app.exit(0) destroys the
@@ -138,7 +138,7 @@ pub fn is_startup_tray_launch() -> bool {
 ///
 /// Registers (or removes) the HKCU `...\CurrentVersion\Run` entry pointing at
 /// the current executable. When `tray` is true the command line includes the
-/// `--startup-tray` argument so Windows starts ynoTV hidden in the system
+/// `--startup-tray` argument so Windows starts the app hidden in the system
 /// tray on logon; when false the app starts with its normal window. No-op on
 /// non-Windows platforms.
 #[tauri::command]
@@ -163,7 +163,6 @@ fn set_launch_at_startup_windows(enabled: bool, tray: bool) -> Result<(), String
 
     const RUN_KEY_PATH: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
     const VALUE_NAME: &str = "Solapuri Streams";
-    const LEGACY_VALUE_NAME: &str = "ynoTV";
 
     let exe = std::env::current_exe()
         .map_err(|e| format!("Failed to resolve executable path: {e}"))?;
@@ -171,9 +170,6 @@ fn set_launch_at_startup_windows(enabled: bool, tray: bool) -> Result<(), String
     let run_key = hkcu
         .open_subkey_with_flags(RUN_KEY_PATH, KEY_READ | KEY_SET_VALUE)
         .map_err(|e| format!("Failed to open Windows Run key: {e}"))?;
-
-    // Clean up any legacy Run key entry when updating startup preferences.
-    let _ = run_key.delete_value(LEGACY_VALUE_NAME);
 
     if enabled {
         let command_line = if tray {

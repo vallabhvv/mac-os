@@ -127,7 +127,7 @@ export function MovieDetail({ movie: movieProp, onClose, onPlay, apiKey, onCastC
       return;
     }
     const modeToUse = targetMode || trailerPlayerMode;
-    window.dispatchEvent(new CustomEvent('ynotv:play-url', {
+    window.dispatchEvent(new CustomEvent('solapuri:play-url', {
       detail: {
         url: effectiveTrailerUrl,
         title: `${movie.title || movie.name} ${i18n.t('vod:trailerSuffix')}`,
@@ -426,7 +426,7 @@ export function MovieDetail({ movie: movieProp, onClose, onPlay, apiKey, onCastC
                       if (onCastClick) {
                         onCastClick(member.id);
                       } else {
-                        window.dispatchEvent(new CustomEvent('ynotv:navigate-to-person', {
+                        window.dispatchEvent(new CustomEvent('solapuri:navigate-to-person', {
                           detail: { personId: member.id }
                         }));
                       }

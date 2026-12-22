@@ -1,7 +1,7 @@
 {
-  "name": "@ynotv/app",
+  "name": "@solapuri/app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "homepage": "https://solapuristreams.iptv18.top",
   "author": {
@@ -15,8 +15,8 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@ynotv/core": "workspace:*",
-    "@ynotv/ui": "workspace:*",
+    "@solapuri/core": "workspace:*",
+    "@solapuri/ui": "workspace:*",
     "@tauri-apps/api": "^2.1.1",
     "@tauri-apps/plugin-dialog": "^2.2.0",
     "@tauri-apps/plugin-fs": "^2.2.0",

@@ -1,7 +1,7 @@
 import { SqliteDatabase, SqliteTable, dbEvents } from './sqlite-adapter';
 import Database from '@tauri-apps/plugin-sql';
 import { invoke } from '@tauri-apps/api/core';
-import type { Channel, Category, Movie, Series, Episode } from '@ynotv/core';
+import type { Channel, Category, Movie, Series, Episode } from '@solapuri/core';
 
 // Debug logging helper - logs to console only when the global debug flag is
 // enabled (matches the pattern in db/sync.ts). Hot paths like episode watch
@@ -193,6 +193,74 @@ export interface ChannelMetadata {
   last_updated: Date | string;
 }
 
+// Legacy recording schedule (older releases; table kept for existing databases)
+export interface DvrSchedule {
+  id?: number;
+  source_id: string;
+  channel_id: string;
+  channel_name: string;
+  program_title: string;
+
+  scheduled_start: number;        // Unix timestamp (seconds)
+  scheduled_end: number;          // Unix timestamp (seconds)
+  start_padding_sec: number;      // Default: 60
+  end_padding_sec: number;        // Default: 300
+
+  status: 'scheduled' | 'recording' | 'completed' | 'failed' | 'canceled';
+
+  series_match_title?: string;    // For future series recording
+  recurrence?: string;
+
+  created_at: number;
+  started_at?: number;
+
+  // Optional pre-resolved stream URL (for sources that need URL regeneration like Stalker)
+  stream_url?: string;
+}
+
+// Legacy recording entry (older releases)
+export interface DvrRecording {
+  id?: number;
+  schedule_id?: number;
+
+  file_path: string;
+  filename: string;
+  size_bytes?: number;
+
+  channel_name: string;
+  program_title: string;
+  scheduled_start?: number;
+  scheduled_end?: number;
+  actual_start: number;
+  actual_end?: number;
+  duration_sec?: number;
+
+  status: 'recording' | 'completed' | 'partial' | 'failed';
+  error_message?: string;
+  /** What the recorder captured from: 'hls' or 'direct'. */
+  stream_type?: string;
+  /** HTTP reconnect strategy in force: 'auto' | 'aggressive' | 'off'. */
+  reconnect_strategy?: string;
+  /** Why it stopped, when it was not a plain completion. */
+  stop_reason?: string;
+
+  keep_until?: number;               // Unix timestamp (NULL = forever)
+  auto_delete_policy: 'keep_forever' | 'keep_days' | 'space_needed';
+
+  created_at: number;
+
+  thumbnail_path?: string;           // Path to thumbnail image
+  progress_seconds?: number;
+  last_watched_at?: number;
+}
+
+// Legacy recording settings (older releases)
+export interface DvrSettings {
+  key: string;
+  value: string;
+}
+
+// Watchlist Item (saved EPG programs)
 export interface WatchlistItem {
   id?: number;
   program_id: string;           // EPG program ID
@@ -273,6 +341,7 @@ export interface CategoryFolder {
   display_order: number; // Ordering of folders within the source/playlist
   created_at: number;    // Unix timestamp ms
 }
+
 
 // Playlist Individual Channel — a single channel added to the playlist's "Individual Channels" section
 export interface PlaylistIndividualChannel {
@@ -396,6 +465,9 @@ class SolapuriDatabase extends SqliteDatabase {
   vodCategories: SqliteTable<VodCategory, string>;
   vodMetadataOverrides: SqliteTable<VodMetadataOverride, string>;
   channelMetadata: SqliteTable<ChannelMetadata, string>;
+  dvrSchedules: SqliteTable<DvrSchedule, number>;
+  dvrRecordings: SqliteTable<DvrRecording, number>;
+  dvrSettings: SqliteTable<DvrSettings, string>;
   watchlist: SqliteTable<WatchlistItem, number>;
   customGroups: SqliteTable<CustomGroup, string>;
   customGroupChannels: SqliteTable<CustomGroupChannel, number>;
@@ -432,6 +504,9 @@ class SolapuriDatabase extends SqliteDatabase {
     this.vodCategories = new SqliteTable('vodCategories', 'category_id', this.dbPromise);
     this.vodMetadataOverrides = new SqliteTable('vod_metadata_overrides', 'override_key', this.dbPromise);
     this.channelMetadata = new SqliteTable('channelMetadata', 'stream_id', this.dbPromise);
+    this.dvrSchedules = new SqliteTable('dvr_schedules', 'id', this.dbPromise);
+    this.dvrRecordings = new SqliteTable('dvr_recordings', 'id', this.dbPromise);
+    this.dvrSettings = new SqliteTable('dvr_settings', 'key', this.dbPromise);
     this.watchlist = new SqliteTable('watchlist', 'id', this.dbPromise);
     this.customGroups = new SqliteTable('custom_groups', 'group_id', this.dbPromise);
     this.customGroupChannels = new SqliteTable('custom_group_channels', 'id', this.dbPromise);
@@ -472,6 +547,9 @@ class SolapuriDatabase extends SqliteDatabase {
     this.vodCategories.updateDbPromise(this.dbPromise);
     this.vodMetadataOverrides.updateDbPromise(this.dbPromise);
     this.channelMetadata.updateDbPromise(this.dbPromise);
+    this.dvrSchedules.updateDbPromise(this.dbPromise);
+    this.dvrRecordings.updateDbPromise(this.dbPromise);
+    this.dvrSettings.updateDbPromise(this.dbPromise);
     this.watchlist.updateDbPromise(this.dbPromise);
     this.customGroups.updateDbPromise(this.dbPromise);
     this.customGroupChannels.updateDbPromise(this.dbPromise);
@@ -1088,7 +1166,7 @@ class SolapuriDatabase extends SqliteDatabase {
       )`);
 
     // app_kv - generic key/value store for UI state that used to live in
-    // localStorage (e.g. the Stremio library/watch-history). Keeping it in
+    // localStorage. Keeping it in
     // SQLite means it never competes for the WebView2 localStorage quota
     // (~10 MB) that some power users exhaust.
     await db.execute(`CREATE TABLE IF NOT EXISTS app_kv (
@@ -1110,8 +1188,8 @@ class SolapuriDatabase extends SqliteDatabase {
         updated_at INTEGER NOT NULL
       )`);
 
-    // Team channel links — maps a sports team to a provider channel so games
-    // can be watched with one tap without searching.
+    // team_channel_links — legacy table from an older release. No longer used,
+    // kept so existing databases and the source-clear statements stay valid.
     await db.execute(`CREATE TABLE IF NOT EXISTS team_channel_links (
         id TEXT PRIMARY KEY,
         league_id TEXT,
@@ -1310,7 +1388,7 @@ class SolapuriDatabase extends SqliteDatabase {
       )`);
     await db.execute(`CREATE INDEX IF NOT EXISTS idx_metadata_source ON channelMetadata(source_id)`);
 
-    // DVR Schedules (no FK constraints — see v17 migration note)
+    // Legacy recording schedules (no FK constraints — see v17 migration note)
     await db.execute(`CREATE TABLE IF NOT EXISTS dvr_schedules (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       source_id TEXT NOT NULL,
@@ -1332,7 +1410,7 @@ class SolapuriDatabase extends SqliteDatabase {
     await db.execute(`CREATE INDEX IF NOT EXISTS idx_dvr_schedules_time ON dvr_schedules(scheduled_start, scheduled_end)`);
     await db.execute(`CREATE INDEX IF NOT EXISTS idx_dvr_schedules_source ON dvr_schedules(source_id)`);
 
-    // DVR Recordings (no FK constraints — see v17 migration note)
+    // Legacy recordings (no FK constraints — see v17 migration note)
     await db.execute(`CREATE TABLE IF NOT EXISTS dvr_recordings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       schedule_id INTEGER,
@@ -1359,7 +1437,7 @@ class SolapuriDatabase extends SqliteDatabase {
     await db.execute(`CREATE INDEX IF NOT EXISTS idx_dvr_recordings_status ON dvr_recordings(status)`);
     await db.execute(`CREATE INDEX IF NOT EXISTS idx_dvr_recordings_keep ON dvr_recordings(keep_until)`);
 
-    // DVR Settings
+    // Legacy recording settings (older releases)
     await db.execute(`CREATE TABLE IF NOT EXISTS dvr_settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
@@ -1786,7 +1864,7 @@ async function backfillChannelCategories(db: Database): Promise<void> {
  * The playlist's row in the sources list is only where its footprint starts:
  * channels, categories, its own guide channel list (offered as match targets in
  * the EPG editor), cached probe results, and the channel lists a user built on
- * top of it — custom groups, VOD playlists, failover groups, sports team links —
+ * top of it — custom groups, VOD playlists, failover groups, legacy channel links —
  * all name either the playlist or one of its stream ids. Only the tables that
  * name the source directly can be deleted by `source_id` (`category_folders`
  * calls that column `playlist_id`); the rest are addressed through `channels`,
@@ -1812,7 +1890,7 @@ export function buildClearSourceStatements(sourceId: string): { sql: string; arg
   });
 
   return [
-    // DVR first: recordings reference schedules.
+    // Legacy recording tables first: recordings reference schedules.
     {
       sql: 'DELETE FROM dvr_recordings WHERE schedule_id IN (SELECT id FROM dvr_schedules WHERE source_id = $1)',
       args: [sourceId],
@@ -1917,9 +1995,8 @@ export async function clearVodData(sourceId: string): Promise<void> {
 }
 
 // Helper to clear ALL cached data (channels, EPG, VOD, metadata)
-// Also clears dvr_schedules/recordings since they reference channels (stale after source clear).
-// Keeps: prefs, Tauri Store settings, source configs, dvr_settings, custom_groups, watchlist,
-// app_kv + local_entries (Local VOD library, Stremio library/watch history),
+// Keeps: prefs, Tauri Store settings, source configs, custom_groups, watchlist,
+// app_kv + local_entries (Local VOD library),
 // and localStorage user data (VOD favorites, VOD playlists, UI layout) — never clear those here.
 export async function clearAllCachedData(): Promise<void> {
   // Use the adapter's .clear() rather than raw SQL transactions — Tauri's connection pool
@@ -1929,7 +2006,17 @@ export async function clearAllCachedData(): Promise<void> {
   // 0. Backup user customizations first (enabled/disabled states, favorites, aliases, display order, etc.)
   await backupUserCustomizations();
 
-  // 1. Delete child/dependent tables first
+  // IMPORTANT: Delete in order of foreign key dependencies (children first, parents last)
+  // dvr_recordings -> dvr_schedules (FK on schedule_id)
+  // dvr_schedules -> channels, sourcesMeta (FK on source_id, channel_id)
+  // programs -> channels (implicit FK on stream_id)
+  // custom_group_channels -> channels, custom_groups
+
+  // 1. Delete child tables with FK dependencies first
+  await db.dvrRecordings.clear();      // Has FK to dvr_schedules
+
+  // 2. Delete parent tables that are referenced by others
+  await db.dvrSchedules.clear();       // Referenced by dvr_recordings, refs channels/sourcesMeta
   await db.programs.clear();           // References channels
 
   // 3. Delete main entity tables (no incoming FKs)

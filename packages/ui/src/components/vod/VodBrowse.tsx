@@ -3,7 +3,7 @@
  *
  * Shows category-filtered content in a grid with infinite scroll
  * and alphabet quick-nav rail. Uses @tanstack/react-virtual row-based
- * virtualization for 60fps controller/remote navigation.
+ * virtualization for smooth 60fps scrolling.
  */
 
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';

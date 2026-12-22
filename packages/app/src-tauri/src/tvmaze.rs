@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use crate::dvr::database::DvrDatabase;
+use crate::storage::database::AppDatabase;
 
 // TVMaze API response types
 
@@ -220,7 +220,7 @@ pub async fn fetch_show_details_with_episodes(tvmaze_id: i64) -> Result<(TvMazeS
 
 // Background sync
 
-pub async fn run_background_sync(db: Arc<DvrDatabase>) {
+pub async fn run_background_sync(db: Arc<AppDatabase>) {
     loop {
         tokio::time::sleep(std::time::Duration::from_secs(24 * 3600)).await;
         log::info!("[TVMaze Sync] Starting 24h episode refresh...");

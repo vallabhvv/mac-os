@@ -471,7 +471,7 @@ export function FailoverChannelOverlay({
             </div>
           </div>
 
-          {/* List (Max 5 items with Nuvio-styled glowing scrollbar) — full-surface drag to reorder */}
+          {/* List (Max 5 items with glowing scrollbar) — full-surface drag to reorder */}
           <div className="fco-list">
             <DndContext
               sensors={sensors}

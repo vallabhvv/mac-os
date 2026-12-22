@@ -16,7 +16,6 @@ export type SettingsTabId =
   | 'theme'
   | 'startup'
   | 'playback'
-  | 'simkl'
   | 'cache'
   | 'livetv'
   | 'about';
@@ -39,7 +38,6 @@ const SETTINGS_TABS: SettingsTab[] = [
   { id: 'optimization', label: 'Optimization' },
   { id: 'navigation', label: 'Navigation' },
   { id: 'startup', label: 'Startup' },
-  { id: 'simkl', label: 'Simkl' },
   { id: 'cache', label: 'Cache' },
   { id: 'security', label: 'Security' },
   { id: 'proxy', label: 'Proxy' },
@@ -62,7 +60,6 @@ export const SETTINGS_TAB_LABEL_KEYS = {
   optimization: 'tabs.optimization',
   navigation: 'tabs.navigation',
   startup: 'tabs.startup',
-  simkl: 'tabs.simkl',
   cache: 'tabs.cache',
   security: 'tabs.security',
   proxy: 'tabs.proxy',

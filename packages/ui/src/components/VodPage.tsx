@@ -23,22 +23,10 @@ import { SeriesDetail } from './vod/SeriesDetail';
 import { SourceContextMenu } from './SourceContextMenu';
 import { ManageVodCategories } from './vod/ManageVodCategories';
 import { useVodCategories, useRecentlyWatchedMovies, useRecentlyWatchedSeries } from '../hooks/useVod';
-import { StreamingPlatformsRow } from './vod/StreamingPlatformsRow';
-import { StreamingServiceView } from './stremio/StreamingServiceView';
-import { StremioPersonDetail } from './stremio/StremioPersonDetail';
-import type { StremioMeta } from '../types/stremio';
-import { StremioHoverProvider } from '../contexts/StremioHoverContext';
-import { StremioHoverCard } from './stremio/StremioHoverCard';
-import './stremio/StremioHome.css';
 import { useEnabledSources } from '../hooks/useChannels';
 import { useVodFavoritesStore } from '../stores/vodFavoritesStore';
 import { useVodMetadataOverridesStore } from '../stores/vodMetadataOverridesStore';
-import {
-  useCinemetaPopular,
-  useCinemetaNew,
-  useCinemetaFeatured,
-  useCinemetaHero,
-} from '../hooks/useCinemetaCatalogs';
+import { useHomePopular, useHomeNew, useHomeFeatured, useHomeHero } from '../hooks/useHomeCatalogs';
 import { useTmdbApiKey } from '../hooks/useTmdbLists';
 import { getTmdbImageUrl, TMDB_BACKDROP_SIZES } from '../services/tmdb';
 import {
@@ -108,8 +96,6 @@ interface HomeVirtuosoContext {
   onHeroPlay: (item: MediaItem, targetMode?: VodPlayerMode) => void;
   onRemoveFromRecentlyWatched?: (item: MediaItem) => void;
   onPlayItem?: (item: MediaItem, seasonNum?: number, episodeNum?: number, episodeTitle?: string) => void;
-  enabledStreamingServices: string[];
-  onServiceClick: (service: string) => void;
   vodPlayerMode?: VodPlayerMode;
   onSelectVodPlayerMode?: (mode: VodPlayerMode) => void;
 }
@@ -126,18 +112,7 @@ const CarouselRowContent = (
     onItemClick, 
     onRemoveFromRecentlyWatched,
     onPlayItem,
-    enabledStreamingServices,
-    onServiceClick
   } = context;
-
-  if (row.key === 'streaming-platforms') {
-    return (
-      <StreamingPlatformsRow
-        enabledServices={enabledStreamingServices}
-        onServiceClick={onServiceClick}
-      />
-    );
-  }
 
   return (
     <HorizontalCarousel
@@ -170,7 +145,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
   // so the collapse survives leaving the page
   const [sidebarVisible, setSidebarVisible] = useState<boolean>(() => {
     try {
-      const stored = localStorage.getItem(`ynotv:vodSidebarVisible:${type}`);
+      const stored = localStorage.getItem(`solapuri:vodSidebarVisible:${type}`);
       return stored === null ? true : stored === 'true';
     } catch {
       return true;
@@ -180,7 +155,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
   // Persist the sidebar state on change
   useEffect(() => {
     try {
-      localStorage.setItem(`ynotv:vodSidebarVisible:${type}`, String(sidebarVisible));
+      localStorage.setItem(`solapuri:vodSidebarVisible:${type}`, String(sidebarVisible));
     } catch {
       // ignore storage errors (private mode, quota, etc.)
     }
@@ -190,11 +165,8 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
   const [contextMenu, setContextMenu] = useState<{ sourceId: string; sourceName: string; x: number; y: number } | null>(null);
   const [manageCategoriesSource, setManageCategoriesSource] = useState<{ id: string; name: string } | null>(null);
 
-  // Streaming platform state
-  const [selectedService, setSelectedService] = useState<string | null>(null);
-  const streamingCatalogsEnabled = useSettingsStore((s) => s.streamingCatalogsEnabled);
-  const enabledStreamingServices = useSettingsStore((s) => s.enabledStreamingServices);
-  const [prevViewState, setPrevViewState] = useState<{ categoryId: string | null; service: string | null } | null>(null);
+  // View to return to after a title search started from the home rows
+  const [prevViewState, setPrevViewState] = useState<{ categoryId: string | null } | null>(null);
 
   // Category state - use the appropriate store based on type
   const moviesCategory = useMoviesCategory();
@@ -217,9 +189,6 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
   // Selected season for series - persisted in store
   const seriesSelectedSeason = useSeriesSelectedSeason();
   const setSeriesSelectedSeason = useSetSeriesSelectedSeason();
-
-  // Local cast detail view state
-  const [activePersonId, setActivePersonId] = useState<number | null>(null);
 
   // Optional portal-side search (Stalker only, and off unless enabled in Settings).
   const stalkerServerSearchEnabled = useSettingsStore((s) => s.stalkerServerSearchEnabled);
@@ -267,34 +236,14 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
   const selectedSeason = type === 'series' ? seriesSelectedSeason : undefined;
   const setSelectedSeason = type === 'series' ? setSeriesSelectedSeason : () => {};
 
-  // Clear person ID if selectedItem changes
-  useEffect(() => {
-    setActivePersonId(null);
-  }, [selectedItem]);
-
-  const handleCastItemClick = useCallback((meta: StremioMeta) => {
-    setActivePersonId(null);
-    const targetType = meta.type;
-    if (targetType === type) {
-      setSelectedItem(null);
-      setSearchQuery(meta.name);
-      setSelectedCategoryId('all');
-    } else {
-      setSelectedItem(null);
-      window.dispatchEvent(new CustomEvent('ynotv:search-vod', {
-        detail: { type: targetType, title: meta.name }
-      }));
-    }
-  }, [type, setSelectedItem, setSearchQuery, setSelectedCategoryId]);
-
   // TMDB API key for detail view enrichment (optional)
   const tmdbApiKey = useTmdbApiKey();
 
-  // Cinemeta-based content for home page
-  const { items: featuredItems, loading: heroLoading } = useCinemetaHero(type);
-  const { items: popularItems, loading: popularLoading } = useCinemetaPopular(type);
-  const { items: newItems, loading: newLoading } = useCinemetaNew(type);
-  const { items: topRatedItems, loading: topRatedLoading } = useCinemetaFeatured(type);
+  // TMDB-based discovery content for the home page
+  const { items: featuredItems, loading: heroLoading } = useHomeHero(type);
+  const { items: popularItems, loading: popularLoading } = useHomePopular(type);
+  const { items: newItems, loading: newLoading } = useHomeNew(type);
+  const { items: topRatedItems, loading: topRatedLoading } = useHomeFeatured(type);
 
   // Recently Watched - user's viewing history
   const { movies: recentlyWatchedMoviesData, loading: recentlyWatchedMoviesLoading } = useRecentlyWatchedMovies(20);
@@ -550,16 +499,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
       });
     }
 
-    // Streaming Platforms Row
-    if (tmdbApiKey && streamingCatalogsEnabled && enabledStreamingServices.length > 0) {
-      rows.push({
-        key: 'streaming-platforms',
-        title: i18n.t('vod:streamingPlatforms'),
-        items: [],
-      });
-    }
-
-    // Popular (Cinemeta "top" catalog)
+    // Popular
     if (popularItems.length > 0) {
       rows.push({
         key: 'popular',
@@ -576,7 +516,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
       });
     }
 
-    // New Releases (Cinemeta "year" catalog)
+    // New Releases
     if (newItems.length > 0) {
       rows.push({
         key: 'new',
@@ -593,7 +533,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
       });
     }
 
-    // Featured (Cinemeta "imdbRating" catalog)
+    // Featured (top rated)
     if (topRatedItems.length > 0 || topRatedLoading) {
       rows.push({
         key: 'featured',
@@ -619,10 +559,10 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
   }, []);
 
   const handleItemClick = useCallback((item: MediaItem) => {
-    if (item.source_id === 'tmdb' || item.source_id === 'cinemeta') {
+    if (item.source_id === 'tmdb') {
       const title = item.title || item.name || '';
       if (title) {
-        setPrevViewState({ categoryId: selectedCategoryId, service: selectedService });
+        setPrevViewState({ categoryId: selectedCategoryId });
         setSearchQuery(title);
         setSelectedCategoryId('all');
         setSelectedItem(null);
@@ -645,14 +585,14 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
     }
     
     setSelectedItem(item);
-  }, [type, recentlyWatchedEpisodeData, selectedCategoryId, selectedService]);
+  }, [type, recentlyWatchedEpisodeData, selectedCategoryId]);
 
   // Handle clicks from Recent view (includes season/episode info for series)
   const handleRecentItemClick = useCallback((item: MediaItem, seasonNum?: number, episodeNum?: number, episodeTitle?: string) => {
-    if (item.source_id === 'tmdb' || item.source_id === 'cinemeta') {
+    if (item.source_id === 'tmdb') {
       const title = item.title || item.name || '';
       if (title) {
-        setPrevViewState({ categoryId: selectedCategoryId, service: selectedService });
+        setPrevViewState({ categoryId: selectedCategoryId });
         setSearchQuery(title);
         setSelectedCategoryId('all');
         setSelectedItem(null);
@@ -669,19 +609,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
     }
     
     setSelectedItem(item);
-  }, [type, selectedCategoryId, selectedService]);
-
-  const handleStreamingItemClick = useCallback((item: any) => {
-    const title = item.name || item.title || '';
-    if (title) {
-      setPrevViewState({ categoryId: selectedCategoryId, service: selectedService });
-      setSearchQuery(title);
-      setSelectedCategoryId('all');
-      setSelectedItem(null);
-      setSelectedSeason(undefined);
-      setSelectedService(null);
-    }
-  }, [selectedCategoryId, selectedService, setSearchQuery, setSelectedCategoryId, setSelectedItem, setSelectedSeason, setSelectedService]);
+  }, [type, selectedCategoryId]);
 
   const handlePlay = useCallback((info: VodPlayInfo, targetMode?: VodPlayerMode) => {
     if (onPlay) {
@@ -707,7 +635,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
 
   // Handle hero play button - movies play directly, series open detail
   const handleHeroPlay = useCallback((item: MediaItem, targetMode?: VodPlayerMode) => {
-    if (item.source_id === 'tmdb' || item.source_id === 'cinemeta') {
+    if (item.source_id === 'tmdb') {
       const title = item.title || item.name || '';
       if (title) {
         setSearchQuery(title);
@@ -757,7 +685,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
     episodeTitle?: string,
     targetMode?: VodPlayerMode
   ) => {
-    if (item.source_id === 'tmdb' || item.source_id === 'cinemeta') {
+    if (item.source_id === 'tmdb') {
       handleRecentItemClick(item, seasonNum, episodeNum, episodeTitle);
       return;
     }
@@ -918,18 +846,15 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
     onHeroPlay: handleHeroPlay,
     onRemoveFromRecentlyWatched: handleRemoveFromRecentlyWatched,
     onPlayItem: handleDirectPlayItem,
-    enabledStreamingServices,
-    onServiceClick: setSelectedService,
     vodPlayerMode,
     onSelectVodPlayerMode,
-  }), [type, featuredItems, heroLoading, handleItemClick, handleHeroPlay, handleRemoveFromRecentlyWatched, handleDirectPlayItem, enabledStreamingServices, vodPlayerMode, onSelectVodPlayerMode]);
+  }), [type, featuredItems, heroLoading, handleItemClick, handleHeroPlay, handleRemoveFromRecentlyWatched, handleDirectPlayItem, vodPlayerMode, onSelectVodPlayerMode]);
 
-  // Handle category selection - also close detail view, clear search and streaming service view
+  // Handle category selection - also close detail view and clear search
   const handleCategorySelect = useCallback((id: string | null) => {
     setSelectedCategoryId(id);
     setSelectedItem(null);
     setSearchQuery('');
-    setSelectedService(null);
     setPrevViewState(null);
   }, [setSelectedCategoryId, setSearchQuery]);
 
@@ -937,39 +862,27 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
     if (searchQuery.trim() && prevViewState) {
       setSearchQuery('');
       setSelectedCategoryId(prevViewState.categoryId);
-      setSelectedService(prevViewState.service);
       setPrevViewState(null);
-    } else if (selectedService) {
-      setSelectedService(null);
     } else {
       if (onClose) {
         onClose();
       }
     }
-  }, [searchQuery, prevViewState, selectedService, onClose]);
+  }, [searchQuery, prevViewState, onClose]);
 
   // Handle mouse back button and browser back - close detail view
   useEffect(() => {
     const handleMouseBack = (e: MouseEvent) => {
       if (isMouseBackButtonActive(shortcuts, e.button)) {
-        if (activePersonId) {
-          e.preventDefault();
-          e.stopPropagation();
-          setActivePersonId(null);
-        } else if (selectedItem) {
+        if (selectedItem) {
           e.preventDefault();
           e.stopPropagation();
           setSelectedItem(null);
-        } else if (selectedService) {
-          e.preventDefault();
-          e.stopPropagation();
-          setSelectedService(null);
         } else if (searchQuery.trim() && prevViewState) {
           e.preventDefault();
           e.stopPropagation();
           setSearchQuery('');
           setSelectedCategoryId(prevViewState.categoryId);
-          setSelectedService(prevViewState.service);
           setPrevViewState(null);
         } else if (onClose) {
           e.preventDefault();
@@ -980,12 +893,8 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
     };
 
     const handlePopState = () => {
-      if (activePersonId) {
-        setActivePersonId(null);
-      } else if (selectedItem) {
+      if (selectedItem) {
         setSelectedItem(null);
-      } else if (selectedService) {
-        setSelectedService(null);
       }
     };
 
@@ -993,7 +902,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
     window.addEventListener('popstate', handlePopState);
 
     // Push state when opening detail so back button works
-    if (selectedItem || activePersonId || selectedService) {
+    if (selectedItem) {
       window.history.pushState({ vodDetail: true }, '');
     }
 
@@ -1004,13 +913,10 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
   }, [
     shortcuts,
     selectedItem,
-    activePersonId,
-    selectedService,
     searchQuery,
     prevViewState,
     onClose,
     setSelectedItem,
-    setSelectedService,
     setSearchQuery,
     setSelectedCategoryId,
     setPrevViewState,
@@ -1037,7 +943,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
         searchQuery={searchQuery}
         onSearchChange={(query) => {
           if (query.trim() && !searchQuery.trim() && !prevViewState) {
-            setPrevViewState({ categoryId: selectedCategoryId, service: selectedService });
+            setPrevViewState({ categoryId: selectedCategoryId });
           }
           setSearchQuery(query);
           if (query.trim() && selectedCategoryId === null) {
@@ -1058,17 +964,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
         showServerSearch={showServerSearch}
       />        {/* Main content */}
         <main className="vod-page__content">
-        {selectedService ? (
-          <StremioHoverProvider>
-            <StreamingServiceView
-              service={selectedService}
-              type={type}
-              onBack={() => setSelectedService(null)}
-              onItemClick={handleStreamingItemClick}
-            />
-            <StremioHoverCard />
-          </StremioHoverProvider>
-        ) : selectedCategoryId === STALKER_SERVER_SEARCH_ID && showServerSearch ? (
+        {selectedCategoryId === STALKER_SERVER_SEARCH_ID && showServerSearch ? (
           // Portal-side search: results replace the browse grid, and their state is
           // cached in the session store so returning from a detail page restores them.
           <StalkerServerSearchView type={browseType} onOpenItem={handleItemClick} />
@@ -1261,7 +1157,6 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
             }, targetMode);
           }}
           apiKey={tmdbApiKey}
-          onCastClick={(personId) => setActivePersonId(personId)}
         />
       )}
       {!selectedLocalGroup && selectedItem && type === 'series' && (
@@ -1273,19 +1168,7 @@ export function VodPage({ type, onPlay, onClose, vodPlayerMode, onSelectVodPlaye
           onPlayEpisode={(info, targetMode) => handlePlay(info, targetMode)}
           apiKey={tmdbApiKey}
           initialSeason={selectedSeason}
-          onCastClick={(personId) => setActivePersonId(personId)}
         />
-      )}
-
-      {/* Local VOD Cast detail overlay */}
-      {activePersonId && (
-        <div className="vod-cast-detail-overlay">
-          <StremioPersonDetail
-            personId={activePersonId}
-            onBack={() => setActivePersonId(null)}
-            onItemClick={handleCastItemClick}
-          />
-        </div>
       )}
 
       {/* Context Menu */}

@@ -1,6 +1,6 @@
 export const INITIAL_RELEASE_VERSION = '1.0.0';
 export const LAST_SEEN_VERSION_KEY = 'solapuristreams_last_version';
-export const LEGACY_LAST_SEEN_VERSION_KEY = 'ynotv_last_version';
+export const LEGACY_LAST_SEEN_VERSION_KEY = 'solapuri_last_version';
 
 /**
  * Extracts only the markdown body for `version` (matching headings like

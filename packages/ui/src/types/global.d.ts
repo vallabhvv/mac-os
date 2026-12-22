@@ -1,4 +1,4 @@
-import { Source } from '@ynotv/core';
+import { Source } from '@solapuri/core';
 import { AppSettings } from './app';
 
 declare global {
@@ -6,7 +6,6 @@ declare global {
         readonly DEV?: boolean;
         readonly MODE?: string;
         readonly VITE_OPENSUBTITLES_API_KEY?: string;
-        readonly VITE_SIMKL_CLIENT_ID?: string;
     }
 
     interface ImportMeta {

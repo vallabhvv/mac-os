@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import type { StremioMeta } from '../types/stremio';
+import type { MediaMeta } from '../types/mediaMeta';
 import { getTmdb, getTmdbImageUrl, TMDB_POSTER_SIZES } from '../services/tmdb';
 import {
   searchMovies,
@@ -21,8 +21,8 @@ interface RecommendationsResult {
   loading: boolean;
 }
 
-export function useLazyStremioRecommendations(
-  meta: StremioMeta | null,
+export function useLazyTmdbRecommendations(
+  meta: MediaMeta | null,
   accessToken: string | null
 ): RecommendationsResult {
   const [items, setItems] = useState<RecommendationItem[]>([]);

@@ -11,8 +11,7 @@ import { CatchupTab } from './CatchupTab';
 import { VodTab } from './VodTab';
 import { useToastStore } from '../../stores/toastStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-
-const isMacOS = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent);
+import { isMacOS } from '../../utils/platform';
 
 export type PlaybackSubTabId = 'mpv' | 'reconnect' | 'cast' | 'popout' | 'skipintro' | 'catchup' | 'vod';
 
@@ -237,6 +236,7 @@ export function PlaybackTab({
     setHasChanges(value !== mpvParams);
   };
 
+
   const [pendingHwdec, setPendingHwdec] = useState<boolean | null>(null);
 
   const handleHwdecToggle = (newValue: boolean) => {
@@ -352,9 +352,8 @@ export function PlaybackTab({
       <div className="settings-tab-content">
         {activeSubTab === 'mpv' && (
           <div className="settings-section">
-              {/* Player Engine Selection (Windows-only: macOS always uses embedded libmpv) */}
-              {!isMacOS && (
-              <div style={{ marginBottom: '1.25rem', background: 'var(--card-bg, var(--surface-color))', padding: '14px 16px', borderRadius: '8px', border: '1px solid var(--border-color, var(--surface-border))' }}>
+              {/* Player Engine Selection (Dual Engine; macOS always uses embedded libmpv) */}
+              {!isMacOS && <div style={{ marginBottom: '1.25rem', background: 'var(--card-bg, var(--surface-color))', padding: '14px 16px', borderRadius: '8px', border: '1px solid var(--border-color, var(--surface-border))' }}>
                 <div style={{ fontWeight: 600, fontSize: '0.95rem', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span>{i18n.t('settings:playback.engineLabel', 'Playback Engine')}</span>
                   <span style={{ padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', background: 'rgba(164, 143, 216, 0.15)', color: 'var(--accent-color, #A48FD8)', border: '1px solid rgba(164, 143, 216, 0.3)', fontWeight: 500 }}>
@@ -399,8 +398,7 @@ export function PlaybackTab({
                     </div>
                   </label>
                 </div>
-              </div>
-              )}
+              </div>}
 
               <div style={{ marginBottom: '1.25rem', background: 'var(--card-bg, var(--surface-color))', padding: '14px 16px', borderRadius: '8px', border: '1px solid var(--border-color, var(--surface-border))', opacity: isHwdecOverridden ? 0.75 : 1 }}>
                 <label className="genre-checkbox" style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: isHwdecOverridden ? 'not-allowed' : 'pointer' }}>

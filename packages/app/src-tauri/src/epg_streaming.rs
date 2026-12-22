@@ -27,7 +27,7 @@ use tokio::sync::mpsc;
 use log::{error, info, warn};
 use futures_util::StreamExt;
 
-use crate::dvr::database::DvrDatabase;
+use crate::storage::database::AppDatabase;
 use tauri::Emitter;
 
 /// Retry a sync database operation with exponential backoff when "database is locked" occurs.
@@ -437,7 +437,7 @@ fn build_needing_mappings(
 /// user overrides) into Rust, so ~20k-row mapping payloads no longer cross
 /// IPC. Sources with nothing needing EPG are skipped.
 pub fn load_channel_mappings_from_db(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     sources: &[EpgSourceRef],
     // Identity of the feed this pass is parsing, for channel pins: a global EPG
     // link passes `global_epg_<linkId>`, a source's own feed/extra URL passes
@@ -745,7 +745,7 @@ fn dedupe_lookup_values(
 /// Stream and parse EPG XML from URL with true streaming and pipelining
 pub async fn stream_parse_epg<R: tauri::Runtime>(
     app_handle: tauri::AppHandle<R>,
-    db: &DvrDatabase,
+    db: &AppDatabase,
     source_id: String,
     source_name: String,
     epg_url: String,
@@ -939,7 +939,7 @@ pub async fn stream_parse_epg<R: tauri::Runtime>(
 /// is respected per source (typically false for global EPG gap-filling).
 pub async fn stream_parse_epg_multi<R: tauri::Runtime>(
     app_handle: tauri::AppHandle<R>,
-    db: &DvrDatabase,
+    db: &AppDatabase,
     epg_url: String,
     sources: Vec<EpgSourceRef>,
     user_agent: Option<String>,
@@ -1578,7 +1578,7 @@ async fn parse_download_stream<R: tauri::Runtime>(
     total_bytes: Option<u64>,
     is_gzipped: bool,
     advanced_epg_matching: bool,
-    db: crate::dvr::database::DvrDatabase,
+    db: crate::storage::database::AppDatabase,
     src_ctx: String,
     timeshift_hours: f64,
     clear_existing: bool,
@@ -1941,7 +1941,7 @@ struct EpgChannelInfo {
 }
 
 /// Bulk insert/replace EPG channels into the epg_channels table
-fn insert_epg_channels(db: &DvrDatabase, source_id: &str, channels: &[EpgChannelInfo]) -> Result<usize> {
+fn insert_epg_channels(db: &AppDatabase, source_id: &str, channels: &[EpgChannelInfo]) -> Result<usize> {
     with_sync_db_retry(|| {
         // Serialized with all other EPG program writes (see EPG_WRITE_LOCK).
         let _guard = EPG_WRITE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -2834,7 +2834,7 @@ struct InserterResult {
 }
 
 async fn insert_batches_pipeline<R: tauri::Runtime>(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     mut batch_rx: mpsc::Receiver<Vec<EpgProgram>>,
     source_id: &str,
     app_handle: tauri::AppHandle<R>,
@@ -2936,7 +2936,7 @@ async fn insert_batches_pipeline<R: tauri::Runtime>(
 /// is the only writer it has, so nothing else could refill it in between. Rows
 /// for channels pinned to *this* source are wiped as usual: this pass is their
 /// owner.
-fn delete_programs_for_source(db: &DvrDatabase, source_id: &str) -> Result<usize> {
+fn delete_programs_for_source(db: &AppDatabase, source_id: &str) -> Result<usize> {
     with_sync_db_retry(|| {
         // Serialized with all other EPG program writes (see EPG_WRITE_LOCK).
         // Re-acquired per retry so the backoff sleep never holds the mutex.
@@ -3081,7 +3081,7 @@ pub(crate) fn replace_locked_guides_conn(
 /// EPG paths right after their download is verified and before the new
 /// programmes are stored. Silent when nothing is locked to the feed.
 fn replace_locked_guides<'a>(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     source_id: &str,
     feed_ref: &str,
     programs: impl IntoIterator<Item = &'a EpgProgram>,
@@ -3135,7 +3135,7 @@ const MAX_LOGGED_PIN_FEEDS: usize = 3;
 /// Three feeds named at most: which feeds hold the locks is the useful summary
 /// (a source waiting on a deleted feed looks different from one waiting on its
 /// own link), and the list stays short however many channels are pinned.
-fn log_pin_kept_programs(db: &DvrDatabase, source_id: &str) {
+fn log_pin_kept_programs(db: &AppDatabase, source_id: &str) {
     let rows = with_sync_db_retry(|| {
         let conn = db.get_conn()?;
         pin_kept_programs_conn(&conn, source_id)
@@ -3206,7 +3206,7 @@ const PROGRAMS_INDEXES_TO_DROP: [&str; 3] = [
 /// in-flight insert transaction is open when the schema changes. The pool's
 /// 30s busy_timeout + with_sync_db_retry handle incidental contention from
 /// non-EPG writers (channel upserts, JS-side alignment).
-pub fn drop_programs_indexes(db: &DvrDatabase) -> Result<()> {
+pub fn drop_programs_indexes(db: &AppDatabase) -> Result<()> {
     with_sync_db_retry(|| {
         let _guard = EPG_WRITE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let conn = db.get_conn()?;
@@ -3225,7 +3225,7 @@ pub fn drop_programs_indexes(db: &DvrDatabase) -> Result<()> {
 ///
 /// Mirrors the definitions in packages/ui/src/db/index.ts. Safe to call when
 /// the indexes already exist (IF NOT EXISTS).
-pub fn recreate_programs_indexes(db: &DvrDatabase) -> Result<()> {
+pub fn recreate_programs_indexes(db: &AppDatabase) -> Result<()> {
     with_sync_db_retry(|| {
         let _guard = EPG_WRITE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let conn = db.get_conn()?;
@@ -3247,7 +3247,7 @@ pub fn recreate_programs_indexes(db: &DvrDatabase) -> Result<()> {
 /// immediately as SQLITE_BUSY instead of blocking invisibly inside SQLite;
 /// each retry sleep is timed and accumulated into the returned lock_wait_ms.
 async fn insert_programs_batch_timed(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     source_id: &str,
     programs: &[EpgProgram],
 ) -> Result<(usize, u64)> {
@@ -3294,7 +3294,7 @@ fn is_db_locked_str(s: &str) -> bool {
 }
 
 fn insert_programs_batch_inner(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     source_id: &str,
     programs: &[EpgProgram],
 ) -> Result<usize> {
@@ -3409,21 +3409,21 @@ fn emit_progress<R: tauri::Runtime>(
 }
 
 /// Debug-only EPG timing log (`<app_data>/epg_timings.jsonl`).
-/// OFF by default — enable by setting the `YNOTV_EPG_TIMING` environment
+/// OFF by default — enable by setting the `SOLAPURI_EPG_TIMING` environment
 /// variable when launching the app (any value). Kept around because it is the
 /// instrument used to compare sync performance across builds/runs; flipping
 /// the env var back on requires no rebuild.
 static EPG_TIMING_ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 
 fn epg_timing_enabled() -> bool {
-    *EPG_TIMING_ENABLED.get_or_init(|| std::env::var("YNOTV_EPG_TIMING").is_ok())
+    *EPG_TIMING_ENABLED.get_or_init(|| std::env::var("SOLAPURI_EPG_TIMING").is_ok())
 }
 
 /// Append one machine-readable timing record per source parse to
 /// `<app_data>/epg_timings.jsonl` (one JSON object per line, best-effort).
 /// Lets users compare EPG sync performance across builds/runs (e.g. before
 /// and after a parser change) by diffing the two most recent runs.
-/// No-op unless the `YNOTV_EPG_TIMING` env var is set.
+/// No-op unless the `SOLAPURI_EPG_TIMING` env var is set.
 fn append_epg_timing_record<R: tauri::Runtime>(
     app_handle: &tauri::AppHandle<R>,
     source_id: &str,
@@ -3614,7 +3614,7 @@ fn estimate_remaining_programs(programs_processed: u64, total_programs: u64, ela
 /// Parse EPG from file (for local XMLTV files) - optimized version
 pub async fn parse_epg_file<R: tauri::Runtime>(
     app_handle: tauri::AppHandle<R>,
-    db: &DvrDatabase,
+    db: &AppDatabase,
     source_id: String,
     file_path: String,
     channel_mappings: Vec<ChannelMapping>,
@@ -3834,7 +3834,7 @@ struct CacheSpooledParse {
 /// keeps it) and an existing id is never overwritten. Rows with a lock naming a
 /// feed that no longer exists are left for the renderer's release pass.
 fn save_epg_channel_overrides(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     overrides: &HashMap<String, String>,
     pin: Option<&str>,
 ) -> Result<usize> {
@@ -3909,7 +3909,7 @@ fn lockable_feed_ref(feed_ref: Option<&str>) -> Option<&str> {
 /// longer has to read the cache DB back and bulkPut the matches itself.
 pub async fn cache_entire_epg_db<R: tauri::Runtime>(
     app_handle: tauri::AppHandle<R>,
-    db: &DvrDatabase,
+    db: &AppDatabase,
     epg_url: String,
     epg_link_id: String,
     user_agent: Option<String>,

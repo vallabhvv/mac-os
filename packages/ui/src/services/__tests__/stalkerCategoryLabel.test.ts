@@ -22,7 +22,7 @@ const { vodCategories, toArray, equals } = vi.hoisted(() => ({
   equals: vi.fn(),
 }));
 
-vi.mock('@ynotv/local-adapter', () => ({ StalkerClient: class {} }));
+vi.mock('@solapuri/local-adapter', () => ({ StalkerClient: class {} }));
 vi.mock('../../db', () => ({ db: { vodCategories } }));
 vi.mock('../../db/sync', () => ({ storeStalkerServerSearchHits: vi.fn() }));
 

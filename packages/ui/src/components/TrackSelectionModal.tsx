@@ -237,7 +237,7 @@ export function TrackSelectionModal({ isOpen, type, onClose, channel }: TrackSel
     }
   };
 
-  // Track rows are focus targets for controller/remote (spatial) navigation, so
+  // Track rows are keyboard focus targets, so
   // they also need keyboard activation (Enter/Space) like a real button.
   const handleTrackKeyDown = (e: ReactKeyboardEvent<HTMLElement>, action: () => void) => {
     if (e.key === 'Enter' || e.key === ' ') {

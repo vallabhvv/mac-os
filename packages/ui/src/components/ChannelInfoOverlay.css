@@ -219,3 +219,9 @@
     -webkit-line-clamp: 2;
   }
 }
+
+/* Persistent mode: also push down when controls are hidden
+   (overlay hugs top: 0, but channel info may flash on channel change) */
+
+/* Responsive adjustment */
+

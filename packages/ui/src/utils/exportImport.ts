@@ -9,7 +9,7 @@ import {
     type PlaylistIndividualChannel
 } from '../db';
 import i18n, { translateNativeError } from '../i18n';
-import type { Source } from '@ynotv/core';
+import type { Source } from '@solapuri/core';
 import type { AppSettings } from '../types/app';
 import { Bridge } from '../services/tauri-bridge';
 import { normalizeBoolean } from './db-helpers';
@@ -18,6 +18,7 @@ import type { Playlist } from '../stores/vodPlaylistStore';
 import { useVodPlaylistStore } from '../stores/vodPlaylistStore';
 import type { PlaylistItemProgressSnapshot } from '../stores/vodPlaylistProgressStore';
 import { resolvePlaylistItem, applyPlaylistResolutions } from './playlistPlayback';
+import { writeAppKv } from '../services/appKv';
 import {
     ensureLocalLibraryLoaded,
     readLocalLibrary,
@@ -487,9 +488,9 @@ async function buildExportData(): Promise<ExportData> {
 
         // 15. Get UI Layout and Widget Preferences from localStorage
         const uiLayoutKeys = [
-            'ynotv:pinnedCategories',
-            'ynotv:expandedSources',
-            'ynotv:expandedPlaylists',
+            'solapuri:pinnedCategories',
+            'solapuri:expandedSources',
+            'solapuri:expandedPlaylists',
             'widgetOrder',
             'customGroupWidgetIds',
             'recentOverlayWidget',
@@ -504,12 +505,12 @@ async function buildExportData(): Promise<ExportData> {
             'showCustomPlaylistName',
             // Added after v11 — standalone localStorage keys the widget/category
             // strip layers read on first paint.
-            'ynotv:pinnedFolders',
+            'solapuri:pinnedFolders',
             'multiviewEngineMode',
             'showCategorySourceName',
             'solapuristreams_app_icon',
-            'ynotv_app_icon',
-            'ynotv.local.hide_unavailable'
+            'solapuri_app_icon',
+            'solapuri.local.hide_unavailable'
         ];
         const uiLayout: Record<string, string> = {};
         for (const key of uiLayoutKeys) {
@@ -769,6 +770,8 @@ export async function importAllData(): Promise<{ success: boolean; error?: strin
             await restoreStep('Clear Databases', async () => {
                 // Drop any leftover backup tables from failed migrations to prevent FOREIGN KEY constraint issues on delete/clear.
                 const oldBackupTables = [
+                    '_old_dvr_schedules_v17',
+                    '_old_dvr_recordings_v17',
                     '_old_custom_group_channels_v17',
                     '_old_failover_group_members_v17',
                     'old_playlist_individual_channels_v16',

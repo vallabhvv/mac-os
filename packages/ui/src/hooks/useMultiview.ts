@@ -256,21 +256,6 @@ export function useMultiview() {
                     return;
                 }
             }
-
-            // Sports preview: main cell for 2x2/sbs, or the whole pane for pip.
-            const sportsTarget = document.querySelector<HTMLElement>('.sports-mv-main')
-                ?? document.querySelector<HTMLElement>('.sports-preview-pane');
-            if (sportsTarget) {
-                const r = sportsTarget.getBoundingClientRect();
-                if (r.width > 0 && r.height > 0) {
-                    void invoke('mpv_set_geometry', {
-                        x: Math.round(r.left * d),
-                        y: Math.round(r.top * d),
-                        width: Math.round(r.width * d),
-                        height: Math.round(r.height * d),
-                    }).catch(() => { });
-                }
-            }
         };
         reapplyGeometry();
         setTimeout(reapplyGeometry, 300);

@@ -717,6 +717,7 @@ export function ChannelPanel({
     document.documentElement.style.setProperty('--epg-channel-column-width', `${channelColumnWidth}px`);
   }, [channelColumnWidth]);
 
+
   // Alternate view overlay tracking
   const [alternateControlsVisible, setAlternateControlsVisible] = useState(false);
   const mouseMoveTimeoutRef = useRef<number | null>(null);
@@ -1202,7 +1203,7 @@ export function ChannelPanel({
   }, []);
   const searchChannelsListHeight = useVirtuosoListHeight(searchScroller);
 
-  // Scroll-to-top button (Nuvio-style) for the virtualized search results:
+  // Scroll-to-top button for the virtualized search results:
   // appears at the bottom-right once the active tab's scroller is scrolled down.
   const [showSearchScrollTop, setShowSearchScrollTop] = useState(false);
   const searchScrollRAFRef = useRef(0);
@@ -2167,7 +2168,7 @@ export function ChannelPanel({
       
       document.documentElement.style.setProperty('--transparent-guide-height', `${newPct}%`);
       
-      window.dispatchEvent(new CustomEvent('ynotv:transparent-guide-height-changed', {
+      window.dispatchEvent(new CustomEvent('solapuri:transparent-guide-height-changed', {
         detail: { height: newPct }
       }));
     };
@@ -2195,7 +2196,7 @@ export function ChannelPanel({
     e.stopPropagation();
     
     document.documentElement.style.setProperty('--transparent-guide-height', '40%');
-    window.dispatchEvent(new CustomEvent('ynotv:transparent-guide-height-changed', {
+    window.dispatchEvent(new CustomEvent('solapuri:transparent-guide-height-changed', {
       detail: { height: 40 }
     }));
     
@@ -2511,41 +2512,6 @@ export function ChannelPanel({
   const lastChannelClickRef = useRef<{ streamId: string; timestamp: number } | null>(null);
   const DOUBLE_CLICK_MS = 500;
 
-  // The channel list is virtualized. Remote navigation requests a data index
-  // when its next row is outside the current DOM window; Virtuoso is the only
-  // reliable owner of that scroll position.
-  useEffect(() => {
-    const handleSpatialIndexRequest = (event: Event) => {
-      const detail = (event as CustomEvent<{ surface?: string; index?: number }>).detail;
-      if (detail?.surface !== 'channel-list' || !Number.isInteger(detail.index) || detail.index! < 0) return;
-      blockAutoScrollRef.current = true;
-      virtuosoRef.current?.scrollToIndex({ index: detail.index!, align: 'center', behavior: 'auto' });
-    };
-
-    window.addEventListener('ynotv:spatial-scroll-to-index', handleSpatialIndexRequest);
-    return () => window.removeEventListener('ynotv:spatial-scroll-to-index', handleSpatialIndexRequest);
-  }, []);
-
-  // Controller buttons can be mapped to "EPG < 1 hour"/"EPG > 1 hour". Those fire
-  // a ynotv:gamepad-epg-shift event; apply the delta to the current offset here,
-  // clamped to the same [-12, 12] bounds the EpgShiftModal enforces. No-op outside
-  // the guide (this component isn't mounted elsewhere).
-  useEffect(() => {
-    const handleEpgShift = (event: Event) => {
-      const delta = (event as CustomEvent<{ delta?: number }>).detail?.delta;
-      if (!delta) return;
-      const next = Math.max(-12, Math.min(12, currentEpgOffset + delta));
-      if (next !== currentEpgOffset) {
-        // Keep the local offset in sync so the toolbar label and repeated
-        // presses reflect the shift (handleEpgShiftChange only persists it).
-        setCurrentEpgOffset(next);
-        handleEpgShiftChange(next);
-      }
-    };
-    window.addEventListener('ynotv:gamepad-epg-shift', handleEpgShift);
-    return () => window.removeEventListener('ynotv:gamepad-epg-shift', handleEpgShift);
-  }, [currentEpgOffset, handleEpgShiftChange]);
-
   // When the view layout changes (time-grid ↔ 3-column), the VirtualList
   // remounts (different key) and starts at scroll 0 while visibleRangeRef still
   // holds the previous view's rendered window. Reset the range (and drop any
@@ -2775,7 +2741,7 @@ export function ChannelPanel({
 
       appWindow.onFocusChanged(({ payload: focused }) => {
         // Re-assert preview geometry on BOTH focus gain and focus loss.
-        // On Windows, when ynoTV loses focus (e.g. user clicks another window or
+        // On Windows, when Solapuri Streams loses focus (e.g. user clicks another window or
         // launches a full-screen game on another monitor), MPV's embedded window
         // receives WM_ACTIVATE / WM_KILLFOCUS and re-fits itself to the full parent
         // window in the background. Re-asserting geometry on focus loss keeps the video
@@ -2888,7 +2854,7 @@ export function ChannelPanel({
       }
       // While the Guide is open the MPV child window is physically pinned to
       // the preview pane (see the positioning effect above). If the panel
-      // closes without restoring it — e.g. the user switches to the Jellyfin
+      // closes without restoring it — e.g. the user switches to another
       // tab — the stream stays confined to the old preview rect and a later
       // playback handoff can start out cut off until a resize event re-asserts
       // it. Restore the full window the moment the panel closes (skipping
@@ -4494,7 +4460,7 @@ export function ChannelPanel({
               }}
             />
           )}
-          {/* Scroll to Top button (Nuvio-style) for virtualized search results */}
+          {/* Scroll to Top button for virtualized search results */}
           {isSearchMode && (
             <button
               className={`guide-scroll-top ${showSearchScrollTop ? 'visible' : ''}`}

@@ -2,16 +2,10 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { addToWatchlist, db } from '../db';
 import type { StoredProgram, WatchlistOptions } from '../db';
-import { useDownloadStore } from '../stores/downloadStore';
 import { useModal } from './Modal';
 import { WatchlistOptionsModal } from './WatchlistOptionsModal';
 import { TVMazeSearchModal } from './TVMazeSearchModal';
-import { CatchupDownloadModal } from './CatchupDownloadModal';
-import { useEpgClockFormat } from '../stores/uiStore';
-import { useSettingsStore } from '../stores/settingsStore';
-import { formatTime } from '../utils/dateTime';
 import { useTranslation } from 'react-i18next';
-import i18n, { translateNativeError } from '../i18n';
 import './ProgramContextMenu.css';
 
 interface ProgramContextMenuProps {
@@ -26,15 +20,14 @@ interface ProgramContextMenuProps {
 
 export function ProgramContextMenu({
     program,
-    sourceId,
+    sourceId: _sourceId,
     channelId,
     channelName,
     position,
     onClose,
-    isCatchupAvailable = false,
+    isCatchupAvailable: _isCatchupAvailable = false,
 }: ProgramContextMenuProps) {
     useTranslation();
-    const epgClockFormat = useEpgClockFormat();
     const menuRef = useRef<HTMLDivElement>(null);
     const [addingToWatchlist, setAddingToWatchlist] = useState(false);
     const [showWatchlistModal, setShowWatchlistModal] = useState(false);
@@ -42,12 +35,6 @@ export function ProgramContextMenu({
     const [channelForWatchlist, setChannelForWatchlist] = useState<import('../db').StoredChannel | null>(null);
     const [adjustedPosition, setAdjustedPosition] = useState(position);
     const [menuHidden, setMenuHidden] = useState(false);
-    // catchup paddings are settings-store fields — subscribe instead of paying
-    // an IPC getSettings round-trip on every context-menu open.
-    const catchupStartPadding = useSettingsStore((s) => s.catchupStartPadding);
-    const catchupEndPadding = useSettingsStore((s) => s.catchupEndPadding);
-    const [showDownloadModal, setShowDownloadModal] = useState(false);
-    const [downloadingCatchup, setDownloadingCatchup] = useState(false);
     const { showError, showModal, ModalComponent } = useModal();
 
     useLayoutEffect(() => {
@@ -90,7 +77,6 @@ export function ProgramContextMenu({
         function handleClickOutside(e: MouseEvent) {
             if (showWatchlistModal) return; // Don't close if watchlist modal is open
             if (showTVMazeModal) return; // Don't close if TVMaze modal is open
-            if (showDownloadModal) return; // Don't close if download modal is open
             if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
                 onClose();
             }
@@ -98,14 +84,13 @@ export function ProgramContextMenu({
 
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [onClose, showWatchlistModal, showTVMazeModal, showDownloadModal]);
+    }, [onClose, showWatchlistModal, showTVMazeModal]);
 
     // Close on escape (but not when modal is open)
     useEffect(() => {
         function handleEscape(e: KeyboardEvent) {
             if (showWatchlistModal) return; // Don't close if watchlist modal is open
             if (showTVMazeModal) return; // Don't close if TVMaze modal is open
-            if (showDownloadModal) return; // Don't close if download modal is open
             if (e.key === 'Escape') {
                 onClose();
             }
@@ -113,7 +98,7 @@ export function ProgramContextMenu({
 
         document.addEventListener('keydown', handleEscape);
         return () => document.removeEventListener('keydown', handleEscape);
-    }, [onClose, showWatchlistModal, showTVMazeModal, showDownloadModal]);
+    }, [onClose, showWatchlistModal, showTVMazeModal]);
 
     async function handleAddToWatchlistClick() {
         const channel = await db.channels.get(channelId);
@@ -188,82 +173,6 @@ export function ProgramContextMenu({
         }
     }
 
-    async function handleConfirmDownload(options: {
-        startPadding: number;
-        endPadding: number;
-    }) {
-        setShowDownloadModal(false);
-        setDownloadingCatchup(true);
-        try {
-            const channel = await db.channels.get(channelId);
-            if (!channel) {
-                throw new Error('Channel not found');
-            }
-
-            let rawStreamId = (channel as any).xtream_stream_id;
-            if (!rawStreamId) {
-                const { extractXtreamStreamId } = await import('@ynotv/local-adapter');
-                rawStreamId = extractXtreamStreamId(channel.direct_url) || channel.stream_id.replace(`${channel.source_id}_`, '');
-            }
-
-            const startTimeMs = program.raw_start 
-                ? new Date(program.raw_start).getTime() 
-                : (program.start instanceof Date ? program.start.getTime() : new Date(program.start).getTime());
-            const progStartMs = program.start instanceof Date ? program.start.getTime() : new Date(program.start).getTime();
-            const progEndMs = program.end instanceof Date ? program.end.getTime() : new Date(program.end).getTime();
-            const durationMinutes = Math.round((progEndMs - progStartMs) / 60000);
-
-            const startPaddingMs = options.startPadding * 60_000;
-            const adjustedStartTimeMs = startTimeMs - startPaddingMs;
-            const adjustedDurationMinutes = durationMinutes + options.startPadding + options.endPadding;
-
-            const { resolvePlayUrl } = await import('../services/stream-resolver');
-            const resolved = await resolvePlayUrl(channel.source_id, channel.direct_url, {
-                rawStreamId,
-                startTimeMs: adjustedStartTimeMs,
-                durationMinutes: adjustedDurationMinutes,
-                catchupSource: (channel as any).catchup_source,
-                catchupType: (channel as any).catchup_type,
-                catchupDays: (channel as any).catchup_days,
-                epgChannelId: channel.epg_channel_id || channel.stream_id,
-            });
-
-            await useDownloadStore.getState().startDownload(
-                `${program.title} (${channelName})`,
-                resolved.url,
-                resolved.userAgent,
-                adjustedDurationMinutes * 60,
-                undefined,
-                channel.stream_icon,
-                channel.source_id,
-                channel.direct_url,
-                false,
-                'Catchup'
-            );
-
-            showModal({
-                title: 'Catchup Download Started',
-                message: `Downloading "${program.title}" to your Downloads folder.`,
-                type: 'success',
-                confirmText: 'OK',
-                onConfirm: () => onClose(),
-                onCancel: () => onClose(),
-            });
-        } catch (error: any) {
-            console.error('Failed to start catchup download:', error);
-            showModal({
-                title: 'Download Failed',
-                message: error?.message || 'Failed to start catchup download',
-                type: 'error',
-                confirmText: 'OK',
-                onConfirm: () => onClose(),
-                onCancel: () => onClose(),
-            });
-        } finally {
-            setDownloadingCatchup(false);
-        }
-    }
-
     return createPortal(
         <>
             <div
@@ -275,14 +184,6 @@ export function ProgramContextMenu({
                     display: menuHidden ? 'none' : undefined,
                 }}
             >
-                {isCatchupAvailable && (program.start instanceof Date ? program.start.getTime() : new Date(program.start).getTime()) < Date.now() && (
-                    <div className="context-menu-item" onClick={() => {
-                        setShowDownloadModal(true);
-                        setMenuHidden(true);
-                    }}>
-                        {downloadingCatchup ? '⏳ Preparing Download...' : '📥 Download Catchup'}
-                    </div>
-                )}
                 <div className="context-menu-item" onClick={handleAddToWatchlistClick}>
                     {addingToWatchlist ? '⏳ Adding...' : '⭐ Add to Watchlist'}
                 </div>
@@ -314,19 +215,6 @@ export function ProgramContextMenu({
                     onClose={() => setShowTVMazeModal(false)}
                 />
             )}
-            <CatchupDownloadModal
-                isOpen={showDownloadModal}
-                programTitle={program.title}
-                channelName={channelName}
-                timeString={`${formatTime(new Date(program.start), { hour: '2-digit', minute: '2-digit', hour12: epgClockFormat !== '24h' })} - ${formatTime(new Date(program.end), { hour: '2-digit', minute: '2-digit', hour12: epgClockFormat !== '24h' })}`}
-                defaultStartPadding={catchupStartPadding}
-                defaultEndPadding={catchupEndPadding}
-                onConfirm={handleConfirmDownload}
-                onCancel={() => {
-                    setShowDownloadModal(false);
-                    onClose();
-                }}
-            />
         </>,
         document.body
     );

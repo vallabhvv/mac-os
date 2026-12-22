@@ -14,7 +14,7 @@ import { LRUCache } from './lru-cache';
 
 export type LogoVerdict = 'light' | 'dark';
 
-const STORAGE_KEY = 'ynotv.logo-luminance.v1';
+const STORAGE_KEY = 'solapuri.logo-luminance.v1';
 const MAX_PERSISTED = 10000;
 const MAX_CONCURRENT_FETCHES = 8;
 /**

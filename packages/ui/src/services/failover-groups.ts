@@ -36,6 +36,7 @@ export async function getFailoverGroupMembers(
   return result;
 }
 
+
 /** Given a stream_id in a failover group, return ordered enabled candidates after it */
 export async function getFailoverCandidatesAfter(
   startStreamId: string
@@ -77,7 +78,7 @@ export async function getFailoverCandidatesAfter(
   return [];
 }
 
-/** Given a stream_id, return the primary (priority=0) channel of its group, or null */
+/** Given a stream_id, return the primary (priority=0) channel of its failover group, or null */
 export async function getPrimaryChannelForGroup(
   anyStreamId: string
 ): Promise<StoredChannel | null> {

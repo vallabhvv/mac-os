@@ -26,18 +26,16 @@ function HlsAbsoluteWrapper({ slotId, activeView, layout, hidden, active, childr
     const zoomRef = useRef<number>(1);
 
     // Pick the DOM container that defines where this slot's video lives:
-    // the EPG preview grid (Guide), the Sports preview pane, or the Hero
+    // the EPG preview grid (Guide) or the Hero
     // multiview layout grids. All multiview engines render as DOM elements, so
     // any container works as long as it's on screen in the active view.
     const containerId = () => {
         if (activeView === 'guide') return `epg-slot-container-${slotId}`;
-        if (activeView === 'sports') return `sports-slot-container-${slotId}`;
         return `multiview-slot-container-${slotId}`;
     };
 
     const zIndexFor = (view: string) => {
         if (view === 'guide') return 1000;
-        if (view === 'sports') return 1000; // above .sports-hub (z-index: 100)
         return 10;
     };
 

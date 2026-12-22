@@ -126,7 +126,6 @@
   background: rgba(255, 255, 255, 0.7);
 }
 
-/* Compact sizing on narrow windows (shared by VOD / Stremio / Nuvio) */
 @media (max-width: 768px) {
   .poster-size-slider__track {
     width: 100px;

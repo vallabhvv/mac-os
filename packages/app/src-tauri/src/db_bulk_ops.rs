@@ -8,7 +8,7 @@ use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use log::info;
 
-use crate::dvr::database::DvrDatabase;
+use crate::storage::database::AppDatabase;
 
 /// Retry a database operation with exponential backoff when "database is locked" occurs.
 /// This is a safety net in addition to PRAGMA busy_timeout.
@@ -299,11 +299,11 @@ pub struct BulkResult {
 
 /// Bulk insert or replace channels (upsert operation)
 /// Uses a single prepared statement in a transaction for maximum performance
-pub fn bulk_upsert_channels(db: &DvrDatabase, channels: Vec<BulkChannel>) -> Result<BulkResult> {
+pub fn bulk_upsert_channels(db: &AppDatabase, channels: Vec<BulkChannel>) -> Result<BulkResult> {
     with_db_retry(|| bulk_upsert_channels_inner(db, channels.clone()))
 }
 
-fn bulk_upsert_channels_inner(db: &DvrDatabase, channels: Vec<BulkChannel>) -> Result<BulkResult> {
+fn bulk_upsert_channels_inner(db: &AppDatabase, channels: Vec<BulkChannel>) -> Result<BulkResult> {
     let start = std::time::Instant::now();
     let mut conn = db.get_conn()?;
 
@@ -425,14 +425,14 @@ fn bulk_upsert_channels_inner(db: &DvrDatabase, channels: Vec<BulkChannel>) -> R
 
 /// Bulk insert or replace categories (upsert operation)
 pub fn bulk_upsert_categories(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     categories: Vec<BulkCategory>,
 ) -> Result<BulkResult> {
     with_db_retry(|| bulk_upsert_categories_inner(db, categories.clone()))
 }
 
 fn bulk_upsert_categories_inner(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     categories: Vec<BulkCategory>,
 ) -> Result<BulkResult> {
     let start = std::time::Instant::now();
@@ -496,7 +496,7 @@ fn bulk_upsert_categories_inner(
 
 /// Bulk insert or replace VOD categories (upsert operation)
 pub fn bulk_upsert_vod_categories(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     categories: Vec<BulkVodCategory>,
 ) -> Result<BulkResult> {
     let start = std::time::Instant::now();
@@ -554,7 +554,7 @@ pub fn bulk_upsert_vod_categories(
 /// Bulk insert EPG programs with transaction
 /// First clears existing programs for the source, then inserts new ones
 pub fn bulk_replace_programs(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     source_id: &str,
     programs: Vec<BulkProgram>,
 ) -> Result<BulkResult> {
@@ -562,7 +562,7 @@ pub fn bulk_replace_programs(
 }
 
 fn bulk_replace_programs_inner(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     source_id: &str,
     programs: Vec<BulkProgram>,
 ) -> Result<BulkResult> {
@@ -630,7 +630,7 @@ fn bulk_replace_programs_inner(
 }
 
 /// Bulk upsert VOD movies
-pub fn bulk_upsert_movies(db: &DvrDatabase, movies: Vec<BulkMovie>) -> Result<BulkResult> {
+pub fn bulk_upsert_movies(db: &AppDatabase, movies: Vec<BulkMovie>) -> Result<BulkResult> {
     let start = std::time::Instant::now();
     let mut conn = db.get_conn()?;
 
@@ -721,7 +721,7 @@ pub fn bulk_upsert_movies(db: &DvrDatabase, movies: Vec<BulkMovie>) -> Result<Bu
 }
 
 /// Bulk upsert VOD series
-pub fn bulk_upsert_series(db: &DvrDatabase, series: Vec<BulkSeries>) -> Result<BulkResult> {
+pub fn bulk_upsert_series(db: &AppDatabase, series: Vec<BulkSeries>) -> Result<BulkResult> {
     let start = std::time::Instant::now();
     let mut conn = db.get_conn()?;
 
@@ -825,7 +825,7 @@ pub fn bulk_upsert_series(db: &DvrDatabase, series: Vec<BulkSeries>) -> Result<B
 }
 
 /// Delete channels by stream_id
-pub fn bulk_delete_channels(db: &DvrDatabase, stream_ids: Vec<String>) -> Result<usize> {
+pub fn bulk_delete_channels(db: &AppDatabase, stream_ids: Vec<String>) -> Result<usize> {
     let mut conn = db.get_conn()?;
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
 
@@ -862,7 +862,7 @@ pub fn bulk_delete_channels(db: &DvrDatabase, stream_ids: Vec<String>) -> Result
 }
 
 /// Delete categories by category_id
-pub fn bulk_delete_categories(db: &DvrDatabase, category_ids: Vec<String>) -> Result<usize> {
+pub fn bulk_delete_categories(db: &AppDatabase, category_ids: Vec<String>) -> Result<usize> {
     let mut conn = db.get_conn()?;
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
 
@@ -917,11 +917,11 @@ pub struct SourceMetaUpdate {
     pub epg_timeshift_hours: Option<f64>,
 }
 
-pub fn update_source_meta(db: &DvrDatabase, meta: SourceMetaUpdate) -> Result<()> {
+pub fn update_source_meta(db: &AppDatabase, meta: SourceMetaUpdate) -> Result<()> {
     with_db_retry(|| update_source_meta_inner(db, meta.clone()))
 }
 
-fn update_source_meta_inner(db: &DvrDatabase, meta: SourceMetaUpdate) -> Result<()> {
+fn update_source_meta_inner(db: &AppDatabase, meta: SourceMetaUpdate) -> Result<()> {
     let mut conn = db.get_conn()?;
     // IMMEDIATE: acquire the write lock at BEGIN instead of lazily at the
     // first UPDATE. In WAL mode a deferred read-transaction that upgrades to a
@@ -1018,14 +1018,14 @@ pub struct BulkChannelMetadata {
 }
 
 pub fn bulk_upsert_channel_metadata(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     items: Vec<BulkChannelMetadata>,
 ) -> Result<BulkResult> {
     with_db_retry(|| bulk_upsert_channel_metadata_inner(db, items.clone()))
 }
 
 fn bulk_upsert_channel_metadata_inner(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     items: Vec<BulkChannelMetadata>,
 ) -> Result<BulkResult> {
     let start = std::time::Instant::now();
@@ -1138,7 +1138,7 @@ fn json_to_sqlite(v: &serde_json::Value) -> rusqlite::types::Value {
 /// transaction per call; rows are chunked to stay under SQLite's variable
 /// limit when a wide table ships many rows in one chunk.
 pub fn bulk_insert_generic(
-    db: &DvrDatabase,
+    db: &AppDatabase,
     request: BulkInsertRequest,
 ) -> Result<BulkResult> {
     with_db_retry(|| {

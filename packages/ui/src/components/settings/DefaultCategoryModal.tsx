@@ -23,7 +23,7 @@ interface DefaultCategoryContext {
 }
 
 /** Untyped t() — the app's i18n.t is key-union typed, but these keys are
- *  composed dynamically (same pattern as KeyboardShortcutsModal/ControllersTab). */
+ *  composed dynamically (same pattern as KeyboardShortcutsModal). */
 const t = (key: string) => (i18n.t as (k: string) => string)(key);
 
 /** Resolve a stored default-category value to its display label. */

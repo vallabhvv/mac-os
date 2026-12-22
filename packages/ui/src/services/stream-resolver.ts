@@ -3,15 +3,15 @@
  *
  * Shared utility for resolving IPTV stream URLs before handing them to MPV.
  *
- * Previously this logic was duplicated in multiple places inside App.tsx:
+ * Previously this logic was duplicated in 4 places inside App.tsx:
  *   - handleLoadStream   (Live TV)
  *   - handlePlayCatchup  (Live TV catchup / timeshift)
  *   - handlePlayVod      (VOD movies / series)
  *
- * All callers now call resolvePlayUrl() instead.
+ * All 4 callers now call resolvePlayUrl() instead.
  */
 
-import { StalkerClient } from '@ynotv/local-adapter';
+import { StalkerClient } from '@solapuri/local-adapter';
 import { useSettingsStore } from '../stores/settingsStore';
 
 // ---------------------------------------------------------------------------
@@ -153,7 +153,7 @@ export async function resolvePlayUrl(
 
         // ── M3U Catchup (catchup-source template or catchup type) ────────────────
         if (catchup && catchup.catchupSource && catchup.catchupSource.trim().length > 0) {
-            const { buildM3uCatchupUrl } = await import('@ynotv/local-adapter');
+            const { buildM3uCatchupUrl } = await import('@solapuri/local-adapter');
             resolvedUrl = buildM3uCatchupUrl({
                 catchupSource: catchup.catchupSource,
                 catchupType: catchup.catchupType,
@@ -169,7 +169,7 @@ export async function resolvePlayUrl(
         // ── Xtream catchup / timeshift ───────────────────────────────────────────
         // For catchup playback on non-Stalker sources, build a timeshift URL when catchup options are provided.
         if (catchup && sourceData.type !== 'stalker') {
-            const { XtreamClient } = await import('@ynotv/local-adapter');
+            const { XtreamClient } = await import('@solapuri/local-adapter');
             const { rawStreamId, startTimeMs, durationMinutes } = catchup;
 
             // Determine XC credentials:
@@ -247,7 +247,7 @@ export async function resolvePlayUrl(
 
             // Fallback for non-Xtream M3U sources with catchupType (e.g. append, shift, flussonic)
             if (catchup.catchupType || sourceData.type === 'm3u') {
-                const { buildM3uCatchupUrl } = await import('@ynotv/local-adapter');
+                const { buildM3uCatchupUrl } = await import('@solapuri/local-adapter');
                 resolvedUrl = buildM3uCatchupUrl({
                     catchupSource: catchup.catchupSource,
                     catchupType: catchup.catchupType,

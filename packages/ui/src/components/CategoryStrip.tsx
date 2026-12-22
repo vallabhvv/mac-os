@@ -6,7 +6,7 @@ import { useLiveQuery } from '../hooks/useSqliteLiveQuery';
 import { useCategoriesBySource, useEnabledSources, type CategoryWithCount, type SourceWithCategories } from '../hooks/useChannels';
 import { db, getWatchlistCount, type CustomGroup, updateCategoryEnabled, updateCategoryAlias, type CustomPlaylist, type PlaylistCategoryLink, type CategoryFolder, updateCategoriesBatch } from '../db';
 import { PlaylistEditorModal } from './PlaylistEditorModal';
-import type { Source } from '@ynotv/core';
+import type { Source } from '@solapuri/core';
 import { useSourceVersion } from '../contexts/SourceVersionContext';
 import { normalizeBoolean } from '../utils/db-helpers';
 import { matchesSearch } from '../utils/searchNormalization';
@@ -149,7 +149,7 @@ const CategoryStripVisibilityContext = createContext(true);
 // flag. The only thing that can turn it off is the crash boundary below, which
 // sets a ONE-SHOT per-session sentinel on error so the legacy renderer boots
 // once for that session (never a dead sidebar) and then asks again next boot.
-const VIRT_CRASH_KEY = 'ynotv:virtualized-crashed';
+const VIRT_CRASH_KEY = 'solapuri:virtualized-crashed';
 function useVirtualizedSidebar(): boolean {
   // Enabled unless a crash boundary set the session sentinel (then legacy runs
   // for the remainder of this session and the sentinel is cleared).
@@ -1592,7 +1592,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
 
   const [pinnedCategories, setPinnedCategories] = useState<string[]>(() => {
     try {
-      const saved = localStorage.getItem('ynotv:pinnedCategories');
+      const saved = localStorage.getItem('solapuri:pinnedCategories');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -1604,7 +1604,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
     setPinnedCategories(prev => {
       if (prev.includes(key)) return prev;
       const next = [...prev, key];
-      localStorage.setItem('ynotv:pinnedCategories', JSON.stringify(next));
+      localStorage.setItem('solapuri:pinnedCategories', JSON.stringify(next));
       return next;
     });
   };
@@ -1613,14 +1613,14 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
     const key = `${sourceId}:${categoryId}`;
     setPinnedCategories(prev => {
       const next = prev.filter(k => k !== key);
-      localStorage.setItem('ynotv:pinnedCategories', JSON.stringify(next));
+      localStorage.setItem('solapuri:pinnedCategories', JSON.stringify(next));
       return next;
     });
   }, []);
 
   const [pinnedFolders, setPinnedFolders] = useState<string[]>(() => {
     try {
-      const saved = localStorage.getItem('ynotv:pinnedFolders');
+      const saved = localStorage.getItem('solapuri:pinnedFolders');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -1632,7 +1632,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
     setPinnedFolders(prev => {
       if (prev.includes(key)) return prev;
       const next = [...prev, key];
-      localStorage.setItem('ynotv:pinnedFolders', JSON.stringify(next));
+      localStorage.setItem('solapuri:pinnedFolders', JSON.stringify(next));
       return next;
     });
   }, []);
@@ -1641,7 +1641,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
     const key = `${sourceId}:${folderId}`;
     setPinnedFolders(prev => {
       const next = prev.filter(k => k !== key);
-      localStorage.setItem('ynotv:pinnedFolders', JSON.stringify(next));
+      localStorage.setItem('solapuri:pinnedFolders', JSON.stringify(next));
       return next;
     });
   }, []);
@@ -1659,9 +1659,9 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
     const handleOverridesChange = () => {
       setSortOverridesVersion(prev => prev + 1);
     };
-    window.addEventListener('ynotv:category-sort-overrides-changed', handleOverridesChange);
+    window.addEventListener('solapuri:category-sort-overrides-changed', handleOverridesChange);
     return () => {
-      window.removeEventListener('ynotv:category-sort-overrides-changed', handleOverridesChange);
+      window.removeEventListener('solapuri:category-sort-overrides-changed', handleOverridesChange);
     };
   }, []);
 
@@ -1688,7 +1688,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
   const [sources, setSources] = useState<Record<string, string>>({});
   const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>(() => {
     try {
-      const saved = localStorage.getItem('ynotv:expandedSources');
+      const saved = localStorage.getItem('solapuri:expandedSources');
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -1696,7 +1696,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
   });
 
   useEffect(() => {
-    localStorage.setItem('ynotv:expandedSources', JSON.stringify(expandedSources));
+    localStorage.setItem('solapuri:expandedSources', JSON.stringify(expandedSources));
   }, [expandedSources]);
   const { version } = useSourceVersion(); // Listen for source changes
 
@@ -1844,7 +1844,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
   // Custom Playlists states
   const [expandedPlaylists, setExpandedPlaylists] = useState<Record<string, boolean>>(() => {
     try {
-      const saved = localStorage.getItem('ynotv:expandedPlaylists');
+      const saved = localStorage.getItem('solapuri:expandedPlaylists');
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -1856,7 +1856,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
   const [editingPlaylist, setEditingPlaylist] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('ynotv:expandedPlaylists', JSON.stringify(expandedPlaylists));
+    localStorage.setItem('solapuri:expandedPlaylists', JSON.stringify(expandedPlaylists));
   }, [expandedPlaylists]);
 
   const handleTogglePlaylist = (playlistId: string) => {
@@ -2061,7 +2061,7 @@ export const CategoryStrip = memo(function CategoryStrip({ selectedCategoryId, o
   // scroll-to-selected handles visibility, and this jump fights the
   // virtualizer — it yanks the whole list to put the folder at the very top
   // (no .category-source-group in flat mode → stickyOffset 0), moving the
-  // controller highlight out from under the user ("focus resets somewhere
+  // keyboard highlight out from under the user ("focus resets somewhere
   // else instead of staying in place").
   useLayoutEffect(() => {
     if (virtualizedSidebar) return;

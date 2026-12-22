@@ -31,7 +31,7 @@ export function favoriteOrderPrefKey(sourceId: string): string {
 }
 
 /** localStorage lists whose entries are `<sourceId>:<rowId>` strings. */
-export const PINNED_ROW_STORAGE_KEYS = ['ynotv:pinnedCategories', 'ynotv:pinnedFolders'] as const;
+export const PINNED_ROW_STORAGE_KEYS = ['solapuri:pinnedCategories', 'solapuri:pinnedFolders'] as const;
 
 /**
  * Drop the `<sourceId>:`-prefixed entries of a JSON list in localStorage.

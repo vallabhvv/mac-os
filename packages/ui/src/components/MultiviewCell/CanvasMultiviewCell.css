@@ -37,8 +37,6 @@
     cursor: default;
 }
 
-
-
 /* Badge: show on hover of the overlay */
 .canvas-cell-overlay.multiview-cell-active:hover .multiview-cell-badge {
     opacity: 1;

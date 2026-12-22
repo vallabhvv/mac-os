@@ -343,7 +343,7 @@ export function LocalTab({
   const [addToPlaylistTarget, setAddToPlaylistTarget] = useState<AddToPlaylistTarget | null>(null);
   const [fileNotFoundTarget, setFileNotFoundTarget] = useState<LocalEntry | null>(null);
   const [hideUnavailable, setHideUnavailable] = useState<boolean>(
-    () => localStorage.getItem('ynotv.local.hide_unavailable') === 'true',
+    () => localStorage.getItem('solapuri.local.hide_unavailable') === 'true',
   );
   const [cleanModalOpen, setCleanModalOpen] = useState(false);
   const scannedFolders = useScannedFolders();
@@ -632,12 +632,7 @@ export function LocalTab({
       }
 
       const playInfo = localEntryToVodPlayInfo(entry, seriesGroup);
-      if (onPlayVod) {
-        onPlayVod(playInfo);
-      } else {
-        // Dispatch global playback event
-        window.dispatchEvent(new CustomEvent('ynotv:local-play', { detail: playInfo }));
-      }
+      onPlayVod?.(playInfo);
     },
     [onPlayVod],
   );
@@ -1528,7 +1523,7 @@ export function LocalTab({
               onClick={() => {
                 const next = !hideUnavailable;
                 setHideUnavailable(next);
-                localStorage.setItem('ynotv.local.hide_unavailable', String(next));
+                localStorage.setItem('solapuri.local.hide_unavailable', String(next));
               }}
               title={hideUnavailable ? t('showUnavailableTooltip', 'Unavailable files are hidden — click to show') : t('hideUnavailableTooltip', 'Click to hide unavailable files')}
             >
@@ -1745,7 +1740,7 @@ export function LocalTab({
               onClick={() => {
                 const next = !hideUnavailable;
                 setHideUnavailable(next);
-                localStorage.setItem('ynotv.local.hide_unavailable', String(next));
+                localStorage.setItem('solapuri.local.hide_unavailable', String(next));
               }}
             >
               {hideUnavailable ? t('showItems', 'Show Items') : t('hideItems', 'Hide Items')}

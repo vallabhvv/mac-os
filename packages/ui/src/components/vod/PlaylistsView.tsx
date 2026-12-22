@@ -313,7 +313,7 @@ export function PlaylistsView({ onPlayPlaylistItem }: PlaylistsViewProps) {
   }, [selectedPlaylist, hiddenItems]);
 
   // The view's scroll container. Focused on mount / playlist change so arrow and
-  // Page keys scroll it (same pattern as SeriesDetail / the nuvio homepage).
+  // Page keys scroll it (same pattern as SeriesDetail).
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

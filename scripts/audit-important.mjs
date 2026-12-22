@@ -15,8 +15,8 @@ const files = {
 const SURFACE = [
   'guide-info-pane', 'guide-preview-pane', 'guide-preview-placeholder', 'view-transition-container',
   'npb-bar', 'npb-modal', 'settings-panel', 'spm-modal', 'modal-card', 'track-modal', 'track-modal-overlay',
-  'subtitle-modal', 'subtitle-modal-overlay', 'stremio-detail-right', 'stremio-detail-panel',
-  'nuvio-detail-panel', 'modal-overlay', 'spm-overlay', 'stremio-modal-overlay', 'category-strip',
+  'subtitle-modal', 'subtitle-modal-overlay', 
+  'modal-overlay', 'spm-overlay', 'category-strip',
   'guide-header', 'channel-panel', 'channel-list', 'guide-grid', 'guide-preview', 'guide-info',
   'epg-shift-panel', 'side-panel', 'sidebar', 'title-bar', 'app-container', 'glass-panel',
 ];

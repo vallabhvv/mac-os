@@ -4,8 +4,8 @@ import { LRUCache } from './lru-cache';
  * Logo aspect-ratio classification.
  *
  * Loads each logo once (via Tauri fetch proxy to bypass CORS) and classifies
- * its natural aspect ratio as 'wide' (width/height > 1.5 — better in a wide
- * rectangle tile) or 'square' (<= 1.5 — fine in a square tile).
+ * its natural aspect ratio as 'wide' (width/height > 1.5 ï¿½ better in a wide
+ * rectangle tile) or 'square' (<= 1.5 ï¿½ fine in a square tile).
  *
  * Results are cached in memory (LRU) and persisted to localStorage so we
  * never re-fetch logos that have already been classified.
@@ -13,7 +13,7 @@ import { LRUCache } from './lru-cache';
 
 export type AspectVerdict = 'wide' | 'square';
 
-const STORAGE_KEY = 'ynotv.logo-aspect.v1';
+const STORAGE_KEY = 'solapuri.logo-aspect.v1';
 const MAX_PERSISTED = 10000;
 const MAX_CONCURRENT_FETCHES = 8;
 

@@ -1,5 +1,5 @@
 /**
- * Service interfaces for ynoTV
+ * Service interfaces for Solapuri Streams
  *
  * These interfaces define the contract between the UI layer and the data layer.
  * Different adapters can implement these:

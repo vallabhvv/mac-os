@@ -1,5 +1,5 @@
 use crate::db_bulk_ops::{self, BulkCategory, BulkChannel, BulkResult};
-use crate::dvr::DvrState;
+use crate::storage::DbState;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -55,7 +55,7 @@ pub struct XtreamStream {
 
 #[tauri::command]
 pub async fn sync_xtream_source(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     source_id: String,
     base_url: String,
     username: String,
@@ -425,7 +425,7 @@ mod tests {
 
     #[test]
     fn reads_an_imported_playlist_and_strips_a_bom() {
-        let dir = std::env::temp_dir().join(format!("ynotv-m3u-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("solapuri-m3u-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("list.m3u");
         let mut bytes = vec![0xEF, 0xBB, 0xBF];
@@ -443,7 +443,7 @@ mod tests {
 
     #[test]
     fn rejects_a_missing_or_empty_playlist_path() {
-        let missing = std::env::temp_dir().join("ynotv-does-not-exist.m3u");
+        let missing = std::env::temp_dir().join("solapuri-does-not-exist.m3u");
         let _ = std::fs::remove_file(&missing);
         assert!(read_local_playlist_file(missing.to_string_lossy().to_string()).is_err());
         assert!(read_local_playlist_file("   ".to_string()).is_err());
@@ -451,7 +451,7 @@ mod tests {
 
     #[test]
     fn decodes_non_utf8_playlist_bytes_instead_of_failing() {
-        let dir = std::env::temp_dir().join(format!("ynotv-m3u-cp1252-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("solapuri-m3u-cp1252-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("latin.m3u");
         // "Café" in Windows-1252: 0xE9 is not valid UTF-8.
@@ -798,7 +798,7 @@ pub fn read_local_playlist_file(path: String) -> Result<String, String> {
 // Regex imports inside method to avoid polluting global scope
 #[tauri::command]
 pub async fn sync_m3u_source(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     source_id: String,
     url: String,
     user_agent: Option<String>,
@@ -1016,7 +1016,7 @@ pub async fn sync_m3u_source(
 
 #[tauri::command]
 pub async fn sync_xtream_vod_movies(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     source_id: String,
     base_url: String,
     username: String,
@@ -1215,7 +1215,7 @@ pub async fn sync_xtream_vod_movies(
 
 #[tauri::command]
 pub async fn sync_xtream_vod_series(
-    state: tauri::State<'_, DvrState>,
+    state: tauri::State<'_, DbState>,
     source_id: String,
     base_url: String,
     username: String,

@@ -36,8 +36,8 @@ export interface LogoDims {
 // that is verified against the loaded image once per session, so a stale entry
 // can only affect the first paint of a session — but bumping the key retires the
 // bad entries outright instead of leaving them to be measured over.
-const STORAGE_KEY = 'ynotv.logo-contentbox.v2';
-const DIMS_STORAGE_KEY = 'ynotv.logo-dims.v2';
+const STORAGE_KEY = 'solapuri.logo-contentbox.v2';
+const DIMS_STORAGE_KEY = 'solapuri.logo-dims.v2';
 const MAX_PERSISTED = 10000;
 const MAX_CONCURRENT_FETCHES = 8;
 const MAX_ANALYSIS_DIM = 160;

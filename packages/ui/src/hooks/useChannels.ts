@@ -10,7 +10,7 @@ import { useSourceVersion } from '../contexts/SourceVersionContext';
 import { applyFilterWordsDetailed } from './useFilterWords';
 import { useCategorySortOrder } from '../stores/uiStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import type { Source } from '@ynotv/core';
+import type { Source } from '@solapuri/core';
 import { buildSearchQueryClauses, getSearchVariants } from '../utils/searchNormalization';
 import { parseCategoryIds } from '../utils/channelPath';
 // Hook to get enabled source IDs (for filtering data from disabled sources)

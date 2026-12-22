@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "windows": [
+      {
+        "title": "Solapuri Streams",
+        "width": 1920,
+        "height": 1080,
+        "minWidth": 400,
+        "minHeight": 300,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "transparent": true,
+        "acceptFirstMouse": true,
+        "dragDropEnabled": false,
+        "backgroundThrottling": "disabled"
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDJGMkMxNUU0QjIyM0FBRUUKUldUdXFpT3k1QlVzTDA3cFl4ZVMrVXRGOEZ2MVpuZ2xLTUZEVUJkSVRsa0NuUXQwRlFUQy9lTHcK",
+      "endpoints": [
+        "https://solapuristreams.iptv18.top/app/macos-update.json"
+      ]
+    }
+  },
+  "bundle": {
+    "createUpdaterArtifacts": false,
+    "targets": ["app"],
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "entitlements": "./Entitlements.plist"
+    }
+  }
+}

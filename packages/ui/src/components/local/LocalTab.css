@@ -471,7 +471,6 @@
   flex-shrink: 0;
 }
 
-
 /* Media Cards */
 .local-card {
   display: flex;
@@ -1129,7 +1128,6 @@
     transform: rotate(360deg);
   }
 }
-
 
 /* Batch match file selection modal */
 .local-batch-toolbar {

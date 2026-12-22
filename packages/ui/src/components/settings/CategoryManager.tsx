@@ -7,7 +7,7 @@ import { isCategorySortCustomized, setCategorySortCustomized } from '../../utils
 import { logErrorAlways } from '../../utils/logger';
 import { createCategoryFolder, renameCategoryFolder, deleteCategoryFolder, reorderCategoryFolders } from '../../services/playlist-editor';
 import { canFetchProviderCategoryOrder, fetchProviderCategoryOrder } from '../../services/providerCategoryOrder';
-import type { Source } from '@ynotv/core';
+import type { Source } from '@solapuri/core';
 import { ChannelManager } from './ChannelManager';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';

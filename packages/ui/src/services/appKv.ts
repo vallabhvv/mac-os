@@ -1,7 +1,8 @@
 import { db } from '../db';
+import { currentKeyFor } from './legacyKeys';
 
 /**
- * SQLite-backed key/value persistence for UI stores (Stremio library, watch
+ * SQLite-backed key/value persistence for UI stores (local library, scan
  * history, ...). Replaces localStorage for these stores so their size never
  * competes for the WebView2 localStorage quota (~10 MB) that power users can
  * exhaust.
@@ -44,7 +45,19 @@ export function migrateFromLocalStorage(key: string): Promise<void> {
   if (!migrationPromise) {
     migrationPromise = (async () => {
       const entries = await db.appKv.toArray();
+      const present = new Set(entries.map((e) => e.key));
       for (const entry of entries) {
+        // Rows written by v1.0.0 used an older key prefix: move them once.
+        const renamed = currentKeyFor(entry.key);
+        if (renamed) {
+          if (!present.has(renamed)) {
+            await db.appKv.put({ key: renamed, value: entry.value });
+            memoryCache.set(renamed, entry.value);
+            present.add(renamed);
+          }
+          await db.appKv.delete(entry.key);
+          continue;
+        }
         memoryCache.set(entry.key, entry.value);
       }
     })().catch((e) => {

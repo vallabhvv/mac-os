@@ -35,7 +35,7 @@ const DEFAULT_SETTINGS: SkipIntroSettings = {
  * - Filename episode regex parsing (e.g. S01E01)
  */
 export async function resolveIntroDbParams(
-  vodInfo: VodPlayInfo
+  vodInfo: VodPlayInfo,
 ): Promise<{ imdbId?: string; season?: number; episode?: number }> {
   let imdbId: string | undefined;
   let season: number | undefined;
@@ -205,8 +205,8 @@ export function useSkipIntro(options: UseSkipIntroOptions) {
         settingsRef.current.skipIntroAutoSkip = detail.skipIntroAutoSkip;
       }
     };
-    window.addEventListener('ynotv:skip-intro-settings-changed', handler);
-    return () => window.removeEventListener('ynotv:skip-intro-settings-changed', handler);
+    window.addEventListener('solapuri:skip-intro-settings-changed', handler);
+    return () => window.removeEventListener('solapuri:skip-intro-settings-changed', handler);
   }, []);
 
   useEffect(() => {
