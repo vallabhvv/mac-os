@@ -66,14 +66,15 @@ check "bundled yt-dlp runs" "$MACOS/yt-dlp" --version
 check "bundled mpv runs" "$MACOS/mpv" --version
 
 mkdir -p "$WORK/www"
-# 5 fps: CI Macs have no GPU, so normal video would use up the processor and starve the app.
-"$MACOS/ffmpeg" -v error -f lavfi -i testsrc2=size=1280x720:rate=5 -f lavfi -i sine=frequency=440 \
+# 1 fps: CI Macs have no GPU and need about 0.25 s to draw one frame on the main thread,
+# so faster video would starve the rest of the app there. Macs with a GPU are not affected.
+"$MACOS/ffmpeg" -v error -f lavfi -i testsrc2=size=1280x720:rate=1 -f lavfi -i sine=frequency=440 \
   -t 180 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -f mpegts "$WORK/www/test.ts" \
   || fail "ffmpeg makes the test stream"
 printf '#EXTM3U\n#EXTINF:-1 group-title="Test",Test Channel\nhttp://127.0.0.1:%s/test.ts\n' "$PORT" > "$WORK/www/list.m3u"
 python3 -u -m http.server "$PORT" --bind 127.0.0.1 --directory "$WORK/www" >> "$OUT/http.log" 2>&1 &
 sleep 2
-check "bundled mpv plays the stream" "$MACOS/mpv" --no-config --vo=null --ao=null --frames=50 "http://127.0.0.1:$PORT/test.ts"
+check "bundled mpv plays the stream" "$MACOS/mpv" --no-config --vo=null --ao=null --frames=5 "http://127.0.0.1:$PORT/test.ts"
 : > "$OUT/http.log"
 
 # Newest macOS each bundled file needs: the app cannot run on anything older.
@@ -181,8 +182,24 @@ if [ "$HEIGHT" -gt 500 ] 2>/dev/null; then pass "window reopens at a normal size
 if [ -n "$(app_pid)" ]; then pass "app starts a second time"; else fail "app starts a second time"; fi
 if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "channels are stored"; else fail "channels are stored"; fi
 if quit_app; then pass "app quits cleanly again"; else fail "app quits cleanly again"; fi
-sleep 5
 cp -R "$LOGS" "$OUT/logs" 2>/dev/null || true
+
+# A new user: empty database, one playlist, nothing playing.
+rm -rf "$DATA" "$LOGS"
+mkdir -p "$DATA"
+echo "{\"sources\": [{\"id\": \"ci\", \"name\": \"CI playlist\", \"type\": \"m3u\", \"url\": \"http://127.0.0.1:$PORT/list.m3u\", \"enabled\": true}], \"settings\": {}}" > "$DATA/.settings.dat"
+BEFORE=$(grep -c "GET /list.m3u" "$OUT/http.log")
+open "$APP"
+for SECONDS_WAITED in $(seq 1 45); do
+  [ "$(grep -c "GET /list.m3u" "$OUT/http.log")" -gt "$BEFORE" ] && break
+  sleep 1
+done
+sleep 5
+shot "6-new-user"
+if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "new user: playlist loaded after ${SECONDS_WAITED}s"; else fail "new user: playlist loaded within 45 s"; fi
+if quit_app; then pass "new user: app quits cleanly"; else fail "new user: app quits cleanly"; fi
+sleep 5
+cp -R "$LOGS" "$OUT/logs-new-user" 2>/dev/null || true
 if ls "$CRASHES" | grep -qi solapuri; then
   cp "$CRASHES"/*olapuri* "$OUT/"
   fail "no crash reports"

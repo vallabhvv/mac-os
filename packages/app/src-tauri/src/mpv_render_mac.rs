@@ -5,7 +5,7 @@ use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-use libmpv2::render::{mpv_render_update, OpenGLInitParams, RenderContext, RenderParam, RenderParamApiType};
+use libmpv2::render::{OpenGLInitParams, RenderContext, RenderParam, RenderParamApiType};
 use libmpv2_sys::mpv_handle;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
@@ -243,7 +243,6 @@ pub fn set_hdr_active(active: bool, _bt2020: bool) {
             let _: () = msg_send![&*embed.ns_window, setColorSpace: nil];
         }
     }
-    FORCE_REDRAW.store(true, Ordering::Release);
     schedule_redraw();
 }
 
@@ -293,7 +292,6 @@ pub fn resize_to(css: MpvGeometry) -> Result<(), String> {
             let _: () = msg_send![&*gl_ctx, update];
         }
     }
-    FORCE_REDRAW.store(true, Ordering::Release);
     schedule_redraw();
     Ok(())
 }
@@ -330,8 +328,7 @@ pub fn render_now() -> Result<(), String> {
             return Ok(());
         }
         let packed = ((w as u64) << 32) | (h as u32 as u64);
-        let resized = LAST_SURFACE.swap(packed, Ordering::Relaxed) != packed;
-        if resized {
+        if LAST_SURFACE.swap(packed, Ordering::Relaxed) != packed {
             log::info!(
                 "[mpv_mac] render surface {}x{} px (bounds {}x{} pt)",
                 w, h, bounds.size.width as i32, bounds.size.height as i32
@@ -341,13 +338,6 @@ pub fn render_now() -> Result<(), String> {
             .render
             .lock()
             .map_err(|e| format!("render lock: {}", e))?;
-        // mpv also calls back when there is nothing new to show; drawing then
-        // keeps the main thread busy and starves the rest of the app.
-        let new_frame = render.update().map_or(true, |f| f & mpv_render_update::Frame != 0);
-        let forced = FORCE_REDRAW.swap(false, Ordering::AcqRel);
-        if !new_frame && !resized && !forced {
-            return Ok(());
-        }
         render
             .render::<()>(0, w, h, true)
             .map_err(|e| format!("render: {:?}", e))?;
@@ -398,7 +388,6 @@ fn get_proc_address(_ctx: &(), name: &str) -> *mut c_void {
 }
 
 static REDRAW_PENDING: AtomicBool = AtomicBool::new(false);
-static FORCE_REDRAW: AtomicBool = AtomicBool::new(false);
 static LAST_SURFACE: AtomicU64 = AtomicU64::new(0);
 
 fn schedule_redraw() {
