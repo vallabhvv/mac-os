@@ -120,7 +120,10 @@ find "$CRASHES" -type f -delete
 
 # --- the new version --------------------------------------------------------------
 open "$APP" || fail "open the app"
-sleep 30
+sleep 20
+top -l 2 -n 6 -stats pid,command,cpu | tail -7 > "$OUT/cpu.txt"
+sample "$(app_pid)" 3 -file "$OUT/while-playing.txt" >/dev/null 2>&1 || true
+sleep 5
 shot "1-started"
 if [ -n "$(app_pid)" ]; then pass "app is running after 30 s"; else fail "app is running after 30 s"; fi
 note "windows on screen: $(window_count)"
@@ -167,6 +170,19 @@ shot "4-reopened"
 
 if [ -n "$(app_pid)" ]; then pass "app is still running at the end"; else fail "app is still running at the end"; fi
 if quit_app; then pass "app quits cleanly"; else fail "app quits cleanly"; fi
+
+# Second start without video: does the playlist load when nothing is playing?
+sed -i "" 's/"reopenLastOnStartup": *true/"reopenLastOnStartup": false/' "$DATA/.settings.dat"
+BEFORE=$(grep -c "GET /list.m3u" "$OUT/http.log")
+open "$APP"
+for i in $(seq 1 45); do
+  [ "$(grep -c "GET /list.m3u" "$OUT/http.log")" -gt "$BEFORE" ] && break
+  sleep 1
+done
+note "second start, no video: playlist requests $BEFORE -> $(grep -c "GET /list.m3u" "$OUT/http.log") after ${i}s"
+shot "5-second-start"
+sqlite3 -readonly "$DB" "select count(*) from channels" > "$OUT/channels-second-start.txt" 2>&1
+quit_app || note "second start: did not quit"
 
 sleep 5
 cp -R "$LOGS" "$OUT/logs" 2>/dev/null || true
