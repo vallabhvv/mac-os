@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "Etkinleştirildiğinde, Canlı TV ve VOD Kategorileri görünümleri yüklendiğinde kaynak kategorileri varsayılan olarak daraltılmış olur.",
       "minimizeTray": "Kapatırken sistem tepsisine küçült",
       "minimizeTrayTooltip": "Etkinleştirildiğinde, pencereyi kapatmak onu sistem tepsisine gizler, böylece oynatma ve kayıtlar çalışmaya devam eder. Yeniden açmak veya tamamen kapatmak için tepsi simgesini kullanın.",
+      "openAtLogin": "Girişte aç",
       "launchOnStartup": "Windows başlangıcında başlat",
       "launchOnStartupTooltip": "Etkinleştirildiğinde Solapuri Streams, Windows'ta oturum açtığınızda otomatik olarak başlar. Sistem tepsisinde gizli başlatmak için aşağıdaki “Başlangıçta tepside başlat” seçeneğini açın.",
       "launchToTrayOnStartup": "Başlangıçta tepside başlat",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Güncelleme başarısız: {{message}}",
       "ytdlpNotSupported": "Bu platformada güncellemeler desteklenmiyor.",
       "appIconTitle": "Uygulama Simgesi",
+      "appIconDescriptionMac": "Tercih ettiğiniz uygulama simgesini seçin. Dock simgesi anında güncellenir.",
       "appIconDescription": "Tercih ettiğiniz uygulama simgesini seçin. Pencere ve görev çubuğu simgesi anında güncellenir.",
       "appIconApplying": "Uygulanıyor..."
     },

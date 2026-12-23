@@ -12,6 +12,8 @@ import { extractVersionChangelog } from '../../utils/changelog';
 
 import iconSolapuriRound from '../../assets/brand_round.png';
 import iconSolapuriBadge from '../../assets/brand_logo.png';
+import iconSolapuriMac from '../../assets/brand_mac.png';
+import { isMacOS } from '../../utils/platform';
 
 interface AppIconOption {
   id: string;
@@ -25,9 +27,9 @@ const APP_ICONS: AppIconOption[] = [
   {
     id: 'solapuri-round',
     name: 'Solapuri Streams',
-    description: 'Solapuri Streams round icon',
+    description: isMacOS ? 'Solapuri Streams Mac icon' : 'Solapuri Streams round icon',
     badge: 'Default',
-    src: iconSolapuriRound,
+    src: isMacOS ? iconSolapuriMac : iconSolapuriRound,
   },
   {
     id: 'solapuri-badge',
@@ -157,7 +159,9 @@ export function AboutTab() {
               )}
             </div>
             <p style={{ margin: '0 0 16px 0', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-              {i18n.t('settings:about.appIconDescription', 'Choose your preferred application icon. Updates the window and taskbar icon instantly.')}
+              {isMacOS
+                ? i18n.t('settings:about.appIconDescriptionMac')
+                : i18n.t('settings:about.appIconDescription', 'Choose your preferred application icon. Updates the window and taskbar icon instantly.')}
             </p>
 
             <div className="app-icon-grid">

@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "啟用後，LiveTV 和 VOD 分類視圖載入時源分類將預設摺疊。",
       "minimizeTray": "關閉時最小化到系統托盤",
       "minimizeTrayTooltip": "啟用後，關閉視窗會將其隱藏到系統托盤，以便播放和錄製繼續運行。使用托盤圖示重新打開或完全退出。",
+      "openAtLogin": "登入時打開",
       "launchOnStartup": "Windows 啟動時執行",
       "launchOnStartupTooltip": "啟用後，Solapuri Streams 會在您登入 Windows 時自動啟動。開啟下方的「啟動時在系統匣中執行」，即可在系統匣中隱藏啟動。",
       "launchToTrayOnStartup": "啟動時在系統匣中執行",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "更新失敗：{{message}}",
       "ytdlpNotSupported": "此平台不支援更新。",
       "appIconTitle": "應用程式圖示",
+      "appIconDescriptionMac": "選擇您喜歡的應用程式圖示。Dock 圖示會立即更新。",
       "appIconDescription": "選擇您喜歡的應用程式圖示。視窗和工作列圖示會立即更新。",
       "appIconApplying": "正在套用..."
     },

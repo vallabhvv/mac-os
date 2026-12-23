@@ -134,24 +134,73 @@ pub fn is_startup_tray_launch() -> bool {
     std::env::args().any(|a| a == "--startup-tray")
 }
 
-/// Enable/disable "Launch on Windows startup".
+/// Enable/disable "Launch on Windows startup" ("Open at login" on macOS, a LaunchAgent).
 ///
 /// Registers (or removes) the HKCU `...\CurrentVersion\Run` entry pointing at
 /// the current executable. When `tray` is true the command line includes the
 /// `--startup-tray` argument so Windows starts the app hidden in the system
 /// tray on logon; when false the app starts with its normal window. No-op on
-/// non-Windows platforms.
+/// other platforms.
 #[tauri::command]
 pub fn set_launch_at_startup(enabled: bool, tray: bool) -> Result<bool, String> {
     #[cfg(target_os = "windows")]
     set_launch_at_startup_windows(enabled, tray)?;
 
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "macos")]
+    set_launch_at_startup_macos(enabled, tray)?;
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     log::info!(
-        "[Tray] Launch-at-startup is only supported on Windows; ignoring toggle ({enabled}, tray: {tray})"
+        "[Tray] Launch-at-startup is not supported here; ignoring toggle ({enabled}, tray: {tray})"
     );
 
     Ok(enabled)
+}
+
+/// The LaunchAgent that starts `exe` when the user logs in.
+#[cfg(any(target_os = "macos", test))]
+fn launch_agent_plist(exe: &str, tray: bool) -> String {
+    let exe = exe.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+    let tray_arg = if tray { "<string>--startup-tray</string>" } else { "" };
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>{LAUNCH_AGENT_ID}</string>
+  <key>AssociatedBundleIdentifiers</key><string>{LAUNCH_AGENT_ID}</string>
+  <key>ProgramArguments</key><array><string>{exe}</string>{tray_arg}</array>
+  <key>RunAtLoad</key><true/>
+  <key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>
+"#
+    )
+}
+
+#[cfg(any(target_os = "macos", test))]
+const LAUNCH_AGENT_ID: &str = "solapuristreams.iptv18.top";
+
+/// Write/remove ~/Library/LaunchAgents/<id>.plist. macOS reads it at the next login.
+#[cfg(target_os = "macos")]
+fn set_launch_at_startup_macos(enabled: bool, tray: bool) -> Result<(), String> {
+    let dir = dirs::home_dir()
+        .ok_or("Home folder not found")?
+        .join("Library/LaunchAgents");
+    let path = dir.join(format!("{LAUNCH_AGENT_ID}.plist"));
+    if !enabled {
+        return match std::fs::remove_file(&path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                Err(format!("Failed to remove {}: {e}", path.display()))
+            }
+            _ => Ok(()),
+        };
+    }
+    let exe = std::env::current_exe()
+        .map_err(|e| format!("Failed to resolve executable path: {e}"))?;
+    std::fs::create_dir_all(&dir)
+        .and_then(|_| std::fs::write(&path, launch_agent_plist(&exe.to_string_lossy(), tray)))
+        .map_err(|e| format!("Failed to write {}: {e}", path.display()))
 }
 
 /// Write/remove the per-user Windows startup entry. The Run key always exists
@@ -191,4 +240,16 @@ fn set_launch_at_startup_windows(enabled: bool, tray: bool) -> Result<(), String
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn launch_agent_escapes_the_path_and_adds_the_tray_flag() {
+        let plist = launch_agent_plist("/Apps/A & B/app", true);
+        assert!(plist.contains("<string>/Apps/A &amp; B/app</string><string>--startup-tray</string>"));
+        assert!(!launch_agent_plist("/app", false).contains("--startup-tray"));
+    }
 }

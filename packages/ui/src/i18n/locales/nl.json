@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "Wanneer ingeschakeld, worden broncategorieën standaard ingeklapt wanneer de LiveTV- en VOD-categorieweergaven worden geladen.",
       "minimizeTray": "Minimaliseren naar systeemvak bij sluiten",
       "minimizeTrayTooltip": "Wanneer ingeschakeld, wordt het venster bij sluiten verborgen naar het systeemvak zodat weergave en opnames kunnen blijven draaien. Gebruik het systeemvakpictogram om opnieuw te openen of volledig af te sluiten.",
+      "openAtLogin": "Openen bij inloggen",
       "launchOnStartup": "Starten bij opstarten van Windows",
       "launchOnStartupTooltip": "Indien ingeschakeld start Solapuri Streams automatisch wanneer u zich aanmeldt bij Windows. Schakel hieronder ‘Starten in systeemvak bij opstarten’ in om het verborgen in het systeemvak te starten.",
       "launchToTrayOnStartup": "Starten in systeemvak bij opstarten",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Bijwerken mislukt: {{message}}",
       "ytdlpNotSupported": "Updates worden niet ondersteund op dit platform.",
       "appIconTitle": "App-pictogram",
+      "appIconDescriptionMac": "Kies het app-pictogram van uw voorkeur. Het pictogram in het Dock wordt direct bijgewerkt.",
       "appIconDescription": "Kies je favoriete app-pictogram. Het pictogram van het venster en de taakbalk wordt direct bijgewerkt.",
       "appIconApplying": "Toepassen..."
     },

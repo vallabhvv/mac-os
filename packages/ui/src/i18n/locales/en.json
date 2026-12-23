@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "When enabled, source categories will be collapsed by default when the LiveTV and VOD Categories views load.",
       "minimizeTray": "Minimize to tray when closing",
       "minimizeTrayTooltip": "When enabled, closing the window hides it to the system tray so playback and recordings can keep running. Use the tray icon to reopen or fully quit.",
+      "openAtLogin": "Open at login",
       "launchOnStartup": "Launch on Windows startup",
       "launchOnStartupTooltip": "When enabled, Solapuri Streams starts automatically when you sign in to Windows. Turn on \"Launch to tray on startup\" below to start it hidden in the system tray.",
       "launchToTrayOnStartup": "Launch to tray on startup",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Update failed: {{message}}",
       "ytdlpNotSupported": "Updates are not supported on this platform.",
       "appIconTitle": "App Icon",
+      "appIconDescriptionMac": "Choose your preferred application icon. Updates the Dock icon instantly.",
       "appIconDescription": "Choose your preferred application icon. Updates the window and taskbar icon instantly.",
       "appIconApplying": "Applying..."
     },

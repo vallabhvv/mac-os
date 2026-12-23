@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "Quando attivo, le categorie delle fonti verranno compresse per impostazione predefinita durante il caricamento delle viste TV Live e categorie VOD.",
       "minimizeTray": "Riduci a icona nella barra delle applicazioni alla chiusura",
       "minimizeTrayTooltip": "Quando attivo, la chiusura della finestra la nasconde nella barra delle applicazioni di sistema, così riproduzione e registrazioni continuano a funzionare. Usa l'icona della barra per riaprire o uscire completamente.",
+      "openAtLogin": "Apri al login",
       "launchOnStartup": "Avvia all’avvio di Windows",
       "launchOnStartupTooltip": "Se attivato, Solapuri Streams si avvia automaticamente quando accedi a Windows. Attiva «Avvia nell’area di notifica all’avvio» qui sotto per avviarlo nascosto nell’area di notifica.",
       "launchToTrayOnStartup": "Avvia nell’area di notifica all’avvio",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Aggiornamento non riuscito: {{message}}",
       "ytdlpNotSupported": "Gli aggiornamenti non sono supportati su questa piattaforma.",
       "appIconTitle": "Icona dell’app",
+      "appIconDescriptionMac": "Scegli l’icona dell’app che preferisci. L’icona nel Dock si aggiorna subito.",
       "appIconDescription": "Seleziona l’icona dell’applicazione che preferisci. Aggiorna all’istante l’icona della finestra e della barra delle applicazioni.",
       "appIconApplying": "Applicazione..."
     },

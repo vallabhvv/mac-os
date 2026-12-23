@@ -1394,6 +1394,7 @@
       "collapseCategoriesTooltip": "Khi bật, các danh mục nguồn sẽ được thu gọn theo mặc định khi chế độ xem LiveTV và Danh Mục VOD tải.",
       "minimizeTray": "Thu vào khay hệ thống khi đóng",
       "minimizeTrayTooltip": "Khi bật, đóng cửa sổ sẽ ẩn nó vào khay hệ thống để phát và ghi hình tiếp tục chạy. Dùng biểu tượng khay để mở lại hoặc thoát hoàn toàn.",
+      "openAtLogin": "Mở khi đăng nhập",
       "launchOnStartup": "Khởi chạy cùng Windows",
       "launchOnStartupTooltip": "Khi bật, Solapuri Streams sẽ tự động khởi chạy khi bạn đăng nhập vào Windows. Bật “Khởi chạy vào khay hệ thống khi khởi động” bên dưới để khởi chạy ẩn trong khay hệ thống.",
       "launchToTrayOnStartup": "Khởi chạy vào khay hệ thống khi khởi động",
@@ -2841,6 +2842,7 @@
       "ytdlpError": "Cập nhật thất bại: {{message}}",
       "ytdlpNotSupported": "Không hỗ trợ cập nhật trên nền tảng này.",
       "appIconTitle": "Biểu tượng ứng dụng",
+      "appIconDescriptionMac": "Chọn biểu tượng ứng dụng bạn muốn. Biểu tượng trên Dock được cập nhật ngay lập tức.",
       "appIconDescription": "Chọn biểu tượng ứng dụng bạn muốn. Biểu tượng cửa sổ và thanh tác vụ được cập nhật ngay lập tức.",
       "appIconApplying": "Đang áp dụng..."
     },

@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "Quando ativado, as categorias de fontes ficarão recolhidas por padrão ao carregar as vistas de TV ao vivo e categorias de VOD.",
       "minimizeTray": "Minimizar para a bandeja ao fechar",
       "minimizeTrayTooltip": "Quando ativado, fechar a janela a oculta na bandeja do sistema para que a reprodução e as gravações continuem funcionando. Use o ícone da bandeja para reabrir ou sair completamente.",
+      "openAtLogin": "Abrir ao iniciar sessão",
       "launchOnStartup": "Iniciar com o Windows",
       "launchOnStartupTooltip": "Quando ativado, o Solapuri Streams inicia automaticamente ao entrar no Windows. Ative “Iniciar na bandeja ao iniciar” abaixo para iniciá-lo oculto na bandeja do sistema.",
       "launchToTrayOnStartup": "Iniciar na bandeja ao iniciar",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Falha na atualização: {{message}}",
       "ytdlpNotSupported": "As atualizações não são suportadas nesta plataforma.",
       "appIconTitle": "Ícone do aplicativo",
+      "appIconDescriptionMac": "Escolha o ícone do aplicativo de sua preferência. O ícone no Dock é atualizado na hora.",
       "appIconDescription": "Selecione o ícone do aplicativo de sua preferência. O ícone da janela e da barra de tarefas é atualizado instantaneamente.",
       "appIconApplying": "Aplicando..."
     },

@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "Kur aktivizohet, kategoritë e burimeve do të palosen si parazgjedhje kur ngarkohen pamjet e TV Live dhe kategoritë VOD.",
       "minimizeTray": "Minimizo në tabaka kur mbyll",
       "minimizeTrayTooltip": "Kur aktivizohet, mbyllja e dritares e fsheh atë në tabakanë e sistemit, kështu që luajtja dhe regjistrimet vazhdojnë. Përdor ikonën e tabakasë për ta rihapur ose për të dalë plotësisht.",
+      "openAtLogin": "Hap në hyrje",
       "launchOnStartup": "Nis me nisjen e Windows",
       "launchOnStartupTooltip": "Kur aktivizohet, Solapuri Streams niset automatikisht kur identifikoheni në Windows. Aktivizoni «Nis në zonën e njoftimeve» më poshtë për ta nisur të fshehur në zonën e njoftimeve.",
       "launchToTrayOnStartup": "Nis në zonën e njoftimeve",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Përditësimi dështoi: {{message}}",
       "ytdlpNotSupported": "Përditësimet nuk mbështeten në këtë platformë.",
       "appIconTitle": "Ikona e aplikacionit",
+      "appIconDescriptionMac": "Zgjidhni ikonën e preferuar të aplikacionit. Ikona në Dock përditësohet menjëherë.",
       "appIconDescription": "Zgjidhni ikonën e preferuar të aplikacionit. Ikona e dritares dhe e shiritit të detyrave përditësohet menjëherë.",
       "appIconApplying": "Duke aplikuar..."
     },

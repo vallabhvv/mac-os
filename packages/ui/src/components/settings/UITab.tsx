@@ -322,18 +322,19 @@ export function UITab({ settings, onSettingsChange }: UITabProps) {
                 </label>
               </div>
 
-              {/* Launch on Windows startup (writes a Windows registry entry) */}
-              {!isMacOS && <>
+              {/* Launch on Windows startup (registry entry) / open at login (macOS LaunchAgent) */}
               <div className="timeshift-toggle-row">
                 <div className="timeshift-toggle-info">
                   <span className="timeshift-toggle-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {i18n.t('settings:ui.launchOnStartup')}
-                    <div className="epg-tooltip">
-                      <span className="epg-tooltip-icon">?</span>
-                      <div className="epg-tooltip-content">
-                        {i18n.t('settings:ui.launchOnStartupTooltip')}
+                    {i18n.t(isMacOS ? 'settings:ui.openAtLogin' : 'settings:ui.launchOnStartup')}
+                    {!isMacOS && (
+                      <div className="epg-tooltip">
+                        <span className="epg-tooltip-icon">?</span>
+                        <div className="epg-tooltip-content">
+                          {i18n.t('settings:ui.launchOnStartupTooltip')}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </span>
                 </div>
                 <label className="toggle-switch">
@@ -364,12 +365,14 @@ export function UITab({ settings, onSettingsChange }: UITabProps) {
                 <div className="timeshift-toggle-info">
                   <span className="timeshift-toggle-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {i18n.t('settings:ui.launchToTrayOnStartup')}
-                    <div className="epg-tooltip">
-                      <span className="epg-tooltip-icon">?</span>
-                      <div className="epg-tooltip-content">
-                        {i18n.t('settings:ui.launchToTrayOnStartupTooltip')}
+                    {!isMacOS && (
+                      <div className="epg-tooltip">
+                        <span className="epg-tooltip-icon">?</span>
+                        <div className="epg-tooltip-content">
+                          {i18n.t('settings:ui.launchToTrayOnStartupTooltip')}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </span>
                 </div>
                 <label className="toggle-switch">
@@ -391,7 +394,6 @@ export function UITab({ settings, onSettingsChange }: UITabProps) {
                   <span className="toggle-slider" />
                 </label>
               </div>
-              </>}
 
               {/* Override Scrollbar Width */}
               <div className="timeshift-toggle-row">

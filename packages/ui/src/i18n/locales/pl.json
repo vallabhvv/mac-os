@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "Po włączeniu kategorie źródeł będą domyślnie zwinięte podczas ładowania widoków telewizji na żywo i kategorii VOD.",
       "minimizeTray": "Minimalizuj do zasobnika przy zamykaniu",
       "minimizeTrayTooltip": "Po włączeniu zamknięcie okna ukrywa je w zasobniku systemowym, dzięki czemu odtwarzanie i nagrania działają dalej. Użyj ikony zasobnika, aby ponownie otworzyć lub całkowicie wyjść.",
+      "openAtLogin": "Otwieraj podczas logowania",
       "launchOnStartup": "Uruchamiaj przy starcie Windows",
       "launchOnStartupTooltip": "Po włączeniu Solapuri Streams uruchamia się automatycznie po zalogowaniu do Windows. Włącz poniżej „Uruchamiaj w zasobniku przy starcie”, aby uruchamiać go ukrytego w zasobniku systemowym.",
       "launchToTrayOnStartup": "Uruchamiaj w zasobniku przy starcie",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Aktualizacja nie powiodła się: {{message}}",
       "ytdlpNotSupported": "Aktualizacje nie są obsługiwane na tej platformie.",
       "appIconTitle": "Ikona aplikacji",
+      "appIconDescriptionMac": "Wybierz preferowaną ikonę aplikacji. Ikona w Docku zmienia się natychmiast.",
       "appIconDescription": "Wybierz preferowaną ikonę aplikacji. Ikona okna i paska zadań zostanie zaktualizowana natychmiast.",
       "appIconApplying": "Stosowanie..."
     },

@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "Kada je uključeno, kategorije izvora će biti skupljene po podrazumijevanom pri učitavanju prikaza TV uživo i VOD kategorija.",
       "minimizeTray": "Minimizuj u sistem traku pri zatvaranju",
       "minimizeTrayTooltip": "Kada je uključeno, zatvaranje prozora ga sakriva u sistem traku tako da reprodukcija i snimanja nastave da rade. Koristite ikonu trake za ponovno otvaranje ili potpuni izlaz.",
+      "openAtLogin": "Otvori pri prijavi",
       "launchOnStartup": "Pokreni pri pokretanju Windowsa",
       "launchOnStartupTooltip": "Kada je omogućeno, Solapuri Streams se automatski pokreće pri prijavi u Windows. Uključite „Pokreni u sistemskoj traci pri pokretanju“ u nastavku da bi se pokrenuo skriven u sistemskoj traci.",
       "launchToTrayOnStartup": "Pokreni u sistemskoj traci pri pokretanju",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Ažuriranje nije uspjelo: {{message}}",
       "ytdlpNotSupported": "Ažuriranja nisu podržana na ovoj platformi.",
       "appIconTitle": "Ikona aplikacije",
+      "appIconDescriptionMac": "Odaberite željenu ikonu aplikacije. Ikona u Docku odmah se mijenja.",
       "appIconDescription": "Odaberite željenu ikonu aplikacije. Ikona prozora i programske trake ažurira se odmah.",
       "appIconApplying": "Primjena..."
     },

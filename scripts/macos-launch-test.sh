@@ -93,6 +93,8 @@ cat > "$DATA/.settings.dat" <<JSON
     "rememberLastChannels": true,
     "reopenLastOnStartup": true,
     "minimizeToTray": true,
+    "launchOnStartup": true,
+    "launchToTrayOnStartup": true,
     "savedLayoutState": {
       "layout": "main",
       "mainChannel": {"channelName": "Test Channel", "channelUrl": "http://127.0.0.1:$PORT/test.ts", "sourceName": "ci"},
@@ -132,6 +134,9 @@ note "windows on screen: $(window_count)"
 
 LOG="$(find "$LOGS" -name '*.log' 2>/dev/null | head -1)"
 has_log() { grep -q "$1" "$LOG"; }
+AGENT="$HOME/Library/LaunchAgents/$ID.plist"
+check "open at login is registered" plutil -lint "$AGENT"
+check "open at login starts this app in the menu bar" grep -q "<string>$APP/Contents/MacOS/$(main_exe)</string><string>--startup-tray</string>" "$AGENT"
 check "database opened" has_log "Database ready"
 check "video engine started" has_log "libmpv initialized successfully"
 check "video surface attached to the window" has_log "macOS render installed OK"

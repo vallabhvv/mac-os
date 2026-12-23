@@ -3089,7 +3089,7 @@ function cleanEpisodeName(
   // App Icon Restoration
   // ==========================================================================
   useEffect(() => {
-    const savedIcon = localStorage.getItem('solapuri_app_icon') || 'midnight-4b';
+    const savedIcon = localStorage.getItem('solapuristreams_app_icon') || 'solapuri-round';
     invoke('set_app_icon', { iconId: savedIcon }).catch((err) => {
       console.error('[App] Failed to restore app icon:', err);
     });

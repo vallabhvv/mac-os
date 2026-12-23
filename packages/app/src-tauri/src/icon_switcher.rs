@@ -282,14 +282,22 @@ pub fn update_windows_shortcuts(png_bytes: &[u8]) -> Result<(), String> {
 }
 
 /// Change the Dock icon of the running app (macOS windows have no icon of their own).
+/// The default choice goes back to the app's own icon.icns; the shared 256 px PNGs fill
+/// their whole canvas, so in the Dock they look blurry and larger than other icons.
 #[cfg(target_os = "macos")]
-fn update_macos_dock_icon(app: &AppHandle, icon_bytes: &'static [u8]) {
+fn update_macos_dock_icon(app: &AppHandle, icon_id: &str) {
+    let is_badge = icon_id == "solapuri-badge";
     let _ = app.run_on_main_thread(move || unsafe {
         use objc2::rc::Retained;
         use objc2::runtime::AnyObject;
         use objc2::{class, msg_send};
 
         let ns_app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
+        if !is_badge {
+            let _: () = msg_send![ns_app, setApplicationIconImage: std::ptr::null::<AnyObject>()];
+            return;
+        }
+        let icon_bytes: &[u8] = include_bytes!("../icons/switcher/solapuri-badge-mac.png");
         let ns_data: *mut AnyObject = msg_send![
             class!(NSData),
             dataWithBytes: icon_bytes.as_ptr() as *const std::ffi::c_void,
@@ -326,7 +334,7 @@ pub fn apply_icon(app: &AppHandle, icon_id: &str) -> Result<(), String> {
     }
 
     #[cfg(target_os = "macos")]
-    update_macos_dock_icon(app, icon_bytes);
+    update_macos_dock_icon(app, icon_id);
 
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {

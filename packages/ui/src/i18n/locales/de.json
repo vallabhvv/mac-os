@@ -469,6 +469,7 @@
       "collapseCategoriesTooltip": "Wenn aktiviert, werden Quellenkategorien beim Laden der Live-TV- und VOD-Kategorieansichten standardmäßig eingeklappt.",
       "minimizeTray": "Beim Schließen in die Taskleiste minimieren",
       "minimizeTrayTooltip": "Wenn aktiviert, wird das Fenster beim Schließen in der System-Taskleiste ausgeblendet, sodass Wiedergabe und Aufnahmen weiter funktionieren. Verwenden Sie das Taskleistensymbol, um erneut zu öffnen oder vollständig zu beenden.",
+      "openAtLogin": "Beim Anmelden öffnen",
       "launchOnStartup": "Beim Windows-Start ausführen",
       "launchOnStartupTooltip": "Wenn aktiviert, startet Solapuri Streams automatisch, sobald Sie sich bei Windows anmelden. Aktivieren Sie unten „Beim Start in den Infobereich“, um es ausgeblendet im Infobereich zu starten.",
       "launchToTrayOnStartup": "Beim Start in den Infobereich",
@@ -1614,6 +1615,7 @@
       "ytdlpError": "Aktualisierung fehlgeschlagen: {{message}}",
       "ytdlpNotSupported": "Updates werden auf dieser Plattform nicht unterstützt.",
       "appIconTitle": "App-Symbol",
+      "appIconDescriptionMac": "Wählen Sie Ihr bevorzugtes App-Symbol. Das Symbol im Dock wird sofort aktualisiert.",
       "appIconDescription": "Wählen Sie Ihr bevorzugtes App-Symbol. Das Fenster- und Taskleistensymbol wird sofort aktualisiert.",
       "appIconApplying": "Wird angewendet..."
     },
