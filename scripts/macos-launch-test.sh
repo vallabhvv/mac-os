@@ -190,6 +190,8 @@ sleep 20
 shot "5-second-start"
 HEIGHT=$(ui "get item 2 of (get size of window 1)")
 if [ "$HEIGHT" -gt 500 ] 2>/dev/null; then pass "window reopens at a normal size ($HEIGHT high)"; else fail "window reopens at a normal size ($HEIGHT high)"; fi
+LEFT=$(ui "get item 1 of (get position of window 1)")
+if [ "$LEFT" -ge 0 ] 2>/dev/null; then pass "window reopens on the screen (left edge at $LEFT)"; else fail "window reopens on the screen (left edge at $LEFT)"; fi
 if [ -n "$(app_pid)" ]; then pass "app starts a second time"; else fail "app starts a second time"; fi
 if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "channels are stored"; else fail "channels are stored"; fi
 if quit_app; then pass "app quits cleanly again"; else fail "app quits cleanly again"; fi

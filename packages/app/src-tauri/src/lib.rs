@@ -4992,6 +4992,24 @@ fn restore_window_state(app: &tauri::AppHandle) {
     }
 }
 
+/// One axis of a saved window: longer than the screen's usable area means it was saved on
+/// a bigger screen (or never fitted), so it fills the area instead of hanging off its edge.
+fn fit_axis(pos: i32, len: u32, area_pos: i32, area_len: u32) -> (i32, u32) {
+    if len > area_len { (area_pos, area_len) } else { (pos, len) }
+}
+
+#[cfg(test)]
+mod window_restore_tests {
+    use super::fit_axis;
+
+    #[test]
+    fn only_a_window_larger_than_the_screen_is_moved_and_shrunk() {
+        assert_eq!(fit_axis(-448, 1920, 0, 1024), (0, 1024));
+        assert_eq!(fit_axis(-50, 900, 0, 1024), (-50, 900));
+        assert_eq!(fit_axis(1500, 1920, 1440, 1920), (1500, 1920));
+    }
+}
+
 /// Restore only window position (not size) - used when UI controls the startup size
 fn restore_window_position(app: &tauri::AppHandle) {
     if let Some(path) = window_state_path(app) {
@@ -5062,26 +5080,34 @@ fn restore_window_position(app: &tauri::AppHandle) {
                         return;
                     }
 
+                    // Fit the saved window to the screen its centre is on.
+                    let center_x = state.x as f64 + state.width as f64 * scale_factor / 2.0;
+                    let center_y = state.y as f64 + state.height as f64 * scale_factor / 2.0;
+                    let screen = window.monitor_from_point(center_x, center_y).ok().flatten()
+                        .or_else(|| window.current_monitor().ok().flatten());
+                    let (mut x, mut y, mut width, mut height) = (state.x, state.y, state.width, state.height);
+                    if let Some(screen) = screen {
+                        let area = screen.work_area();
+                        let size = area.size.to_logical::<f64>(screen.scale_factor());
+                        (x, width) = fit_axis(x, width, area.position.x, size.width as u32);
+                        (y, height) = fit_axis(y, height, area.position.y, size.height as u32);
+                    }
+
                     // Apply position whenever a valid one was saved (0,0 is skipped so
                     // first-run windows keep the OS default placement).
                     if state.x != 0 || state.y != 0 {
                         let _ = window.set_position(tauri::Position::Physical(
-                            tauri::PhysicalPosition { x: state.x, y: state.y }
+                            tauri::PhysicalPosition { x, y }
                         ));
-                        debug!("[WindowState] Restored position: ({}, {})", state.x, state.y);
+                        debug!("[WindowState] Restored position: ({}, {})", x, y);
                     }
                     // Apply the saved size only when we actually have one (0x0 when
                     // dontSaveWindowSizeOnClose is on) and only when we are going to
                     // maximize/fullscreen, so the OS records the correct restored
                     // (unmaximized) geometry before the mode switch.
                     if valid_size && (state.maximized || state.fullscreen) && state.width != 0 && state.height != 0 {
-                        // Saved on a bigger screen: macOS would shrink the window in
-                        // proportion when maximizing it, leaving a short strip.
-                        let screen = window.current_monitor().ok().flatten()
-                            .map(|m| m.size().to_logical::<f64>(scale_factor));
-                        let (max_w, max_h) = screen.map_or((f64::MAX, f64::MAX), |s| (s.width, s.height));
                         let _ = window.set_size(tauri::Size::Logical(
-                            tauri::LogicalSize { width: (state.width as f64).min(max_w), height: (state.height as f64).min(max_h) }
+                            tauri::LogicalSize { width: width as f64, height: height as f64 }
                         ));
                     }
                     if is_startup_tray {
@@ -5094,6 +5120,18 @@ fn restore_window_position(app: &tauri::AppHandle) {
                             }
                         }
                     } else {
+                        #[cfg(target_os = "macos")]
+                        if state.maximized {
+                            // Zooming is a toggle on macOS, and maximize() decides whether it is
+                            // needed right away, while the size and position above are applied
+                            // later on the main thread. Too early, it un-zooms the window.
+                            let window = window.clone();
+                            tauri::async_runtime::spawn(async move {
+                                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                                let _ = window.maximize();
+                            });
+                        }
+                        #[cfg(not(target_os = "macos"))]
                         if state.maximized {
                             let _ = window.maximize();
                             debug!("[WindowState] Restored maximized state");
