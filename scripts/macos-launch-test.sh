@@ -36,10 +36,15 @@ main_exe() { /usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Content
 app_pid() { pgrep -f "$APP/Contents/MacOS/$(main_exe)" | head -1; }
 window_count() { osascript -e "tell application \"System Events\" to count windows of (first process whose unix id is $(app_pid))" 2>&1; }
 ui() { osascript -e "tell application \"System Events\" to tell (first process whose unix id is $(app_pid)) to $1" 2>&1; }
-# The page, not the window frame, must get the keys, or shortcuts need a click first.
+# The F shortcut must work without a click first: into full screen and back out.
 check_keyboard() {
-  local role; role="$(ui 'get role of (value of attribute "AXFocusedUIElement")')"
-  case "$role" in ""|AXWindow|*error*|*missing*) fail "$1 ($role)" ;; *) pass "$1 ($role)" ;; esac
+  local full
+  ui 'keystroke "f"' >/dev/null; sleep 6
+  full="$(ui 'get value of attribute "AXFullScreen" of window 1')"
+  if [ "$full" = "true" ]; then pass "$1"; else fail "$1 ($full)"; return; fi
+  ui 'keystroke "f"' >/dev/null; sleep 6
+  full="$(ui 'get value of attribute "AXFullScreen" of window 1')"
+  if [ "$full" = "false" ]; then pass "$1: and back"; else fail "$1: and back ($full)"; fi
 }
 
 install_dmg() {
