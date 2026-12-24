@@ -4992,6 +4992,14 @@ fn restore_window_state(app: &tauri::AppHandle) {
     }
 }
 
+/// Page zoom that gives the interface the room it has on a 1600 px wide Windows screen.
+/// MacBook screens are only 1280 to 1512 points wide, so everything looks oversized at 100%.
+/// shortcut: set once at startup, make it follow the window if people move it between screens.
+#[cfg(target_os = "macos")]
+fn interface_zoom(screen_width: f64) -> f64 {
+    (screen_width / 1600.0).clamp(0.75, 1.0)
+}
+
 /// One axis of a saved window: longer than the screen's usable area means it was saved on
 /// a bigger screen (or never fitted), so it fills the area instead of hanging off its edge.
 fn fit_axis(pos: i32, len: u32, area_pos: i32, area_len: u32) -> (i32, u32) {
@@ -5007,6 +5015,14 @@ mod window_restore_tests {
         assert_eq!(fit_axis(-448, 1920, 0, 1024), (0, 1024));
         assert_eq!(fit_axis(-50, 900, 0, 1024), (-50, 900));
         assert_eq!(fit_axis(1500, 1920, 1440, 1920), (1500, 1920));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn interface_is_compact_on_small_screens_and_normal_on_large_ones() {
+        assert_eq!(super::interface_zoom(1280.0), 0.8);
+        assert_eq!(super::interface_zoom(1024.0), 0.75);
+        assert_eq!(super::interface_zoom(1920.0), 1.0);
     }
 }
 
@@ -5269,6 +5285,18 @@ pub fn run() {
             app.manage(WindowStateTracker::default());
             #[cfg(target_os = "windows")]
             app.manage(MpvState::new());
+
+            #[cfg(target_os = "macos")]
+            if let Some(webview) = app.get_webview_window("main") {
+                if let Ok(Some(screen)) = webview.current_monitor() {
+                    let width = screen.size().to_logical::<f64>(screen.scale_factor()).width;
+                    let zoom = interface_zoom(width);
+                    match webview.set_zoom(zoom) {
+                        Ok(()) => info!("[UI] Interface zoom {} on a {} wide screen", zoom, width),
+                        Err(e) => warn!("[UI] Could not set the interface zoom: {}", e),
+                    }
+                }
+            }
 
             // Show the main window immediately and restore its saved position
             // BEFORE any potentially slow initialization (database open /

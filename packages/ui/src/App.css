@@ -37,9 +37,10 @@
   transition: opacity 0.2s;
 }
 
-/* Keep clear of the native macOS traffic lights on the left edge */
+/* Keep clear of the native macOS traffic lights on the left edge. They end at 69pt
+   and do not shrink with the page zoom (0.75 at the smallest, see interface_zoom). */
 .app.is-macos .title-bar {
-  padding-left: 76px;
+  padding-left: 100px;
   padding-right: 12px;
 }
 

@@ -137,6 +137,7 @@ has_log() { grep -q "$1" "$LOG"; }
 AGENT="$HOME/Library/LaunchAgents/$ID.plist"
 check "open at login is registered" plutil -lint "$AGENT"
 check "open at login starts this app in the menu bar" grep -q "<string>$APP/Contents/MacOS/$(main_exe)</string><string>--startup-tray</string>" "$AGENT"
+check "interface is scaled to the screen" has_log "Interface zoom"
 check "database opened" has_log "Database ready"
 check "video engine started" has_log "libmpv initialized successfully"
 check "video surface attached to the window" has_log "macOS render installed OK"
