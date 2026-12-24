@@ -141,11 +141,12 @@ check "interface is scaled to the screen" has_log "Interface zoom"
 check "database opened" has_log "Database ready"
 check "video engine started" has_log "libmpv initialized successfully"
 check "video surface attached to the window" has_log "macOS render installed OK"
-check "playlist was loaded" grep -q "GET /list.m3u" "$OUT/http.log"
 check "saved channel started playing" grep -q "GET /test.ts" "$OUT/http.log"
 
 # What the app stored, to see how far the playlist sync got.
 DB="$(find "$DATA" -name '*.db' | head -1)"
+# Loaded by this version, or by the previous one and kept through the update.
+check "playlist channel is there" test "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1"
 {
   echo "database: $DB"
   sqlite3 -readonly "$DB" "pragma user_version"
@@ -211,6 +212,13 @@ done
 sleep 5
 shot "6-new-user"
 if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "new user: playlist loaded after ${SECONDS_WAITED}s"; else fail "new user: playlist loaded within 45 s"; fi
+# To look at the layout: these pages show the title bar and lists, the ones above do not.
+note "open Live TV: $(ui 'keystroke "l"')"
+sleep 4
+shot "7-live-tv"
+note "open Settings: $(ui 'keystroke ","')"
+sleep 4
+shot "8-settings"
 if quit_app; then pass "new user: app quits cleanly"; else fail "new user: app quits cleanly"; fi
 sleep 5
 cp -R "$LOGS" "$OUT/logs-new-user" 2>/dev/null || true
