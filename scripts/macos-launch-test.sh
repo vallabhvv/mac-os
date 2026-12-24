@@ -36,6 +36,7 @@ main_exe() { /usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Content
 app_pid() { pgrep -f "$APP/Contents/MacOS/$(main_exe)" | head -1; }
 window_count() { osascript -e "tell application \"System Events\" to count windows of (first process whose unix id is $(app_pid))" 2>&1; }
 ui() { osascript -e "tell application \"System Events\" to tell (first process whose unix id is $(app_pid)) to $1" 2>&1; }
+click_at() { osascript -l JavaScript -e "ObjC.import('CoreGraphics'); for (const t of [5, 1, 2]) { \$.CGEventPost(0, \$.CGEventCreateMouseEvent(\$(), t, {x: $1, y: $2}, 0)); delay(0.2); }" 2>&1; }
 
 install_dmg() {
   local mnt="$WORK/mnt"
@@ -213,6 +214,15 @@ sleep 5
 shot "6-new-user"
 if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "new user: playlist loaded after ${SECONDS_WAITED}s"; else fail "new user: playlist loaded within 45 s"; fi
 # To look at the layout: these pages show the title bar and lists, the ones above do not.
+note "in front: $(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>&1)"
+note "keyboard focus: $(ui 'get role of (value of attribute "AXFocusedUIElement")')"
+note "open Live TV: $(ui 'keystroke "l"')"
+sleep 4
+shot "7-live-tv-before-click"
+note "click: $(click_at 700 560)"
+sleep 1
+shot "7-clicked"
+note "keyboard focus after a click: $(ui 'get role of (value of attribute "AXFocusedUIElement")')"
 note "open Live TV: $(ui 'keystroke "l"')"
 sleep 4
 shot "7-live-tv"
