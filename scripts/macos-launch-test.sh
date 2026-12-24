@@ -36,7 +36,11 @@ main_exe() { /usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Content
 app_pid() { pgrep -f "$APP/Contents/MacOS/$(main_exe)" | head -1; }
 window_count() { osascript -e "tell application \"System Events\" to count windows of (first process whose unix id is $(app_pid))" 2>&1; }
 ui() { osascript -e "tell application \"System Events\" to tell (first process whose unix id is $(app_pid)) to $1" 2>&1; }
-click_at() { osascript -l JavaScript -e "ObjC.import('CoreGraphics'); for (const t of [5, 1, 2]) { \$.CGEventPost(0, \$.CGEventCreateMouseEvent(\$(), t, {x: $1, y: $2}, 0)); delay(0.2); }" 2>&1; }
+# The page, not the window frame, must get the keys, or shortcuts need a click first.
+check_keyboard() {
+  local role; role="$(ui 'get role of (value of attribute "AXFocusedUIElement")')"
+  case "$role" in ""|AXWindow|*error*|*missing*) fail "$1 ($role)" ;; *) pass "$1 ($role)" ;; esac
+}
 
 install_dmg() {
   local mnt="$WORK/mnt"
@@ -170,6 +174,7 @@ sleep 6
 shot "3-full-screen"
 note "leave full screen: $(ui 'set value of attribute "AXFullScreen" of window 1 to false')"
 sleep 6
+check_keyboard "keyboard works after full screen"
 # The button only exists once the full-screen animation has finished.
 for _ in $(seq 1 20); do
   CLOSED="$(ui 'click (first button of window 1 whose subrole is "AXCloseButton")')"
@@ -214,15 +219,7 @@ sleep 5
 shot "6-new-user"
 if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "new user: playlist loaded after ${SECONDS_WAITED}s"; else fail "new user: playlist loaded within 45 s"; fi
 # To look at the layout: these pages show the title bar and lists, the ones above do not.
-note "in front: $(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>&1)"
-note "keyboard focus: $(ui 'get role of (value of attribute "AXFocusedUIElement")')"
-note "open Live TV: $(ui 'keystroke "l"')"
-sleep 4
-shot "7-live-tv-before-click"
-note "click: $(click_at 700 560)"
-sleep 1
-shot "7-clicked"
-note "keyboard focus after a click: $(ui 'get role of (value of attribute "AXFocusedUIElement")')"
+check_keyboard "keyboard works right after opening"
 note "open Live TV: $(ui 'keystroke "l"')"
 sleep 4
 shot "7-live-tv"

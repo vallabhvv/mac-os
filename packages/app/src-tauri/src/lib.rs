@@ -5449,6 +5449,18 @@ pub fn run() {
         // Save window size/position when the window is about to close,
         // and track the last unmaximized size/position.
         .on_window_event(|window, event| {
+            // tao gives the keyboard to a view the web page has replaced: when the window opens
+            // and after full screen (a resize). Shortcuts would then need a click first.
+            #[cfg(target_os = "macos")]
+            if matches!(event, tauri::WindowEvent::Focused(true) | tauri::WindowEvent::Resized(_)) {
+                if let Some(webview) = window.get_webview(window.label()) {
+                    tauri::async_runtime::spawn(async move {
+                        // tao does it just after sending the event.
+                        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                        let _ = webview.set_focus();
+                    });
+                }
+            }
             match event {
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     // If minimize-to-tray is enabled, hide instead of closing so
