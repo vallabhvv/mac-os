@@ -12,6 +12,7 @@
 
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 import type { Channel, Category } from '@solapuri/core';
+import { DEFAULT_USER_AGENT } from './user-agent';
 
 const XTREAM_STREAM_ID_RE = /\/live\/[^/]+\/[^/]+\/(\d+)(?:\.(?:ts|m3u8|m3u))?/i;
 
@@ -430,7 +431,7 @@ function createCategoryId(sourceId: string, groupTitle: string): string {
  */
 export async function fetchAndParseM3U(url: string, sourceId: string, userAgent?: string): Promise<M3UParseResult> {
   const headers: Record<string, string> = {};
-  headers['User-Agent'] = userAgent || 'VLC/3.0.18 LibVLC/3.0.18';
+  headers['User-Agent'] = userAgent || DEFAULT_USER_AGENT;
 
   // Tauri Environment
   if ((window as any).__TAURI__) {

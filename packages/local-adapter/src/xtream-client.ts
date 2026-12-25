@@ -13,6 +13,7 @@
 import type { Channel, Category, Movie, Series, Season } from '@solapuri/core';
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 import { parseXmltv, type XmltvProgram } from './xmltv-parser';
+import { DEFAULT_USER_AGENT } from './user-agent';
 
 export interface XtreamConfig {
   baseUrl: string;
@@ -59,7 +60,7 @@ export class XtreamClient {
     this.config = {
       ...config,
       baseUrl: config.baseUrl.replace(/\/+$/, ''),
-      userAgent: config.userAgent || 'VLC/3.0.18 LibVLC/3.0.18',
+      userAgent: config.userAgent || DEFAULT_USER_AGENT,
     };
     this.sourceId = sourceId;
   }

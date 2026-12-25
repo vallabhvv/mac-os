@@ -1,6 +1,6 @@
 [package]
 name = "solapuristreams"
-version = "1.0.2"
+version = "1.0.3"
 description = "Solapuri Streams Desktop IPTV Player"
 authors = ["Solapuri Streams"]
 edition = "2021"

@@ -62,6 +62,20 @@ jobs:
         run: |
           brew install mpv ffmpeg pkg-config
           echo "PKG_CONFIG_PATH=$(brew --prefix mpv)/lib/pkgconfig:${PKG_CONFIG_PATH:-}" >> "$GITHUB_ENV"
+          echo "MPV_VERSION=$(brew list --versions mpv | tr ' ' '-')" >> "$GITHUB_ENV"
+
+      # Compiled libraries, about 6 minutes of every build. The app itself is always compiled again.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            packages/app/src-tauri/target
+            !packages/app/src-tauri/target/**/bundle
+          key: cargo-${{ runner.os }}-${{ env.MPV_VERSION }}-${{ hashFiles('packages/app/src-tauri/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ env.MPV_VERSION }}-
+      - name: Drop the previous build of the app itself
+        working-directory: packages/app/src-tauri
+        run: cargo clean --release --target "$RUST_TARGET" -p solapuristreams
 
       - name: Stage macOS sidecars (mpv, yt-dlp, ffmpeg)
         env:
@@ -144,7 +158,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download v1.0.1 --pattern '*.dmg' --dir previous
+          gh release download v1.0.2 --pattern '*.dmg' --dir previous
           bash scripts/macos-launch-test.sh dist-dmg/*.dmg evidence previous/*.dmg
       - uses: actions/upload-artifact@v4
         if: always()

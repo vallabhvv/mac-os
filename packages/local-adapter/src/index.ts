@@ -1,3 +1,4 @@
+export { DEFAULT_USER_AGENT } from './user-agent';
 export { parseM3U, fetchAndParseM3U, extractXtreamStreamId } from './m3u-parser';
 export type { M3UParseResult } from './m3u-parser';
 export { buildM3uCatchupUrl } from './m3u-catchup';

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.3
+
+### Changed
+- The app now tells your provider what it is: "Mac | SolapuriStreams" and the version, instead of VLC. A User-Agent you set yourself still wins, and VLC is one click away in Settings > Sources.
+
+### Fixed
+- The seek bar no longer jumps back to the start and forth while a movie or episode plays.
+- The app starts its video engine once instead of twice.
+
 ## v1.0.2
 
 ### Changed

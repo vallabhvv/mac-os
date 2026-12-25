@@ -772,7 +772,7 @@ pub async fn stream_parse_epg<R: tauri::Runtime>(
     // Using native-tls to handle various certificate types including self-signed
     let ua = match user_agent {
         Some(ref u) if !u.trim().is_empty() => u.clone(),
-        _ => "VLC/3.0.18 LibVLC/3.0.18".to_string(),
+        _ => crate::DEFAULT_USER_AGENT.to_string(),
     };
 
     let client = reqwest::Client::builder()
@@ -992,7 +992,7 @@ pub async fn stream_parse_epg_multi<R: tauri::Runtime>(
     // Create HTTP client
     let ua = match user_agent {
         Some(ref u) if !u.trim().is_empty() => u.clone(),
-        _ => "VLC/3.0.18 LibVLC/3.0.18".to_string(),
+        _ => crate::DEFAULT_USER_AGENT.to_string(),
     };
 
     let client = reqwest::Client::builder()
@@ -3960,7 +3960,7 @@ pub async fn cache_entire_epg_db<R: tauri::Runtime>(
 
     let ua = match user_agent {
         Some(ref u) if !u.trim().is_empty() => u.clone(),
-        _ => "VLC/3.0.18 LibVLC/3.0.18".to_string(),
+        _ => crate::DEFAULT_USER_AGENT.to_string(),
     };
 
     let client = reqwest::Client::builder()

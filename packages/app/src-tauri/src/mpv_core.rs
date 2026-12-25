@@ -119,7 +119,9 @@ pub struct MpvStatus {
 pub struct MpvCoreState {
     pub mpv: Arc<Mutex<Option<Arc<Mpv>>>>,
     pub current_url: Mutex<Option<String>>,
-    pub is_shutting_down: Arc<std::sync::atomic::AtomicBool>,
+    /// Stops the current engine's monitors. Every engine gets its own signal: with a shared
+    /// one, reset for the next engine, a monitor could miss it and keep reporting position 0.
+    pub is_shutting_down: Mutex<Arc<std::sync::atomic::AtomicBool>>,
     /// Embedded main-player HWND on Windows, cached so geometry updates stay
     /// deterministic even if the window title lookup races window creation.
     #[cfg(windows)]
@@ -174,7 +176,7 @@ impl MpvCoreState {
         MpvCoreState {
             mpv: Arc::new(Mutex::new(None)),
             current_url: Mutex::new(None),
-            is_shutting_down: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            is_shutting_down: Mutex::new(Arc::new(std::sync::atomic::AtomicBool::new(false))),
             #[cfg(windows)]
             main_hwnd: Mutex::new(0),
             #[cfg(windows)]
@@ -352,7 +354,7 @@ pub async fn init_mpv_with_params<R: Runtime>(
             };
             let _ = tx.send(res);
         });
-        match rx.recv_timeout(Duration::from_millis(3000)) {
+        match rx.recv_timeout(Duration::from_millis(10000)) {
             Ok(Ok(())) => log::info!("[mpv_core] macOS render installed OK"),
             Ok(Err(e)) => {
                 log::error!("[mpv_core] macOS render install failed: {}", e);
@@ -370,17 +372,19 @@ pub async fn init_mpv_with_params<R: Runtime>(
         let mut guard = state.mpv.lock().unwrap();
         *guard = Some(mpv_arc.clone());
     }
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    *state.is_shutting_down.lock().unwrap() = stop.clone();
 
     // Capture libmpv log-message events for the Diagnostics panel
     spawn_log_capture(
         app.clone(),
         mpv_arc.clone(),
-        state.is_shutting_down.clone(),
+        stop.clone(),
         state.log_lines.clone(),
     );
 
     // Start background status and event monitor
-    spawn_status_monitor(app.clone(), mpv_arc, state.is_shutting_down.clone());
+    spawn_status_monitor(app.clone(), mpv_arc, stop);
 
     #[cfg(windows)]
     {
@@ -1329,7 +1333,7 @@ fn is_valid_mpv_hwnd(hwnd_raw: isize) -> bool {
 #[cfg(target_os = "macos")]
 pub fn shutdown_on_exit<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<MpvCoreState>();
-    state.is_shutting_down.store(true, std::sync::atomic::Ordering::Relaxed);
+    state.is_shutting_down.lock().unwrap().store(true, std::sync::atomic::Ordering::Relaxed);
     let _ = crate::mpv_render_mac::uninstall();
     let mpv = state.mpv.lock().ok().and_then(|mut guard| guard.take());
     if let Some(mpv) = mpv {
@@ -1339,7 +1343,7 @@ pub fn shutdown_on_exit<R: Runtime>(app: &AppHandle<R>) {
 
 pub async fn kill_mpv<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<MpvCoreState>();
-    state.is_shutting_down.store(true, std::sync::atomic::Ordering::Relaxed);
+    state.is_shutting_down.lock().unwrap().store(true, std::sync::atomic::Ordering::Relaxed);
     let _ = app.emit("mpv-ready", false);
 
     #[cfg(target_os = "macos")]
@@ -1372,6 +1376,4 @@ pub async fn kill_mpv<R: Runtime>(app: &AppHandle<R>) {
         *state.target_geometry.lock().unwrap() = None;
         *MPV_CORE_TARGET_GEOMETRY.lock() = None;
     }
-
-    state.is_shutting_down.store(false, std::sync::atomic::Ordering::Relaxed);
 }

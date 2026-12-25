@@ -241,7 +241,7 @@ async fn probe_audio_bitrate(
 
     let ua = user_agent
         .filter(|s| !s.trim().is_empty())
-        .unwrap_or("VLC/3.0.18 LibVLC/3.0.18");
+        .unwrap_or(crate::DEFAULT_USER_AGENT);
     cmd.arg("-user_agent").arg(ua);
     cmd.arg("-analyzeduration").arg("3000000");
     cmd.arg("-probesize").arg("3000000");
@@ -369,9 +369,6 @@ fn detect_hls_drm(body: &str) -> Option<String> {
     None
 }
 
-/// User-agent the app's own HTTP checks send when a source doesn't specify one.
-const DEFAULT_PROBE_UA: &str = "VLC/3.0.18 LibVLC/3.0.18";
-
 /// The user-agent a mainstream browser sends. Many panels accept browsers and
 /// refuse strings that look like media players or restreamers, so comparing
 /// against this separates "the server blocks this client" from "the stream is
@@ -387,7 +384,7 @@ async fn check_http_stream(
 ) -> HttpCheckResult {
     let effective_ua = user_agent
         .filter(|s| !s.trim().is_empty())
-        .unwrap_or(DEFAULT_PROBE_UA);
+        .unwrap_or(crate::DEFAULT_USER_AGENT);
     check_http_stream_with_ua(client, url, Some(effective_ua), timeout_duration).await
 }
 
@@ -539,7 +536,7 @@ pub async fn probe_stream_user_agents(
 
     let source_ua = user_agent
         .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| DEFAULT_PROBE_UA.to_string());
+        .unwrap_or_else(|| crate::DEFAULT_USER_AGENT.to_string());
 
     let fingerprints: [(&str, &str, Option<String>); 3] = [
         ("source", "Source user-agent", Some(source_ua)),
@@ -719,7 +716,7 @@ async fn run_ffmpeg_probe(
 
     let ua = user_agent
         .filter(|s| !s.trim().is_empty())
-        .unwrap_or("VLC/3.0.18 LibVLC/3.0.18");
+        .unwrap_or(crate::DEFAULT_USER_AGENT);
     cmd.arg("-user_agent").arg(ua);
     cmd.arg("-analyzeduration").arg("3000000");
     cmd.arg("-probesize").arg("3000000");

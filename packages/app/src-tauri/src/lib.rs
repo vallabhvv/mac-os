@@ -7,6 +7,9 @@ use std::collections::HashMap;
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
 
+/// Same text as DEFAULT_USER_AGENT in packages/local-adapter/src/user-agent.ts.
+pub(crate) const DEFAULT_USER_AGENT: &str = concat!("Mac | SolapuriStreams v", env!("CARGO_PKG_VERSION"));
+
 #[cfg(target_os = "windows")]
 mod pip_aspect_lock {
     use std::sync::Mutex;
@@ -4127,7 +4130,7 @@ async fn do_download(
             let mut cmd = tokio::process::Command::new(ytdl_path);
             
             let ua = user_agent.as_deref().unwrap_or("");
-            let effective_ua = if ua.trim().is_empty() { "VLC/3.0.18 LibVLC/3.0.18" } else { ua };
+            let effective_ua = if ua.trim().is_empty() { DEFAULT_USER_AGENT } else { ua };
             cmd.arg("--user-agent").arg(effective_ua);
             cmd.arg("--newline");
             cmd.arg("--progress");
@@ -4257,7 +4260,7 @@ async fn do_download(
         let mut cmd = tokio::process::Command::new(ffmpeg_path);
         
         let ua = user_agent.as_deref().unwrap_or("");
-        let effective_ua = if ua.trim().is_empty() { "VLC/3.0.18 LibVLC/3.0.18" } else { ua };
+        let effective_ua = if ua.trim().is_empty() { DEFAULT_USER_AGENT } else { ua };
         cmd.arg("-user_agent").arg(effective_ua);
         cmd.arg("-stats");
 
@@ -4387,7 +4390,7 @@ async fn do_download(
             Err(DownloadError::Failed("FFmpeg process failed".to_string()))
         }
     } else {
-        let ua = user_agent.unwrap_or_else(|| "VLC/3.0.18 LibVLC/3.0.18".to_string());
+        let ua = user_agent.unwrap_or_else(|| DEFAULT_USER_AGENT.to_string());
         let client = reqwest::Client::builder()
             .user_agent(ua)
             .build()
@@ -5425,21 +5428,6 @@ pub fn run() {
                     error!("[LogoCache] Failed to get cache dir for LogoCacheState: {}", e);
                 }
             }
-            // On macOS, initialize MPV after a short delay to ensure window is ready
-            #[cfg(target_os = "macos")]
-            {
-                let app_handle = app.handle().clone();
-                tauri::async_runtime::spawn(async move {
-                    tokio::time::sleep(std::time::Duration::from_millis(1000)).await;
-                    info!("[MPV macOS] Auto-initializing MPV with stored settings...");
-                    let params = get_mpv_params_from_store(&app_handle).await;
-                    let safe_params = sanitize_mpv_args(params);
-                    if let Err(e) = mpv_core::init_mpv_with_params(app_handle, safe_params).await {
-                        error!("[MPV macOS] Auto-init failed: {}", e);
-                    }
-                });
-            }
-
             // Note: Window size is applied by the frontend after settings are loaded
             // to ensure the user-defined startupWidth/startupHeight from Settings -> UI is respected
             // (window position was already restored at the top of setup)

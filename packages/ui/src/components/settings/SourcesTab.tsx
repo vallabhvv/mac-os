@@ -25,7 +25,7 @@ import {
 import { useToastStore } from '../../stores/toastStore';
 import { releasePinsForFeed } from '../../services/epg-overrides';
 import { forgetDeletedSource } from '../../services/sourceRemoval';
-import { parseM3U, XtreamClient, StalkerClient } from '@solapuri/local-adapter';
+import { DEFAULT_USER_AGENT, parseM3U, XtreamClient, StalkerClient } from '@solapuri/local-adapter';
 import { CategoryManager } from './CategoryManager';
 import { DataRefreshTab } from './DataRefreshTab';
 import { StalkerPrefsTab } from './StalkerPrefsTab';
@@ -61,7 +61,8 @@ import { parseBulkStalkerInput, type ParsedStalkerPortal } from '../../utils/sta
 export type SourcesSubTabId = 'source' | 'epg' | 'refresh' | 'stalker_prefs' | 'global_ua';
 
 const PRESET_USER_AGENTS = [
-  { labelKey: 'settings:sources.uaVlcDefault', value: 'VLC/3.0.18 LibVLC/3.0.18' },
+  { labelKey: 'settings:sources.uaAppDefault', value: '' },
+  { labelKey: 'settings:sources.uaVlc', value: 'VLC/3.0.18 LibVLC/3.0.18' },
   { labelKey: 'settings:sources.uaTivimate', value: 'TiviMate/4.6.0' },
   { labelKey: 'settings:sources.uaGse', value: 'GSE Smart IPTV' },
   { labelKey: 'settings:sources.uaIptvSmarters', value: 'IPTVSmarters' },
@@ -1475,7 +1476,7 @@ export function SourcesTab({
         success = result.success;
       } else {
         // M3U: try a lightweight fetch
-        const finalUa = formData.userAgent.trim() || 'VLC/3.0.18 LibVLC/3.0.18';
+        const finalUa = formData.userAgent.trim() || DEFAULT_USER_AGENT;
         if (window.fetchProxy) {
           const result = await window.fetchProxy.fetch(url, {
             headers: { 'User-Agent': finalUa }
@@ -3297,7 +3298,7 @@ export function SourcesTab({
                 }}
               />
               <p className="form-hint" style={{ marginTop: '0.2rem', opacity: 0.7, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
-                {i18n.t('settings:sources.uaFallbackHintPre')}<code>{i18n.t('settings:sources.uaFallbackHintCode')}</code>{i18n.t('settings:sources.uaFallbackHintPost')}
+                {i18n.t('settings:sources.uaFallbackHintPre')}<code>{DEFAULT_USER_AGENT}</code>{i18n.t('settings:sources.uaFallbackHintPost')}
               </p>
             </div>
           </div>

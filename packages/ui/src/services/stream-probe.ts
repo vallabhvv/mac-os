@@ -6,6 +6,7 @@
  */
 
 import { invoke } from '@tauri-apps/api/core';
+import { DEFAULT_USER_AGENT } from '@solapuri/local-adapter';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { db, type ChannelMetadata, type StoredChannel } from '../db';
 import { dbEvents } from '../db/sqlite-adapter';
@@ -434,7 +435,7 @@ export async function quickProbeChannel(
   options?: { timeoutSecs?: number }
 ): Promise<ProbeChannelResult> {
   let streamUrl = channel.direct_url || (channel as any).url || '';
-  let userAgent = useSettingsStore.getState().globalLiveTvUserAgent || 'VLC/3.0.18 LibVLC/3.0.18';
+  let userAgent = useSettingsStore.getState().globalLiveTvUserAgent || DEFAULT_USER_AGENT;
 
   if (channel.source_id && window.storage) {
     try {
