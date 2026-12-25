@@ -3,7 +3,7 @@
 ## v1.0.3
 
 ### Changed
-- The app now tells your provider what it is: "Mac | SolapuriStreams" and the version, instead of VLC. A User-Agent you set yourself still wins, and VLC is one click away in Settings > Sources.
+- The app now tells your provider what it is: "Mac | your playlist's name | SolapuriStreams" and the version, instead of VLC. The name goes only to that playlist's own server. A User-Agent you set yourself still wins, and VLC is one click away in Settings > Sources.
 
 ### Fixed
 - The seek bar no longer jumps back to the start and forth while a movie or episode plays.

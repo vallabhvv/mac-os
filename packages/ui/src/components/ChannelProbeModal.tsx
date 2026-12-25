@@ -17,9 +17,8 @@ import {
 } from '../services/stream-probe';
 import { resolvePlayUrl } from '../services/stream-resolver';
 import { reorderFailoverGroupChannels } from '../services/failover-groups';
-import { useSettingsStore } from '../stores/settingsStore';
 import type { Source } from '@solapuri/core';
-import { DEFAULT_USER_AGENT } from '@solapuri/local-adapter';
+import { userAgentFor } from '../services/user-agent';
 import { useTranslation } from 'react-i18next';
 import './ChannelProbeModal.css';
 
@@ -336,14 +335,12 @@ export function ChannelProbeModal({
     }
 
     const sourcesMap = new Map<string, Source>(sources.map((s) => [s.id, s]));
-    const globalUa = useSettingsStore.getState().globalLiveTvUserAgent;
 
     // Prepare inputs, resolving Stalker / relative Xtream URLs if needed
     const inputs: ProbeChannelInput[] = [];
     for (const c of channels) {
       const source = sourcesMap.get(c.source_id);
       let streamUrl = c.direct_url || '';
-      const userAgent = source?.user_agent || globalUa || DEFAULT_USER_AGENT;
 
       // Build Xtream live stream URL if direct_url is missing or not a full URL
       if (
@@ -365,7 +362,7 @@ export function ChannelProbeModal({
         url: streamUrl,
         category_id: c.category_ids?.[0],
         category_name: c.source_category_display,
-        user_agent: userAgent,
+        user_agent: userAgentFor(source, streamUrl),
       });
     }
 
@@ -455,13 +452,11 @@ export function ChannelProbeModal({
     }
 
     const sourcesMap = new Map<string, Source>(sources.map((s) => [s.id, s]));
-    const globalUa = useSettingsStore.getState().globalLiveTvUserAgent;
 
     const inputs: ProbeChannelInput[] = [];
     for (const c of deadCandidates) {
       const source = sourcesMap.get(c.source_id);
       let streamUrl = c.direct_url || '';
-      const userAgent = source?.user_agent || globalUa || DEFAULT_USER_AGENT;
 
       if (
         (!streamUrl || !streamUrl.startsWith('http')) &&
@@ -482,7 +477,7 @@ export function ChannelProbeModal({
         url: streamUrl,
         category_id: c.category_ids?.[0],
         category_name: c.source_category_display,
-        user_agent: userAgent,
+        user_agent: userAgentFor(source, streamUrl),
       });
     }
 
@@ -617,10 +612,7 @@ export function ChannelProbeModal({
       try {
         const source = sources.find((s) => s.id === result.source_id);
         let streamUrl = result.url;
-        let userAgent =
-          source?.user_agent ||
-          useSettingsStore.getState().globalLiveTvUserAgent ||
-          DEFAULT_USER_AGENT;
+        let userAgent = userAgentFor(source, streamUrl);
 
         if (source?.type === 'stalker' || streamUrl.startsWith('stalker_') || streamUrl.startsWith('/media/')) {
           try {
@@ -684,10 +676,7 @@ export function ChannelProbeModal({
       const reqId = ++uaRequestIdRef.current;
       const source = sources.find((s) => s.id === result.source_id);
       let streamUrl = result.url;
-      let userAgent =
-        source?.user_agent ||
-        useSettingsStore.getState().globalLiveTvUserAgent ||
-        DEFAULT_USER_AGENT;
+      let userAgent = userAgentFor(source, streamUrl);
 
       if (source?.type === 'stalker' || streamUrl.startsWith('stalker_') || streamUrl.startsWith('/media/')) {
         try {

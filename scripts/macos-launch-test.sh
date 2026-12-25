@@ -200,7 +200,7 @@ check "video engine started only once" test "$(grep -c "libmpv initialized succe
 check "video surface attached to the window" has_log "macOS render installed OK"
 check "saved channel started playing" grep -q "GET /test.ts" "$OUT/http.log"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
-check "the player says it is Mac | SolapuriStreams v$VERSION" grep -q "GET /test.ts.*UA=Mac | SolapuriStreams v$VERSION;" "$OUT/http.log"
+check "the player says it is Mac | CI playlist | SolapuriStreams v$VERSION" grep -q "GET /test.ts.*UA=Mac | CI playlist | SolapuriStreams v$VERSION;" "$OUT/http.log"
 
 # What the app stored, to see how far the playlist sync got.
 DB="$(find "$DATA" -name '*.db' | head -1)"
@@ -272,7 +272,7 @@ for SECONDS_WAITED in $(seq 1 45); do
 done
 sleep 5
 shot "6-new-user"
-check "the playlist is fetched as Mac | SolapuriStreams v$VERSION" grep -q "GET /list.m3u.*UA=Mac | SolapuriStreams v$VERSION;" "$OUT/http.log"
+check "the playlist is fetched as Mac | CI playlist | SolapuriStreams v$VERSION" grep -q "GET /list.m3u.*UA=Mac | CI playlist | SolapuriStreams v$VERSION;" "$OUT/http.log"
 if [ "$(sqlite3 -readonly "$DB" 'select count(*) from channels')" = "1" ]; then pass "new user: playlist loaded after ${SECONDS_WAITED}s"; else fail "new user: playlist loaded within 45 s"; fi
 # To look at the layout: these pages show the title bar and lists, the ones above do not.
 check_keyboard "keyboard works right after opening"

@@ -6,7 +6,7 @@
  */
 
 import { invoke } from '@tauri-apps/api/core';
-import { DEFAULT_USER_AGENT } from '@solapuri/local-adapter';
+import { userAgentFor } from './user-agent';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { db, type ChannelMetadata, type StoredChannel } from '../db';
 import { dbEvents } from '../db/sqlite-adapter';
@@ -435,15 +435,12 @@ export async function quickProbeChannel(
   options?: { timeoutSecs?: number }
 ): Promise<ProbeChannelResult> {
   let streamUrl = channel.direct_url || (channel as any).url || '';
-  let userAgent = useSettingsStore.getState().globalLiveTvUserAgent || DEFAULT_USER_AGENT;
+  let userAgent = userAgentFor(null, streamUrl);
 
   if (channel.source_id && window.storage) {
     try {
       const sourceRes = await window.storage.getSource(channel.source_id);
       const source = sourceRes?.data;
-      if (source?.user_agent) {
-        userAgent = source.user_agent;
-      }
 
       // If it's an Xtream source and direct_url isn't already a full URL, build it
       if (source?.type === 'xtream' && source.username && source.password && !streamUrl.startsWith('http')) {
@@ -451,6 +448,7 @@ export async function quickProbeChannel(
         const rawStreamId = channel.stream_id.replace(`${channel.source_id}_`, '');
         streamUrl = `${baseUrl}/live/${encodeURIComponent(source.username)}/${encodeURIComponent(source.password)}/${rawStreamId}.ts`;
       }
+      userAgent = userAgentFor(source, streamUrl);
 
       // Resolve Stalker or custom URLs
       if (

@@ -19,6 +19,7 @@ import { pruneStaleGlobalEpgSourcesFromStoredSources } from '../services/globalE
 import { dbEvents, withSyncGate } from './sqlite-adapter';
 import { matchAllMoviesLazy, matchAllSeriesLazy } from '../services/title-match';
 import type { GlobalEpgLink } from '../types/app';
+import { userAgentFor } from '../services/user-agent';
 import {
   attachedEpgSourceIds,
   clearGlobalEpgSourceStamps,
@@ -733,7 +734,7 @@ async function syncEpgFromUrl(
       source.advanced_epg_matching,
       source.epg_timeshift_hours ?? 0,
       true, // clearExisting = true for main EPG
-      source.user_agent
+      userAgentFor(source, epgUrl)
     );
 
     // If a working URL was found, persist it as the default EPG URL for this source
@@ -845,7 +846,7 @@ async function syncEpgForSource(source: Source, channels: Channel[], epgUrl?: st
       source.advanced_epg_matching ?? false,
       source.epg_timeshift_hours ?? 0,
       true,
-      source.user_agent,
+      userAgentFor(source, primaryXmltvUrl),
       candidateUrls
     );
 
@@ -1464,7 +1465,7 @@ async function syncAdditionalEpgUrls(
         source.advanced_epg_matching,
         source.epg_timeshift_hours ?? 0,
         false, // clearExisting = false
-        source.user_agent
+        userAgentFor(source, epgUrl)
       );
 
       console.log(`[EPG] Additional EPG ${i + 1}: Matched ${result.matched_programs}/${result.total_programs} programs. Inserted: ${result.inserted_programs}. Duration: ${result.duration_ms}ms (download ${result.download_ms}ms, decompress ${result.decompress_ms}ms, parse ${result.parse_ms}ms, insert ${result.insert_ms}ms, lock-wait ${result.lock_wait_ms ?? 0}ms)`);
@@ -1657,7 +1658,7 @@ export async function applyGlobalEpgToSource(
             const results = await invoke('cache_entire_epg_db', {
               epgUrl,
               epgLinkId: link.id,
-              userAgent: source.user_agent || null,
+              userAgent: userAgentFor(source, epgUrl),
               sources: [{
                 sourceId: source.id,
                 sourceName: source.name || source.id,
@@ -1686,7 +1687,7 @@ export async function applyGlobalEpgToSource(
               timeshiftHours: source.epg_timeshift_hours ?? 0,
               clearExisting: false,
             }],
-            source.user_agent || undefined,
+            userAgentFor(source, epgUrl),
             // This pass IS this link, so channels pinned to it are included and
             // channels pinned to any other feed are left alone.
             `global_epg_${link.id}`,
@@ -2316,7 +2317,7 @@ export async function enrichM3uWithXtreamCatchup(
       baseUrl: xtreamCatchup.url,
       username: xtreamCatchup.username,
       password: xtreamCatchup.password,
-      userAgent: source.user_agent,
+      userAgent: userAgentFor(source, xtreamCatchup.url),
     }, source.id);
 
     // Fetch and store user info (expiry date, connections) from the Xtream catchup provider
@@ -2524,7 +2525,7 @@ async function _doSyncSourceImpl(source: Source, onProgress?: (msg: string) => v
           const result = await invoke<any>('sync_m3u_source', {
             sourceId: source.id,
             url: source.url,
-            userAgent: source.user_agent || null
+            userAgent: userAgentFor(source)
           });
 
           // Process fast deletions natively
@@ -2576,7 +2577,7 @@ async function _doSyncSourceImpl(source: Source, onProgress?: (msg: string) => v
         } else if (source.type === 'xtream' && source.username && source.password) {
           debugLog('Testing Xtream connection to get server_info...', 'sync');
           onProgress?.(i18n.t('common:connectingXtream'));
-          const client = new XtreamClient({ baseUrl: source.url, username: source.username, password: source.password, userAgent: source.user_agent }, source.id);
+          const client = new XtreamClient({ baseUrl: source.url, username: source.username, password: source.password, userAgent: userAgentFor(source) }, source.id);
           const connTest = await client.testConnection();
           if (!connTest.success) throw new Error(translateNativeError(connTest.error) || i18n.t('common:connectionFailed'));
 
@@ -2607,7 +2608,7 @@ async function _doSyncSourceImpl(source: Source, onProgress?: (msg: string) => v
             baseUrl: source.url,
             username: source.username,
             password: source.password,
-            userAgent: source.user_agent || null
+            userAgent: userAgentFor(source)
           });
 
           // Process fast deletions
@@ -2722,7 +2723,7 @@ async function _doSyncSourceImpl(source: Source, onProgress?: (msg: string) => v
         // Remote M3U URL - fetch and parse
         debugLog(`Fetching M3U from: ${source.url}`, 'sync');
         onProgress?.(i18n.t('common:fetchingM3uPlaylist'));
-        const result = await fetchAndParseM3U(source.url, source.id, source.user_agent);
+        const result = await fetchAndParseM3U(source.url, source.id, userAgentFor(source));
         channels = result.channels;
         categories = result.categories;
         epgUrl = result.epgUrl ?? undefined;
@@ -2745,7 +2746,7 @@ async function _doSyncSourceImpl(source: Source, onProgress?: (msg: string) => v
           baseUrl: source.url,
           username: source.username,
           password: source.password,
-          userAgent: source.user_agent,
+          userAgent: userAgentFor(source),
         },
         source.id
       );
@@ -3548,7 +3549,7 @@ export async function syncVodMovies(
         baseUrl: source.url,
         username: source.username,
         password: source.password,
-        userAgent: source.user_agent || null
+        userAgent: userAgentFor(source)
       });
 
       debugLog(`[Native VOD] Successfully parsed ${result.parsed_content_ids.length} movies`, 'vod');
@@ -3597,7 +3598,7 @@ export async function syncVodMovies(
     if (source.type === 'xtream') {
       if (!source.username || !source.password) return { count: 0, categoryCount: 0 };
       const client = sharedClient instanceof XtreamClient ? sharedClient : new XtreamClient(
-        { baseUrl: source.url, username: source.username, password: source.password, userAgent: source.user_agent },
+        { baseUrl: source.url, username: source.username, password: source.password, userAgent: userAgentFor(source) },
         source.id
       );
       categories = await client.getVodCategories();
@@ -3773,7 +3774,7 @@ export async function syncVodSeries(
         baseUrl: source.url,
         username: source.username,
         password: source.password,
-        userAgent: source.user_agent || null
+        userAgent: userAgentFor(source)
       });
 
       debugLog(`[Native VOD] Successfully parsed ${result.parsed_content_ids.length} series`, 'vod');
@@ -3823,7 +3824,7 @@ export async function syncVodSeries(
       if (!source.username || !source.password) return { count: 0, categoryCount: 0 };
       debugLog(`Initializing Xtream client (UA: ${source.user_agent || 'default'})`, 'sync');
       const client = sharedClient instanceof XtreamClient ? sharedClient : new XtreamClient(
-        { baseUrl: source.url, username: source.username, password: source.password, userAgent: source.user_agent },
+        { baseUrl: source.url, username: source.username, password: source.password, userAgent: userAgentFor(source) },
         source.id
       );
       categories = await client.getSeriesCategories();
@@ -4003,7 +4004,7 @@ export async function syncSeriesEpisodes(source: Source, seriesId: string): Prom
     if (source.type === 'xtream') {
       if (!source.username || !source.password) return 0;
       xtreamClient = new XtreamClient(
-        { baseUrl: source.url, username: source.username, password: source.password },
+        { baseUrl: source.url, username: source.username, password: source.password, userAgent: userAgentFor(source) },
         source.id
       );
       // Single get_series_info request that returns episodes AND series metadata
@@ -4142,7 +4143,7 @@ export async function fetchVodProviderTmdbId(source: Source, movieId: string): P
 
   try {
     const client = new XtreamClient(
-      { baseUrl: source.url, username: source.username, password: source.password },
+      { baseUrl: source.url, username: source.username, password: source.password, userAgent: userAgentFor(source) },
       source.id
     );
     const info = await client.getVodInfo(movieId);
@@ -4189,7 +4190,7 @@ export async function fetchVodProviderTrailerInfo(
 
   try {
     const client = new XtreamClient(
-      { baseUrl: source.url, username: source.username, password: source.password },
+      { baseUrl: source.url, username: source.username, password: source.password, userAgent: userAgentFor(source) },
       source.id
     );
 

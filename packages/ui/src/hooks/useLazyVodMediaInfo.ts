@@ -8,7 +8,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { StoredMovie } from '../db';
 import { XtreamClient } from '@solapuri/local-adapter';
-import { resolveSourceUserAgent } from '../db/sync';
+import { userAgentFor } from '../services/user-agent';
 import {
   type VodMediaInfo,
   extractProviderFileSize,
@@ -91,14 +91,14 @@ export function useLazyVodMediaInfo(movie: StoredMovie | null | undefined): {
             );
 
             if (rawSource && rawSource.type === 'xtream' && rawSource.username && rawSource.password) {
-              const source = await resolveSourceUserAgent(rawSource);
+              const source = rawSource;
               if (source && source.username && source.password) {
                 const client = new XtreamClient(
                   {
                     baseUrl: source.url,
                     username: source.username,
                     password: source.password,
-                    userAgent: source.user_agent,
+                    userAgent: userAgentFor(source),
                   },
                   source.id
                 );

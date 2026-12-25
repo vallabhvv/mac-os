@@ -11,7 +11,8 @@
  * All 4 callers now call resolvePlayUrl() instead.
  */
 
-import { DEFAULT_USER_AGENT, StalkerClient } from '@solapuri/local-adapter';
+import { StalkerClient } from '@solapuri/local-adapter';
+import { userAgentFor } from './user-agent';
 import { useSettingsStore } from '../stores/settingsStore';
 
 // ---------------------------------------------------------------------------
@@ -118,7 +119,7 @@ export async function resolvePlayUrl(
             if (sourceData.type === 'stalker') {
                 userAgent = 'Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3';
             } else if (sourceData.type === 'xtream' || sourceData.type === 'm3u') {
-                userAgent = DEFAULT_USER_AGENT;
+                userAgent = userAgentFor(sourceData, rawUrl);
             }
         }
         const sourceName: string | null = sourceData.name ?? null;
@@ -203,7 +204,7 @@ export async function resolvePlayUrl(
                         baseUrl: xcUrl,
                         username: xcUsername,
                         password: xcPassword,
-                        userAgent: sourceData.user_agent,
+                        userAgent: userAgentFor(sourceData, xcUrl),
                     }, sourceData.id);
 
                     const auth = await client.authenticate();

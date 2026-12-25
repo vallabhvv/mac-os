@@ -1,5 +1,6 @@
 import { fetchAndParseM3U, XtreamClient, StalkerClient } from '@solapuri/local-adapter';
 import type { Source } from '@solapuri/core';
+import { userAgentFor } from './user-agent';
 
 /**
  * True when a source can be queried for its current category order. Local M3U
@@ -27,7 +28,7 @@ export async function fetchProviderCategoryOrder(source: Source): Promise<string
         baseUrl: source.url,
         username: source.username ?? '',
         password: source.password ?? '',
-        userAgent: source.user_agent,
+        userAgent: userAgentFor(source),
       },
       source.id
     );
@@ -45,7 +46,7 @@ export async function fetchProviderCategoryOrder(source: Source): Promise<string
   }
 
   if (source.type === 'm3u') {
-    const result = await fetchAndParseM3U(source.url, source.id, source.user_agent);
+    const result = await fetchAndParseM3U(source.url, source.id, userAgentFor(source));
     return result.categories.map((c) => c.category_id);
   }
 

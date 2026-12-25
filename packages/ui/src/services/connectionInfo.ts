@@ -1,6 +1,7 @@
 import { XtreamClient, StalkerClient } from '@solapuri/local-adapter';
 import type { StoredChannel } from '../db';
 import type { VodPlayInfo } from '../types/media';
+import { userAgentFor } from './user-agent';
 
 export interface ProviderConnectionStats {
   sourceId: string;
@@ -136,7 +137,7 @@ export async function fetchProviderConnectionInfo(
           baseUrl: source.url,
           username: source.username || '',
           password: source.password || '',
-          userAgent: source.user_agent,
+          userAgent: userAgentFor(source),
         },
         source.id
       );
@@ -301,7 +302,7 @@ export async function fetchProviderConnectionInfo(
             baseUrl: catchup.url,
             username: catchup.username,
             password: catchup.password,
-            userAgent: source.user_agent,
+            userAgent: userAgentFor(source, catchup.url),
           },
           source.id
         );
